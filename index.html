@@ -487,6 +487,12 @@ body{animation:shoFade .6s ease-out}
 @keyframes shoBorder{0%,100%{box-shadow:0 0 0 rgba(var(--ac-rgb,34,211,238),0)}50%{box-shadow:0 0 18px rgba(var(--ac-rgb,34,211,238),.35)}}
 #guidanceRealMap{transition:left .45s var(--sho-ease)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+.dg-hand{animation:dgSwipeUp 1.8s var(--sho-ease) infinite}
+@keyframes dgSwipeUp{0%,18%{transform:translateY(0)}60%,76%{transform:translateY(-58px)}100%{transform:translateY(0)}}
+.dg-swarrow{animation:dgSwArrow 1.8s ease-in-out infinite}
+@keyframes dgSwArrow{0%,18%{opacity:.25}60%,76%{opacity:1}100%{opacity:.25}}
+.dg-dlit{animation:dgDLit 1.8s ease-in-out infinite}
+@keyframes dgDLit{0%,40%{opacity:.25}62%,80%{opacity:1}100%{opacity:.25}}
 .dg-knob{animation:dgKnob 1.8s var(--sho-ease) infinite}
 @keyframes dgKnob{0%,18%{transform:translateY(0)}55%,72%{transform:translateY(14px)}100%{transform:translateY(0)}}
 .dg-arrow{animation:dgArrow 1.8s ease-in-out infinite}
@@ -728,20 +734,28 @@ html body #sideWidgetHighway > div:first-child{display:none!important}
       <svg id="dgGearSvg" viewBox="0 0 120 250" width="92" style="position:absolute;left:0;top:0;overflow:visible;opacity:0;transition:opacity .35s" aria-hidden="true">
           <defs>
             <filter id="dgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <linearGradient id="dgSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e2d3"/><stop offset="1" stop-color="#9a9484"/></linearGradient>
-            <linearGradient id="dgKnob" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f36"/><stop offset="1" stop-color="#07090c"/></linearGradient>
           </defs>
           <rect x="2" y="2" width="116" height="246" rx="14" fill="#0b0f14" stroke="#2b3440" stroke-width="2"/>
           <rect x="20" y="10" width="80" height="34" rx="6" fill="#161c24" stroke="#4a5666" stroke-width="2"/>
-          <text x="60" y="35" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="sans-serif">P</text>
-          <text x="60" y="72" text-anchor="middle" font-size="19" font-weight="800" fill="#e5e7eb" font-family="sans-serif">R</text>
-          <text x="60" y="98" text-anchor="middle" font-size="19" font-weight="800" fill="#e5e7eb" font-family="sans-serif">N</text>
-          <text x="14" y="124" font-size="11" font-weight="700" fill="#2f6fb0" font-family="sans-serif" opacity=".8">P-</text>
-          <text x="60" y="126" text-anchor="middle" font-size="22" font-weight="800" fill="#38bdf8" font-family="sans-serif" filter="url(#dgGlow)">D / B</text>
-          <path class="dg-arrow" d="M48 138 L72 138 L60 154 Z" fill="#38bdf8" filter="url(#dgGlow)"/>
-          <g class="dg-knob">
-            <rect x="34" y="166" width="52" height="16" rx="3" fill="url(#dgSilver)"/>
-            <path d="M24 186 L96 186 L104 236 L16 236 Z" fill="url(#dgKnob)" stroke="#39414c" stroke-width="2"/>
+          <text x="60" y="35" text-anchor="middle" font-size="24" font-weight="800" fill="#38bdf8" font-family="sans-serif" filter="url(#dgGlow)" class="dg-dlit">D</text>
+          <g class="dg-swarrow" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#dgGlow)">
+            <path d="M34 120 V84 M28 92 L34 84 L40 92"/>
+            <path d="M60 120 V84 M54 92 L60 84 L66 92"/>
+            <path d="M86 120 V84 M80 92 L86 84 L92 92"/>
+          </g>
+          <g class="dg-hand">
+            <g fill="#cbd5e1" stroke="#39414c" stroke-width="2">
+              <rect x="26" y="146" width="16" height="56" rx="8"/>
+              <rect x="52" y="140" width="16" height="62" rx="8"/>
+              <rect x="78" y="146" width="16" height="56" rx="8"/>
+              <rect x="22" y="192" width="76" height="46" rx="16"/>
+            </g>
+            <g fill="none" stroke="#38bdf8" stroke-width="2.4">
+              <circle cx="34" cy="154" r="11"/>
+              <circle cx="60" cy="148" r="11"/>
+              <circle cx="86" cy="154" r="11"/>
+            </g>
+            <text x="60" y="221" text-anchor="middle" font-size="13" font-weight="800" fill="#1f2937" font-family="sans-serif">3本指</text>
           </g>
         </svg>
       </div>
@@ -752,7 +766,7 @@ html body #sideWidgetHighway > div:first-child{display:none!important}
         </div>
         <div id="dgStep2" style="display:flex;gap:8px;align-items:flex-start;transition:opacity .3s;opacity:.3">
           <div style="flex:none;width:22px;height:22px;border-radius:50%;background:var(--ac,#22d3ee);color:#041018;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center">2</div>
-          <div style="font-weight:800;font-size:15px;line-height:1.35">スイッチを<span style="color:var(--ac,#38bdf8)">下に倒す</span><div style="font-weight:600;font-size:11px;color:var(--tx3,#94a3b8);margin-top:2px">「D / B」が青く光ります</div></div>
+          <div style="font-weight:800;font-size:15px;line-height:1.35">3本指で<span style="color:var(--ac,#38bdf8)">上にスワイプ</span><div style="font-weight:600;font-size:11px;color:var(--tx3,#94a3b8);margin-top:2px">右のメニューのところで。「D」に切り替わります</div></div>
         </div>
       </div>
     </div>
@@ -6869,7 +6883,7 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
       const po = document.getElementById('parking3dOverlay'); if (po) po.classList.add('hidden');   // 3D(駐車)表示 → 地図画面
       const g = document.getElementById('driveGuide'); if (g) g.classList.remove('hidden');
       renderDriveMuteBtn();
-      dgStart();                                                   // ①ブレーキの絵 → ②ギア変更の絵 の順に見せる
+      dgStart();                                                   // ①ブレーキの絵 → ②3本指スワイプの絵 の順に見せる
       startDriveChime();                                           // まだ鳴っていなければ、ここから鳴らす
       if (typeof map !== 'undefined' && map) setTimeout(() => { try { map.invalidateSize(); } catch (e) { /* 無視 */ } }, 60);
     }
@@ -14660,7 +14674,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }, true);
     })();
 
-    /* ============ ドライブの入れ方の絵: 先に「ブレーキを踏む」絵 → そのあとで「ギア変更(スイッチを下に倒す)」の絵 ============
+    /* ============ ドライブの入れ方の絵: 先に「ブレーキを踏む」絵 → そのあとで「3本指で上にスワイプしてDに変更」の絵 ============
        案内を出すと、まず足でブレーキを踏む絵を約3秒見せて、そのあとギアのスイッチの絵に切り替える。
        右の①②も、いま見せている絵の手順が明るくなる。これをくり返す(ドライブに入れるか、案内を閉じるまで)。 */
     let dgPhase = 'brake', dgTimer = null;
@@ -14681,6 +14695,42 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     }
     function dgStart() { dgStop(); dgSetPhase('brake'); dgLoop(); }
     function dgStop() { clearTimeout(dgTimer); dgTimer = null; }
+
+    /* ============ 3本指で上にスワイプ → D(ドライブ)に変更 ============
+       PまたはNのとき、右のメニューのところで、3本指をそろえて上にスワイプするとDに入る。 */
+    (function () {
+      const NEED_UP = 70;                       // これ以上(px)上に動いたらDにする
+      let st = null, done = false;
+      function center(e) {
+        let x = 0, y = 0; const n = Math.min(3, e.touches.length);
+        for (let i = 0; i < n; i++) { x += e.touches[i].clientX; y += e.touches[i].clientY; }
+        return { x: x / n, y: y / n };
+      }
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 3) {
+          // 右のメニュー(右パネル)の上に3本とも置いたときだけ有効
+          let inMenu = true;
+          for (let i = 0; i < 3; i++) { const t = e.touches[i].target; if (!(t && t.closest && t.closest('#sidePanel'))) inMenu = false; }
+          if (inMenu) { st = center(e); done = false; } else { st = null; }
+        }
+        else if (e.touches.length > 3) { st = null; }
+      }, { capture: true, passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!st || done || e.touches.length !== 3) return;
+        if (e.cancelable) e.preventDefault();   // 3本指のあいだは、地図や画面が動かないようにする
+        const c = center(e), dx = c.x - st.x, dy = c.y - st.y;
+        if (-dy >= NEED_UP && -dy > Math.abs(dx) * 1.2) {
+          done = true;
+          if (currentGear === 'P' || currentGear === 'N') {
+            try { if (navigator.vibrate) navigator.vibrate(150); } catch (err) { /* 無視 */ }
+            changeGear('D');
+          }
+        }
+      }, { capture: true, passive: false });
+      const end = (e) => { if (e.touches.length === 0) { st = null; done = false; } };
+      window.addEventListener('touchend', end, { capture: true, passive: true });
+      window.addEventListener('touchcancel', end, { capture: true, passive: true });
+    })();
     /* ============ 操作音(ピッ / ピピピッ)と触覚フィードバック(ブッ) ============
        ・ボタンなどを押すと「ピッ」と鳴って、ブッと震える
        ・グレーアウトなどで今は使えないボタンを押すと「ピピピッ」と鳴って、ブブブッと震える
