@@ -1169,10 +1169,11 @@ ETC
         <!-- MODE: ルート選択(色つきの種別ボタン。地図のルート線と同じ色) -->
         <div id="sideWidgetRoutes" class="hidden flex-1 flex flex-col p-0.5 space-y-1.5">
           <div class="flex items-center gap-1.5 border-b border-slate-800 pb-1">
-            <button onclick="cancelRouteSelection()" class="text-slate-300 hover:text-white text-[10px] px-1.5 py-1 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1 active:scale-95">
+            
+            <span class="text-xs font-black text-cyan-400"><i class="fa-solid fa-route mr-1"></i>ルート選択</span><span class="reroute-badge hidden items-center gap-0.5 text-[9px] font-black text-amber-300 bg-amber-950 border border-amber-500/60 px-1 py-0.5 rounded leading-none"><span class="inline-block animate-spin"><i class="fa-solid fa-rotate"></i></span>再探索中</span>
+          <button onclick="cancelRouteSelection()" class="ml-auto text-slate-300 hover:text-white text-[10px] px-1.5 py-1 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1 active:scale-95">
               <i class="fa-solid fa-arrow-left"></i> 戻る
             </button>
-            <span class="text-xs font-black text-cyan-400"><i class="fa-solid fa-route mr-1"></i>ルート選択</span><span class="reroute-badge hidden items-center gap-0.5 text-[9px] font-black text-amber-300 bg-amber-950 border border-amber-500/60 px-1 py-0.5 rounded leading-none"><span class="inline-block animate-spin"><i class="fa-solid fa-rotate"></i></span>再探索中</span>
           </div>
           <div id="routeModeList" class="flex flex-col gap-1"></div>
           <div id="routeModeInfo" class="text-[9px] text-slate-300 leading-tight bg-slate-900 border border-slate-800 rounded-lg p-1.5"></div>
@@ -1212,10 +1213,10 @@ ETC
         <!-- MODE: クイック(ホンダ ギャザーズ風のショートカット一覧) -->
         <div id="sideWidgetQuick" class="hidden flex-1 flex flex-col p-0.5 space-y-1.5 overflow-y-auto">
           <div class="flex items-center gap-1.5 border-b border-slate-800 pb-1">
-            <button onclick="toggleSidePanel('menu')" class="text-slate-300 hover:text-white text-[10px] px-1.5 py-1 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1 active:scale-95">
+            <span class="text-xs font-black text-cyan-400"><i class="fa-solid fa-bolt mr-1"></i>クイック</span>
+            <button onclick="toggleSidePanel('menu')" class="ml-auto text-slate-300 hover:text-white text-[10px] px-1.5 py-1 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1 active:scale-95">
               <i class="fa-solid fa-arrow-left"></i> 戻る
             </button>
-            <span class="text-xs font-black text-cyan-400"><i class="fa-solid fa-bolt mr-1"></i>クイック</span>
           </div>
 
           <div class="grid grid-cols-2 gap-1.5">
@@ -1507,8 +1508,19 @@ ETC
 
           <div class="mt-1 border-t border-slate-800 pt-1.5">
             <div class="text-[11px] text-slate-400 mb-1 font-bold">履歴 / 周辺施設</div>
-            <div class="space-y-1 text-xs">
+            <div class="text-[10px] text-slate-500 mb-1">周辺施設(近い順・タップで探します)</div>
+            <div class="grid grid-cols-4 gap-1 mb-1.5">
+              <button onclick="quickNearby('コンビニ')" class="bg-slate-800 active:scale-95 border border-slate-600 text-slate-200 text-[10px] font-bold py-1 rounded-lg"><i class="fa-solid fa-store block text-sm mb-0.5 text-cyan-400"></i>コンビニ</button>
+              <button onclick="quickNearby('ガソリンスタンド')" class="bg-slate-800 active:scale-95 border border-slate-600 text-slate-200 text-[10px] font-bold py-1 rounded-lg"><i class="fa-solid fa-gas-pump block text-sm mb-0.5 text-cyan-400"></i>ガソリン</button>
+              <button onclick="quickNearby('トイレ')" class="bg-slate-800 active:scale-95 border border-slate-600 text-slate-200 text-[10px] font-bold py-1 rounded-lg"><i class="fa-solid fa-restroom block text-sm mb-0.5 text-cyan-400"></i>トイレ</button>
+              <button onclick="quickNearby('駐車場')" class="bg-slate-800 active:scale-95 border border-slate-600 text-slate-200 text-[10px] font-bold py-1 rounded-lg"><i class="fa-solid fa-square-parking block text-sm mb-0.5 text-cyan-400"></i>駐車場</button>
+              <button onclick="quickNearby('食事')" class="bg-slate-800 active:scale-95 border border-slate-600 text-slate-200 text-[10px] font-bold py-1 rounded-lg"><i class="fa-solid fa-utensils block text-sm mb-0.5 text-cyan-400"></i>食事</button>
+              <button onclick="quickNearby('休憩')" class="bg-slate-800 active:scale-95 border border-slate-600 text-slate-200 text-[10px] font-bold py-1 rounded-lg"><i class="fa-solid fa-mug-hot block text-sm mb-0.5 text-cyan-400"></i>休憩</button>
+              <button onclick="quickNearby('病院')" class="bg-slate-800 active:scale-95 border border-slate-600 text-slate-200 text-[10px] font-bold py-1 rounded-lg"><i class="fa-solid fa-hospital block text-sm mb-0.5 text-cyan-400"></i>病院</button>
+              <button onclick="quickNearby('充電')" class="bg-slate-800 active:scale-95 border border-slate-600 text-slate-200 text-[10px] font-bold py-1 rounded-lg"><i class="fa-solid fa-charging-station block text-sm mb-0.5 text-cyan-400"></i>充電</button>
             </div>
+            <div class="text-[10px] text-slate-500 mb-1 flex items-center justify-between"><span>目的地の履歴(タップでルート検索)</span><button onclick="clearDestHistory()" class="text-slate-500 underline">消す</button></div>
+            <div id="destHistoryList" class="space-y-1 text-xs"></div>
           </div>
         </div>
         
@@ -1966,6 +1978,15 @@ ETC
 </div>
 </div>
 
+<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 mb-2.5">
+<div class="font-bold text-white">右メニューの色</div>
+<div class="text-xs text-slate-400 mt-0.5 mb-2.5">右側のメニューに色をつけます</div>
+<div class="grid grid-cols-6 gap-1.5" id="rmColorBtns"><button type="button" data-c="" onclick="rmSetColor('')" class="rm-c py-2 rounded-lg text-[11px] font-bold text-white border border-slate-600" style="background:#334155">標準</button><button type="button" data-c="#1d4ed8" onclick="rmSetColor('#1d4ed8')" class="rm-c py-2 rounded-lg text-[11px] font-bold text-white border border-slate-600" style="background:#1d4ed8">青</button><button type="button" data-c="#6d28d9" onclick="rmSetColor('#6d28d9')" class="rm-c py-2 rounded-lg text-[11px] font-bold text-white border border-slate-600" style="background:#6d28d9">紫</button><button type="button" data-c="#15803d" onclick="rmSetColor('#15803d')" class="rm-c py-2 rounded-lg text-[11px] font-bold text-white border border-slate-600" style="background:#15803d">緑</button><button type="button" data-c="#c2410c" onclick="rmSetColor('#c2410c')" class="rm-c py-2 rounded-lg text-[11px] font-bold text-white border border-slate-600" style="background:#c2410c">橙</button><button type="button" data-c="#b91c1c" onclick="rmSetColor('#b91c1c')" class="rm-c py-2 rounded-lg text-[11px] font-bold text-white border border-slate-600" style="background:#b91c1c">赤</button></div>
+</div>
+<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between mb-2.5">
+<div><div class="font-bold text-white">前の見た目に戻す</div><div class="text-xs text-slate-400 mt-0.5">デザインを「標準」に、右メニューの色を元に戻します</div></div>
+<button type="button" onclick="rmResetLook()" class="bg-slate-800 border border-slate-600 text-white font-bold px-3 py-2 rounded-lg text-xs whitespace-nowrap active:scale-95 transition">戻す</button>
+</div>
 <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                 <div>
                   <div class="font-bold text-white">全画面表示</div>
@@ -8149,6 +8170,235 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
       return last;
     }
 
+
+
+    /* ============ 高精度検索(Google Places / 自分のAPIキーを設定したときだけ使う) ============ */
+    function getGKey() { try { return (localStorage.getItem('googlePlacesKey') || '').trim(); } catch (e) { return ''; } }
+    function saveGKeyFromInput() {
+      const el = document.getElementById('gKeyInput'); if (!el) return;
+      try { localStorage.setItem('googlePlacesKey', el.value.trim()); } catch (e) { /* 無視 */ }
+      const box = document.getElementById('gKeyBox'); if (box) box.innerHTML = el.value.trim() ? '<div class="text-[11px] text-emerald-400">高精度検索をオンにしました。もう一度検索してください。</div>' : '<div class="text-[11px] text-slate-400">キーを消しました(無料の地図データで検索します)。</div>';
+    }
+    function getHKey() { try { return (localStorage.getItem('hereKey') || '').trim(); } catch (e) { return ''; } }
+    function saveHKeyFromInput() {
+      const el = document.getElementById('hKeyInput'); if (!el) return;
+      try { localStorage.setItem('hereKey', el.value.trim()); } catch (e) { /* 無視 */ }
+      const box = document.getElementById('hKeyMsg'); if (box) box.textContent = el.value.trim() ? '保存しました。もう一度検索してください。' : 'キーを消しました。';
+    }
+    async function hereSearch(q, origin, limit) {                               // HERE(クレカ不要の無料枠)
+      const key = getHKey(); if (!key) return null;
+      try {
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+        const at = origin && origin.lat != null ? `${origin.lat.toFixed(5)},${origin.lon.toFixed(5)}` : `${DEFAULT_POS.lat},${DEFAULT_POS.lon}`;
+        const res = await fetch(`https://discover.search.hereapi.com/v1/discover?at=${at}&q=${encodeURIComponent(q)}&lang=ja&limit=${Math.max(limit, 5)}&apiKey=${encodeURIComponent(key)}`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) return { error: 'here', detail: `HERE HTTP ${res.status}` };
+        const j = await res.json();
+        const list = (j.items || []).filter((it) => it.position && (!it.address || !it.address.countryCode || it.address.countryCode === 'JPN')).map((it) => {
+          const name = it.title || q, addr = (it.address && it.address.label) || '';
+          const r = { display_name: addr && addr !== name ? `${name}, ${addr.replace(/^日本,?\s*/, '')}` : name, lat: String(it.position.lat), lon: String(it.position.lng), _name: name };
+          if (origin && origin.real) { const d = distM(origin, { lat: it.position.lat, lon: it.position.lng }); r._dist = d; r._distText = fmtSearchDist(d); }
+          return r;
+        });
+        return { results: list };
+      } catch (e) { return { error: 'here', detail: 'HERE 接続できません' }; }
+    }
+    function getYKey() { try { return (localStorage.getItem('yahooAppId') || '').trim(); } catch (e) { return ''; } }
+    function saveYKeyFromInput() {
+      const el = document.getElementById('yKeyInput'); if (!el) return;
+      try { localStorage.setItem('yahooAppId', el.value.trim()); } catch (e) { /* 無視 */ }
+      const box = document.getElementById('yKeyMsg'); if (box) box.textContent = el.value.trim() ? '保存しました。もう一度検索してください。' : 'IDを消しました。';
+    }
+    function jsonpFetch(url, ms) {                                              // Yahooはブラウザから直接つなげないので、JSONP(scriptタグ)で取る
+      return new Promise((resolve, reject) => {
+        const cb = '_yjp' + Date.now() + Math.floor(Math.random() * 1e6), sc = document.createElement('script');
+        const done = () => { clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); };
+        const timer = setTimeout(() => { done(); reject(new Error('timeout')); }, ms || 10000);
+        window[cb] = (d) => { done(); resolve(d); };
+        sc.onerror = () => { done(); reject(new Error('load')); };
+        sc.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'output=json&callback=' + cb;
+        document.head.appendChild(sc);
+      });
+    }
+    function yahooFeatures(d, q, origin) {
+      return ((d && d.Feature) || []).map((f) => {
+        const c = String((f.Geometry && f.Geometry.Coordinates) || '').split(','), lon = parseFloat(c[0]), lat = parseFloat(c[1]);
+        if (!isFinite(lat) || !isFinite(lon)) return null;
+        const name = f.Name || q, addr = (f.Property && f.Property.Address) || '';
+        const r = { display_name: addr && addr.indexOf(name) < 0 ? `${name}, ${addr}` : (addr || name), lat: String(lat), lon: String(lon), _name: name };
+        if (origin && origin.real) { const dd = distM(origin, { lat: lat, lon: lon }); r._dist = dd; r._distText = fmtSearchDist(dd); }
+        return r;
+      }).filter(Boolean);
+    }
+    // Yahoo!(日本の店舗・住所データ。無料・クレカ不要)。住所っぽい入力は住所検索を先に、そのあと店舗検索
+    async function yahooSearch(q, origin, limit, addressFirst) {
+      const id = getYKey(); if (!id) return null;
+      const A = encodeURIComponent(id), Q = encodeURIComponent(q);
+      const loc = origin && origin.lat != null ? `&lat=${origin.lat.toFixed(5)}&lon=${origin.lon.toFixed(5)}` : '';
+      const geo = () => jsonpFetch(`https://map.yahooapis.jp/geocode/V1/geoCoder?appid=${A}&query=${Q}&results=${Math.max(limit, 5)}`).then((d) => yahooFeatures(d, q, origin));
+      const poi = () => jsonpFetch(`https://map.yahooapis.jp/search/local/V1/localSearch?appid=${A}&query=${Q}&results=${Math.max(limit, 5)}&sort=${origin && origin.real ? 'dist' : 'hybrid'}${loc}&dist=100`).then((d) => yahooFeatures(d, q, origin));
+      try {
+        const order = addressFirst ? [geo, poi] : [poi, geo];
+        for (const fn of order) { const list = await fn(); if (list.length) return { results: list.slice(0, limit) }; }
+        return { results: [] };
+      } catch (e) { return { error: 'yahoo', detail: 'Yahoo 接続できません(IDが違う / 通信できない)' }; }
+    }
+    function getTKey() { try { return (localStorage.getItem('tomtomKey') || '').trim(); } catch (e) { return ''; } }
+    function saveTKeyFromInput() {
+      const el = document.getElementById('tKeyInput'); if (!el) return;
+      try { localStorage.setItem('tomtomKey', el.value.trim()); } catch (e) { /* 無視 */ }
+      const box = document.getElementById('tKeyMsg'); if (box) box.textContent = el.value.trim() ? '保存しました。もう一度検索してください。' : 'キーを消しました。';
+    }
+    async function tomtomSearch(q, origin, limit) {                             // TomTom(クレジットカード不要の無料枠)
+      const key = getTKey(); if (!key) return null;
+      try {
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+        const loc = origin && origin.lat != null ? `&lat=${origin.lat.toFixed(5)}&lon=${origin.lon.toFixed(5)}` : '';
+        const res = await fetch(`https://api.tomtom.com/search/2/search/${encodeURIComponent(q)}.json?key=${encodeURIComponent(key)}&limit=${Math.max(limit, 5)}&language=ja-JP&countrySet=JP&typeahead=false${loc}`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        let resp = res;
+        if (!resp.ok && resp.status === 400) {   // 条件が合わないときは、最小の条件でもう一度
+          try { resp = await fetch(`https://api.tomtom.com/search/2/search/${encodeURIComponent(q)}.json?key=${encodeURIComponent(key)}&limit=${Math.max(limit, 5)}${loc}`); } catch (e2) { /* 下で処理 */ }
+        }
+        if (!resp.ok) {
+          const why = { 400: '検索の言葉が合いません', 401: 'キーが間違っています', 403: 'このキーでは検索(Search API)が使えません。キーの設定でSearch APIにチェックを入れてください', 429: '今日の無料の回数を使い切りました' }[resp.status] || '';
+          let body = ''; try { body = (await resp.clone().text()).slice(0, 80); } catch (e3) { /* 無視 */ }
+          return { error: 'tomtom', detail: `TomTom HTTP ${resp.status}${why ? ' ' + why : ''}${!why && body ? ' ' + body : ''}` };
+        }
+        const j = await resp.json();
+        const list = (j.results || []).filter((it) => it.position).map((it) => {
+          const name = (it.poi && it.poi.name) || (it.address && it.address.freeformAddress) || q, addr = (it.address && it.address.freeformAddress) || '';
+          const r = { display_name: addr && addr !== name ? `${name}, ${addr}` : name, lat: String(it.position.lat), lon: String(it.position.lon), _name: name };
+          if (origin && origin.real) { const d = distM(origin, { lat: it.position.lat, lon: it.position.lon }); r._dist = d; r._distText = fmtSearchDist(d); }
+          return r;
+        });
+        return { results: list };
+      } catch (e) { return { error: 'tomtom', detail: 'TomTom 接続できません(通信できない / キー制限で止められた可能性)' }; }
+    }
+    function gKeyBoxHtml() {
+      return `<div id="gKeyBox" class="mt-2 p-2 rounded-lg border border-slate-700 bg-slate-900">`
+        + `<div class="text-[11px] text-cyan-300 font-bold mb-1">日本の店・住所に強い検索(Yahoo!: 無料・カード不要)${getYKey() ? ' ✔オン' : ''}</div>`
+        + `<div class="text-[10px] text-slate-400 mb-1">Yahoo!デベロッパーネットワークで「Client ID(アプリケーションID)」を作って貼ります。</div>`
+        + `<div class="flex gap-1"><input id="yKeyInput" type="password" value="${escapeHtml(getYKey())}" placeholder="Yahoo! Client ID" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200"><button onclick="saveYKeyFromInput()" class="px-3 py-1 rounded bg-cyan-600 text-white text-xs font-bold">保存</button></div><div id="yKeyMsg" class="text-[11px] text-emerald-400 mt-1 mb-2"></div>`
+        + `<details class="mt-1"><summary class="text-[10px] text-slate-500">ほかのサービスのキー(TomTom / HERE / Google)</summary>`
+        + `<div class="text-[11px] text-cyan-300 font-bold mt-1 mb-1">TomTom(日本のお店は弱いです)${getTKey() ? ' ✔オン' : ''}</div>`
+        + `<div class="text-[10px] text-slate-400 mb-1">小さなお店・新しいお店は無料の地図データに無いことが多いです。TomTomの無料アカウントでAPIキーを作って貼ると探せます。</div>`
+        + `<div class="flex gap-1"><input id="tKeyInput" type="password" value="${escapeHtml(getTKey())}" placeholder="TomTomのAPIキー" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200"><button onclick="saveTKeyFromInput()" class="px-3 py-1 rounded bg-cyan-600 text-white text-xs font-bold">保存</button></div><div id="tKeyMsg" class="text-[11px] text-emerald-400 mt-1"></div>`
+        + `<div class="flex gap-1 mt-1"><input id="hKeyInput" type="password" value="${escapeHtml(getHKey())}" placeholder="HEREのAPIキー" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200"><button onclick="saveHKeyFromInput()" class="px-3 py-1 rounded bg-slate-700 text-white text-xs font-bold">保存</button></div><div id="hKeyMsg" class="text-[11px] text-emerald-400"></div>`
+        + `<div class="flex gap-1 mt-1"><input id="gKeyInput" type="password" value="${escapeHtml(getGKey())}" placeholder="Google Places APIキー" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200"><button onclick="saveGKeyFromInput()" class="px-3 py-1 rounded bg-slate-700 text-white text-xs font-bold">保存</button></div></details></div>`;
+    }
+    async function googlePlacesSearch(q, origin, limit) {
+      const key = getGKey(); if (!key) return null;
+      try {
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
+        const body = { textQuery: q, languageCode: 'ja', regionCode: 'JP', maxResultCount: Math.min(Math.max(limit, 5), 10) };
+        if (origin && origin.lat != null) body.locationBias = { circle: { center: { latitude: origin.lat, longitude: origin.lon }, radius: 50000 } };
+        const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+          method: 'POST', signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.location' },
+          body: JSON.stringify(body)
+        });
+        clearTimeout(timer);
+        if (!res.ok) { let m = ''; try { m = ((await res.json()).error || {}).message || ''; } catch (e) { /* 無視 */ } return { error: 'google', detail: `Google HTTP ${res.status} ${m}`.slice(0, 160) }; }
+        const j = await res.json();
+        const list = (j.places || []).filter((p) => p.location).map((p) => {
+          const name = (p.displayName && p.displayName.text) || q, addr = (p.formattedAddress || '').replace(/^日本、?\s*/, '');
+          const r = { display_name: addr ? `${name}, ${addr}` : name, lat: String(p.location.latitude), lon: String(p.location.longitude), _name: name };
+          if (origin && origin.real) { const d = distM(origin, { lat: p.location.latitude, lon: p.location.longitude }); r._dist = d; r._distText = fmtSearchDist(d); }
+          return r;
+        });
+        return { results: list };
+      } catch (e) { return { error: 'google', detail: 'Google 接続できません' }; }
+    }
+    /* ============ 高精度検索 ここまで ============ */
+
+    /* ============ 住所検索の強化(国土地理院を番地ごとに段階検索 / 郵便番号 / 名前の予備検索) ============ */
+    function normalizeAddressText(raw) {
+      let q = String(raw).normalize('NFKC').replace(/〒\s*/g, '').replace(/\s+/g, '');
+      q = q.replace(/(\d)[‐‑‒–—―−ー\-]+(?=\d)/g, '$1-');                         // 数字のあいだの長音・ダッシュ → ハイフン
+      q = q.replace(/(\d+)丁目(\d+)番地?(\d+)号?/g, '$1-$2-$3').replace(/(\d+)丁目(\d+)番地?/g, '$1-$2').replace(/(\d+)番地?(\d+)号/g, '$1-$2').replace(/(\d+)丁目/g, '$1-').replace(/(\d+)番地/g, '$1').replace(/(\d+)[番号]$/g, '$1');
+      q = q.replace(/-+$/, '');
+      return q;
+    }
+    function isAddressLike(raw) {
+      const q = String(raw).normalize('NFKC');
+      return (/[都道府県]/.test(q) && /[市区町村郡]/.test(q)) || /\d+\s*[-‐ー−]\s*\d+/.test(q) || /\d+\s*(丁目|番地|番|号)/.test(q) || /^\d{3}-?\d{4}$/.test(q.replace(/[〒\s]/g, ''));
+    }
+    async function gsiAddressSearch(q) {                                         // 国土地理院の住所検索。つながらなければ null
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 9000);
+      try {
+        const res = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q), { signal: ctrl.signal });
+        if (!res.ok) return null;
+        return (await res.json()).map((f) => ({ title: (f.properties && f.properties.title) || '', lat: f.geometry && f.geometry.coordinates && f.geometry.coordinates[1], lon: f.geometry && f.geometry.coordinates && f.geometry.coordinates[0] })).filter((x) => isFinite(x.lat) && isFinite(x.lon));
+      } catch (e) { return null; } finally { clearTimeout(timer); }
+    }
+    async function zipToAddress(zip7) {                                          // 郵便番号 → 住所(zipcloud)
+      try {
+        const res = await fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode=' + zip7);
+        const j = await res.json();
+        const r = j && j.results && j.results[0];
+        return r ? (r.address1 + r.address2 + r.address3) : '';
+      } catch (e) { return ''; }
+    }
+    // 住所の文字から場所を探す。番地は「1700-155 → 1700」のように短くしながら順に試し、どこまで合ったかを返す。
+    // 戻り値: { results:[{title,lat,lon,exact}], level:合った番地の数, total:入力の番地の数, note }
+    async function addressGeocode(raw, origin) {
+      let q = normalizeAddressText(raw);
+      const zm = q.replace(/-/g, '');
+      if (/^\d{7}$/.test(zm) && /^\d{3}-?\d{4}$/.test(q)) { const a = await zipToAddress(zm); if (a) q = a; }
+      const m = q.match(/^(.*?)(\d+(?:-\d+)*)$/);                               // 末尾の番地の数字(例: 1700-155)
+      const base = m ? m[1] : q, parts = m ? m[2].split('-') : [];
+      const variants = [];
+      for (let k = parts.length; k >= 0; k--) variants.push({ k, text: base + parts.slice(0, k).join('-') });
+      if (parts.length >= 2) variants.splice(1, 0, { k: parts.length, text: base + parts.join('') });   // 区切りなしの形も1回だけ
+      const seen = new Set(); let offline = true;
+      for (const v of variants) {
+        if (!v.text || seen.has(v.text)) continue; seen.add(v.text);
+        const list = await gsiAddressSearch(v.text);
+        if (list === null) continue;
+        offline = false;
+        if (!list.length) continue;
+        const want = parts.slice(0, v.k).join('-');
+        const out = list.slice(0, 6).map((x) => {
+          const digits = (x.title.match(/\d+/g) || []).join('-');
+          return { title: x.title, lat: x.lat, lon: x.lon, exact: !!want && (digits.indexOf(want) >= 0 || x.title.replace(/[^0-9\-]/g, '').indexOf(want) >= 0) };
+        });
+        if (origin && origin.real) out.sort((a, b) => (b.exact - a.exact) || (distM(origin, a) - distM(origin, b)));
+        const exact = out.some((o) => o.exact);
+        const reached = exact ? v.k : Math.max(0, v.k - 1);
+        let note = '';
+        if (parts.length && v.k < parts.length) note = `番地「${parts.join('-')}」ちょうどの位置は地図データに無く、${reached > 0 ? `「${parts.slice(0, reached).join('-')}」まで` : '町名まで'}の場所を出しています。`;
+        return { results: out, level: reached, total: parts.length, note, exactHit: exact || parts.length === 0 };
+      }
+      return { results: [], level: 0, total: parts.length, note: '', offline };
+    }
+    // 名前での予備検索(Nominatimで出なかったとき): Photon(OpenStreetMap)→ 国土地理院の地名検索
+    async function backupNameSearch(q, origin, limit) {
+      const out = [];
+      try {
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 9000);
+        const bias = origin && origin.real ? `&lat=${origin.lat}&lon=${origin.lon}` : '';
+        const res = await fetch('https://photon.komoot.io/api/?limit=' + (limit + 3) + bias + '&q=' + encodeURIComponent(q), { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) ((await res.json()).features || []).forEach((f) => {
+          const c = f.geometry && f.geometry.coordinates, p = f.properties || {};
+          if (!c || (p.countrycode && p.countrycode !== 'JP')) return;
+          const name = p.name || [p.state, p.city, p.street].filter(Boolean).join('');
+          const addr = [p.state, p.city || p.county, p.district, p.street, p.housenumber].filter(Boolean).join('');
+          const r = { display_name: addr && addr !== name ? `${name}, ${addr}` : name, lat: String(c[1]), lon: String(c[0]), _name: name || q };
+          if (origin && origin.real) { const d = distM(origin, { lat: c[1], lon: c[0] }); r._dist = d; r._distText = fmtSearchDist(d); }
+          out.push(r);
+        });
+      } catch (e) { /* 次へ */ }
+      if (!out.length) {
+        const g = await gsiAddressSearch(q);
+        (g || []).slice(0, limit).forEach((x) => out.push({ display_name: x.title, lat: String(x.lat), lon: String(x.lon), _name: x.title }));
+      }
+      out.sort((a, b) => (a._dist || 0) - (b._dist || 0));
+      return out.slice(0, limit);
+    }
+    /* ============ 住所検索の強化 ここまで ============ */
+
     // Nominatimで地名・施設名を探す(現在地があれば、その周辺を優先。結果に距離をつける)
     async function nominatimSearch(q, origin, limit, anyCountry) {
       const bias = origin.real ? `&viewbox=${origin.lon - 1.5},${origin.lat + 1.5},${origin.lon + 1.5},${origin.lat - 1.5}` : '';
@@ -8222,6 +8472,35 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
       const cat = parsed.text ? matchSearchCategory(parsed.text) : null;
       let note = '';
 
+      // 0-y) Yahoo!のIDがあれば、いちばん先に(日本のお店・住所に強い)
+      if (getYKey()) {
+        const yq = (parsed.area && parsed.text) ? `${parsed.area} ${parsed.text}` : (parsed.text || parsed.area || stripSearchFillers(raw));
+        const yr = await yahooSearch(yq, origin, limit, isAddressLike(raw));
+        if (yr && yr.results && yr.results.length) return { results: yr.results.slice(0, limit), note: 'Yahoo!で探しました' };
+        if (yr && yr.error) note = `Yahoo!検索が使えませんでした(${yr.detail})。`;
+      }
+      // 0-0) TomTomのキーがあれば、いちばん先に高精度検索(クレカ不要の無料枠)
+      if (getTKey()) {
+        const tq = (parsed.area && parsed.text) ? `${parsed.area} ${parsed.text}` : (parsed.text || parsed.area || stripSearchFillers(raw));
+        const tr = await tomtomSearch(tq, origin, limit);
+        if (tr && tr.results && tr.results.length) return { results: tr.results.slice(0, limit), note: 'TomTomの高精度検索で探しました' };
+        if (tr && tr.error) note = `TomTom検索が使えませんでした(${tr.detail})。`;
+      }
+      // 0-a) HEREのキーがあれば、先に高精度検索(クレカ不要の無料枠)
+      if (getHKey()) {
+        const hq = (parsed.area && parsed.text) ? `${parsed.area} ${parsed.text}` : (parsed.text || parsed.area || stripSearchFillers(raw));
+        const hr = await hereSearch(hq, origin, limit);
+        if (hr && hr.results && hr.results.length) return { results: hr.results.slice(0, limit), note: 'HEREの高精度検索で探しました' };
+        if (hr && hr.error) note = `HERE検索が使えませんでした(${hr.detail})。`;
+      }
+      // 0) Googleのキーがあれば、高精度検索(小さなお店・新しいお店・住所に強い)
+      if (getGKey()) {
+        const gq = (parsed.area && parsed.text) ? `${parsed.area} ${parsed.text}` : (parsed.text || parsed.area || stripSearchFillers(raw));
+        const gr = await googlePlacesSearch(gq, origin, limit);
+        if (gr && gr.results && gr.results.length) return { results: gr.results.slice(0, limit), note: 'Googleの高精度検索で探しました' };
+        if (gr && gr.error) note = `Google検索が使えませんでした(${gr.detail})。無料の地図データで探します。`;
+      }
+
       // 1) 種類の言葉・店名: 現在地(または○○の近く)の周辺を、近い順に探す
       if (cat) {
         let center = origin;
@@ -8247,6 +8526,15 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
         note = `${where}に「${cat.def.label}」が見つかりませんでした。名前で探します。`;
       }
 
+      // 2-a) 住所のような入力(県・市・番地など): 国土地理院で番地ごとに段階検索
+      if (!cat && isAddressLike(raw)) {
+        const g = await addressGeocode(raw, origin);
+        if (g.results.length) {
+          const rs = g.results.slice(0, limit).map((x) => ({ display_name: x.title, lat: String(x.lat), lon: String(x.lon), _name: x.title, _dist: origin.real ? distM(origin, x) : undefined, _distText: origin.real ? fmtSearchDist(distM(origin, x)) : undefined }));
+          return { results: rs, note: g.note || '住所から探しました' };
+        }
+      }
+
       // 2) 地名・施設名: 言い換えを順に試す
       const textQuery = (parsed.area && parsed.text && !cat) ? `${parsed.area} ${parsed.text}` : (parsed.area && !parsed.text ? parsed.area : parsed.text);
       const base = textQuery || stripSearchFillers(raw);
@@ -8258,14 +8546,20 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
       add(base.replace(/\s+/g, ''));
       const tokens = base.split(/[\s　の]+/).filter(t => t.length >= 2).sort((a, b) => b.length - a.length);
       if (tokens.length > 1) add(tokens[0]);
-      for (let i = 0; i < Math.min(variants.length, 4); i++) {
+      add(normalizeAddressText(raw));
+      let nomErr = null;
+      for (let i = 0; i < Math.min(variants.length, 5); i++) {
         if (i > 0) await sleepMs(1100);   // Nominatimの利用ルール(1秒に1回まで)を守る
         const r = await nominatimSearch(variants[i], origin, limit);
-        if (r.error) return { results: [], note, error: r.error, detail: r.detail };
+        if (r.error) { nomErr = r; break; }   // 混み合い・通信失敗: 予備の検索へ切り替える
         if (r.results.length) {
           return { results: r.results, note: note || (i > 0 ? `「${variants[i]}」で探しました` : '') };
         }
       }
+      // Nominatimで出なかった/使えなかったときは、予備の検索(Photon → 国土地理院)
+      const bk = await backupNameSearch(base, origin, limit);
+      if (bk.length) return { results: bk, note: (note ? note + ' ' : '') + '予備の検索で見つけました' };
+      if (nomErr) return { results: [], note, error: nomErr.error, detail: nomErr.detail };
       // 最後に、国の指定なしで一度だけ試す(海外の地名など)
       await sleepMs(1100);
       const any = await nominatimSearch(base, origin, limit, true);
@@ -8291,12 +8585,13 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
             ? '検索サービスが混み合っています。少し時間をおいて試してください。'
             : '検索に失敗しました。通信状況を確認してください。';
           const detailHtml = r.detail ? `<div class="text-[10px] text-slate-600 mt-1">${escapeHtml(r.detail)}</div>` : '';   // どこで失敗したかの目安
-          if (listEl) listEl.innerHTML = savedHtml + `<div class="text-center text-slate-500 text-sm py-4">${msg}${detailHtml}</div>`;
+          if (listEl) listEl.innerHTML = savedHtml + `<div class="text-center text-slate-500 text-sm py-4">${msg}${detailHtml}</div>` + gKeyBoxHtml();
           return;
         }
         lastSearchResults = r.results;
         const noteHtml = r.note ? `<div class="text-[11px] text-cyan-300 mb-1">${escapeHtml(r.note)}</div>` : '';
         renderSearchResults(lastSearchResults, savedHtml + noteHtml);
+        if (listEl && (!lastSearchResults.length || !(getYKey() || getTKey() || getHKey() || getGKey()))) listEl.insertAdjacentHTML('beforeend', gKeyBoxHtml());
       } catch (e) {
         console.error(e);
         if (listEl) listEl.innerHTML = savedHtml + '<div class="text-center text-slate-500 text-sm py-4">検索に失敗しました。通信状況を確認してください。</div>';
@@ -8545,36 +8840,42 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
     // 二本指ジェスチャーで地図をくるっと手動回転させる機能
     // (2本指の間の角度の変化分だけ、既存のヘディング回転(setMapHeading)に反映する)
     let rotateGestureActive = false;
-    let rotateGestureStartAngle = 0;
+    let rotateGestureStartAngles = [];
     let rotateGestureStartHeading = 0;
 
-    function twoTouchAngleDeg(touches) {
-      const dx = touches[1].clientX - touches[0].clientX;
-      const dy = touches[1].clientY - touches[0].clientY;
-      return Math.atan2(dy, dx) * 180 / Math.PI;
+    function touchAnglesDeg(touches) {   // 指の真ん中から見た、指それぞれの角度
+      let cx = 0, cy = 0; const n = touches.length;
+      for (let i = 0; i < n; i++) { cx += touches[i].clientX; cy += touches[i].clientY; }
+      cx /= n; cy /= n;
+      const a = [];
+      for (let i = 0; i < n; i++) a.push(Math.atan2(touches[i].clientY - cy, touches[i].clientX - cx) * 180 / Math.PI);
+      return a;
     }
 
     function setupMapRotateGesture(container) {
       if (!container) return;
 
       container.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 2) {
+        if (e.touches.length === 3) {          // 3本指でくるっとひねると地図が回る(2本指は拡大・縮小だけ)
           rotateGestureActive = true;
-          rotateGestureStartAngle = twoTouchAngleDeg(e.touches);
+          rotateGestureStartAngles = touchAnglesDeg(e.touches);
           rotateGestureStartHeading = currentHeadingDeg;
+        } else {
+          rotateGestureActive = false;
         }
       }, { passive: true });
 
       container.addEventListener('touchmove', (e) => {
-        if (rotateGestureActive && e.touches.length === 2) {
-          const angle = twoTouchAngleDeg(e.touches);
-          const delta = angle - rotateGestureStartAngle;
-          setMapHeading((rotateGestureStartHeading + delta + 360) % 360);
+        if (rotateGestureActive && e.touches.length === 3) {
+          const cur = touchAnglesDeg(e.touches);
+          let sum = 0;
+          for (let i = 0; i < 3; i++) { sum += ((cur[i] - rotateGestureStartAngles[i] + 540) % 360) - 180; }
+          setMapHeading((rotateGestureStartHeading + sum / 3 + 360) % 360);
         }
       }, { passive: true });
 
       const endRotateGesture = (e) => {
-        if (!e.touches || e.touches.length < 2) rotateGestureActive = false;
+        if (!e.touches || e.touches.length < 3) rotateGestureActive = false;
       };
       container.addEventListener('touchend', endRotateGesture, { passive: true });
       container.addEventListener('touchcancel', endRotateGesture, { passive: true });
@@ -12290,7 +12591,33 @@ function illTollNear(p) {   // 次が料金所(有料道路に入る・名前に
     }
 
     // 目的地の座標・名前が決まった後の共通処理(ルート計算・カード表示など)
+
+    /* ============ 目的地の履歴(検索画面の「履歴 / 周辺施設」) ============ */
+    function getDestHistory() { try { return JSON.parse(localStorage.getItem('shoDestHistory') || '[]').filter((h) => h && isFinite(h.lat) && isFinite(h.lon)); } catch (e) { return []; } }
+    function addDestHistory(name, lat, lon) {
+      if (!isFinite(lat) || !isFinite(lon)) return;
+      const nm = String(name || '目的地').slice(0, 60);
+      let h = getDestHistory().filter((x) => !(Math.abs(x.lat - lat) < 1e-4 && Math.abs(x.lon - lon) < 1e-4));
+      h.unshift({ name: nm, lat: lat, lon: lon, t: Date.now() });
+      try { localStorage.setItem('shoDestHistory', JSON.stringify(h.slice(0, 15))); } catch (e) { /* 無視 */ }
+      renderDestHistory();
+    }
+    function clearDestHistory() { try { localStorage.removeItem('shoDestHistory'); } catch (e) { /* 無視 */ } renderDestHistory(); }
+    function renderDestHistory() {
+      const el = document.getElementById('destHistoryList'); if (!el) return;
+      const h = getDestHistory();
+      el.innerHTML = h.length ? h.map((x, i) => `<button onclick="goDestHistory(${i})" class="w-full text-left bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700 rounded-lg px-2 py-1.5 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-cyan-400 text-[11px]"></i><span class="truncate text-slate-200 text-[11px] font-bold">${escapeHtml(x.name)}</span></button>`).join('') : '<div class="text-[10px] text-slate-600">まだ履歴はありません(目的地を決めると、ここに残ります)</div>';
+    }
+    function goDestHistory(i) {
+      const x = getDestHistory()[i]; if (!x) return;
+      initAudio();
+      finalizeDestination({ lat: x.lat, lon: x.lon }, x.name);
+    }
+    (function () { const t = setInterval(() => { if (document.getElementById('destHistoryList')) { clearInterval(t); renderDestHistory(); } }, 400); setTimeout(() => clearInterval(t), 20000); })();
+    /* ============ 目的地の履歴 ここまで ============ */
+
     async function finalizeDestination(dest, name, opts = {}) {
+      try { addDestHistory(name, dest.lat, dest.lon); } catch (e) { /* 履歴の保存に失敗しても続ける */ }
       clearWaypoints();   // 目的地が変わったら、前の経由地は消す
       if (map && preOverviewZoom === null) preOverviewZoom = (candidateBaseZoom !== null) ? candidateBaseZoom : map.getZoom();   // 今の縮尺(例: 200m)を覚えておく
       candidateBaseZoom = null;
@@ -15763,23 +16090,51 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         out.push({ display_name: name, lat: lat, lon: lon, _name: name, _tag: tag, _exact: exact });
       };
       const hasNum = !!num, d1 = (num.match(/\d+/) || [''])[0];
+      let g = { results: [], note: '', exactHit: false };
+      if (getYKey()) {
+        const yr = await yahooSearch(full, origin, 5, true);
+        if (yr && yr.results) yr.results.forEach((r) => add(r.display_name.replace(/,/g, ''), parseFloat(r.lat), parseFloat(r.lon), 'Yahoo!', true));
+      }
+      if (getTKey()) {
+        const tr = await tomtomSearch(full, origin, 5);
+        if (tr && tr.results) tr.results.forEach((r) => add(r.display_name.replace(/,/g, ''), parseFloat(r.lat), parseFloat(r.lon), 'TomTom', true));
+      }
+      if (getHKey()) {
+        const hr = await hereSearch(full, origin, 5);
+        if (hr && hr.results) hr.results.forEach((r) => add(r.display_name.replace(/,/g, ''), parseFloat(r.lat), parseFloat(r.lon), 'HERE', true));
+      }
+      if (getGKey()) {
+        const gr = await googlePlacesSearch(full, origin, 5);
+        if (gr && gr.results) gr.results.forEach((r) => add(r.display_name.replace(/,/g, ''), parseFloat(r.lat), parseFloat(r.lon), 'Google', true));
+      }
       try {
-        const res = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(full));
-        if (res.ok) (await res.json()).slice(0, 5).forEach((f) => { const t = (f.properties && f.properties.title) || '', c = f.geometry && f.geometry.coordinates; if (c && t.indexOf(SX.city.city) >= 0) add(t, c[1], c[0], '国土地理院', hasNum && d1 && t.indexOf(d1) >= 0); });
+        g = await addressGeocode(full, origin);   // 国土地理院: 番地を 1700-155 → 1700 → 町名 の順に短くしながら探す
+        g.results.forEach((r) => { if (r.title.indexOf(SX.city.city) >= 0 || !out.length) add(r.title, r.lat, r.lon, '国土地理院', r.exact); });
       } catch (e) { /* 次へ */ }
       if (!out.length || (hasNum && !out.some((o) => o._exact))) {
         try {
           const r = await nominatimSearch(full, origin, 3);
-          (r.results || []).forEach((x) => add(full, parseFloat(x.lat), parseFloat(x.lon), 'OpenStreetMap', hasNum && (x.display_name || '').indexOf(d1) >= 0));
+          (r.results || []).forEach((x) => add(full, parseFloat(x.lat), parseFloat(x.lon), 'OpenStreetMap', hasNum && d1 && (x.display_name || '').indexOf(d1) >= 0));
         } catch (e) { /* 次へ */ }
+      }
+      if (!out.length) {                                             // それでも無ければ、名前の予備検索(Photon)
+        try { (await backupNameSearch(full, origin, 3)).forEach((x) => add(full, parseFloat(x.lat), parseFloat(x.lon), 'OpenStreetMap', false)); } catch (e) { /* 次へ */ }
       }
       if (SX.town && isFinite(SX.town.x) && isFinite(SX.town.y)) add(SX.pref + SX.city.city + town + '(町の中心)', SX.town.y, SX.town.x, '町の中心', false);
       if (!out.length) { try { const r = await nominatimSearch(SX.pref + SX.city.city, origin, 1); (r.results || []).forEach((x) => add(SX.pref + SX.city.city + '(市の中心)', parseFloat(x.lat), parseFloat(x.lon), '市の中心', false)); } catch (e) { /* 無視 */ } }
       lastSearchResults = out.map((o) => Object.assign({}, o, { lat: String(o.lat), lon: String(o.lon), display_name: o.display_name.replace(/,/g, '') }));
       let note = '';
       if (!out.length) note = '場所が見つかりませんでした。住所を確認してください。';
-      else if (hasNum && !out.some((o) => o._exact)) note = `「${num}」の番地までは地図データに無かったので、近い場所を出しています。`;
-      renderSearchResults(lastSearchResults, note ? `<div class="text-[11px] text-amber-300 mb-1">${escapeHtml(note)}</div>` : `<div class="text-[11px] text-cyan-300 mb-1">住所から探しました。行きたい場所をタッチしてください。</div>`);
+      else if (hasNum && !out.some((o) => o._exact)) note = (g.note || `番地「${num}」ちょうどの位置は地図データに無かったので、近い場所を出しています。`) + '新しいお店などで地図に無いときは、下の「地図で位置を決める」で場所を指定できます。';
+      const pinBtn = (out.length && hasNum && !out.some((o) => o._exact)) ? '<button class="sx-btn" style="margin-top:8px;width:100%" onclick="searchPickOnMap(0)"><i class="fa-solid fa-location-crosshairs"></i> 地図で位置を決める(1件目の付近を開く)</button>' : '';
+      renderSearchResults(lastSearchResults, (note ? `<div class="text-[11px] text-amber-300 mb-1">${escapeHtml(note)}</div>` : `<div class="text-[11px] text-cyan-300 mb-1">住所から探しました。行きたい場所をタッチしてください。</div>`) + pinBtn);
+    }
+    // 検索結果の付近の地図を開き、十字ピンで位置を決めて「ここへ行く」にできるようにする(地図に無い新しい場所向け)
+    function searchPickOnMap(index) {
+      const r = lastSearchResults[index];
+      if (!r) return;
+      closeFullSearch();
+      showCandidatePreviewOnMap({ lat: parseFloat(r.lat), lon: parseFloat(r.lon) });
     }
 
     /* ---------- 電話番号・マップコード(このアプリのキーボード) ---------- */
@@ -22256,5 +22611,64 @@ try{applyDesktop()}catch(e){}
   window.aegisHideSide=function(){var c=document.getElementById('aegisSideCard');if(c)c.style.display='none';clearTimeout(sideTimer)};
 })();
 </script>
+
+<style>#curLocMenu{display:none!important}#rmColorBtns .rm-c.on{outline:2px solid #fff;outline-offset:1px}</style>
+<script>
+(function(){
+  var K='rmColor';
+  function panel(){var m=document.getElementById('sideWidgetMenu');return m&&m.parentElement}
+  function apply(c){
+    var p=panel();
+    if(p){ if(c){p.style.setProperty('background','linear-gradient(180deg,'+c+'66,#0b0b10 70%)','important');p.style.setProperty('border-color',c,'important')}
+           else{p.style.removeProperty('background');p.style.removeProperty('border-color')} }
+    document.querySelectorAll('#rmColorBtns .rm-c').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===(c||''))});
+  }
+  window.rmSetColor=function(c){try{localStorage.setItem(K,c)}catch(e){}apply(c)};
+  window.rmResetLook=function(){try{localStorage.removeItem(K)}catch(e){}apply('');if(typeof setUiSkin==='function')setUiSkin('standard')};
+  function init(){
+    var c='';try{c=localStorage.getItem(K)||''}catch(e){}apply(c);
+    var tg=document.getElementById('toggleCurLocMenu'),row=tg&&tg.closest('.bg-slate-950');if(row)row.style.display='none';
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+<script>
+/* 右パネルの見出し(左上)のアイコンを、メニューと同じ新しいアイコンにそろえる */
+(function(){
+  var S={menu:'<path class="w" d="M4 7h16M4 12h10M4 17h16"/><circle class="s" cx="19" cy="12" r="1.4"/>',search:'<circle class="f" cx="10.5" cy="10.5" r="6.5"/><path class="w" d="M15.5 15.5L21 21"/>',bolt:'<path class="f" d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>',car:'<path class="f" d="M3 16.5V13.2C3 12.5 3.4 12 4 11.8L7.4 10.8 9.4 7.6C9.7 7.1 10.2 6.9 10.8 6.9H14.2C14.8 6.9 15.3 7.1 15.7 7.6L18 10.6 20.2 11.2C20.8 11.4 21.2 11.9 21.2 12.5V16.5H19.4A2.2 2.2 0 0 0 15 16.5H9.2A2.2 2.2 0 0 0 4.8 16.5H3z"/><path class="w" d="M9.9 10.6L11 8.4H14L15.6 10.6z"/><circle class="w" cx="7" cy="16.5" r="1.3"/><circle class="w" cx="17.2" cy="16.5" r="1.3"/>',eye:'<path class="f" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="w" cx="12" cy="12" r="3"/><circle class="s" cx="12" cy="12" r="1.1"/>',route:'<circle class="f" cx="5" cy="19" r="2.1"/><path class="w" d="M7.1 19H14a2.8 2.8 0 0 0 0-5.6H9.5a2.8 2.8 0 0 1 0-5.6h2.7"/><path class="f" d="M18 2.2a3.6 3.6 0 0 0-3.6 3.6c0 2.7 3.6 6.2 3.6 6.2s3.6-3.5 3.6-6.2A3.6 3.6 0 0 0 18 2.2z"/><circle class="s" cx="18" cy="5.8" r="1.2"/>',music:'<path class="w" d="M9 18V5l11-2v13"/><circle class="f" cx="6" cy="18" r="3"/><circle class="f" cx="17" cy="16" r="3"/>',sonar:'<circle class="d" cx="12" cy="12" r="9.2"/><circle class="a" cx="12" cy="12" r="5.4"/><circle class="s" cx="12" cy="12" r="1.6"/><path class="w" d="M12 12L19 5.2"/>',ac:'<circle class="d" cx="12" cy="12" r="9.6"/><path class="f" d="M12 10.2C10.4 6 11.4 3 14 3.3C16.2 3.6 15.6 7.2 12.8 10.4z"/><path class="f" transform="rotate(120 12 12)" d="M12 10.2C10.4 6 11.4 3 14 3.3C16.2 3.6 15.6 7.2 12.8 10.4z"/><path class="f" transform="rotate(240 12 12)" d="M12 10.2C10.4 6 11.4 3 14 3.3C16.2 3.6 15.6 7.2 12.8 10.4z"/><circle class="s" cx="12" cy="12" r="1.6"/>',road:'<path class="w" d="M8 3L5 21M16 3l3 18"/><path class="a" d="M12 5v3M12 11v3M12 17v3"/>',zoom:'<circle class="f" cx="10.5" cy="10.5" r="6.5"/><path class="w" d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/>',food:'<path class="w" d="M7 3v7a2 2 0 0 0 4 0V3M9 3v18"/><path class="f" d="M17 3c-2 2-3 5-3 8h3v10"/>'};
+  function sv(n,rgb){return '<svg class="axi" viewBox="0 0 24 24" style="--rgb:'+rgb+';--ac:rgb('+rgb+');margin-right:5px;vertical-align:middle">'+S[n]+'</svg>'}
+  var MAP={
+    sideWidgetQuick:['fa-bolt','bolt','251,191,36'],
+    sideWidgetSearch:['fa-compass','search','214,230,255'],
+    sideWidgetDashboard:['fa-car-side','car','124,196,255'],
+    sideWidgetVisual:['fa-eye','eye','251,146,60'],
+    sideWidgetMusic:['fa-music','music','192,132,252'],
+    sideWidgetAC:['fa-fan','ac','56,189,248'],
+    sideWidgetRoutes:['fa-route','route','34,211,238'],
+    sideWidgetQuickRoad:['fa-road','road','148,163,184'],
+    sideWidgetQuickZoom:['fa-magnifying-glass-plus','zoom','214,230,255'],
+    sideWidgetQuickNearby:['fa-utensils','food','251,191,36']
+  };
+  function go(){
+    Object.keys(MAP).forEach(function(id){
+      var el=document.getElementById(id),m=MAP[id]; if(!el||el.getAttribute('data-hdr'))return; el.setAttribute('data-hdr','1');
+      var o=el.querySelector(':scope > div:first-child i.'+m[0]); if(!o)return;
+      o.classList.add('axOld'); o.insertAdjacentHTML('afterend',sv(m[1],m[2]));
+    });
+    var mh=document.querySelector('#sideWidgetMenu > div:first-child i.fa-bars');   // メニューの見出し: バーのメニューと同じアイコンを文字の左に
+    if(mh&&!mh.getAttribute('data-hdr')){mh.setAttribute('data-hdr','1');mh.classList.add('axOld');var nx=mh.nextElementSibling;if(nx&&nx.classList.contains('axi'))nx.remove();mh.insertAdjacentHTML('afterend',sv('menu','226,232,240'))}
+    var rt=document.querySelector('#sideWidgetMenu button[data-ax="route"] .axTile');   // メニューのRoot探索も、バーの検索と同じ虫めがねにする
+    if(rt&&!rt.getAttribute('data-hdr')){rt.setAttribute('data-hdr','1');rt.innerHTML=sv('search','214,230,255').replace('margin-right:5px;','')}
+    var so=document.getElementById('sideWidgetSonar');
+    if(so&&!so.getAttribute('data-hdr')){so.setAttribute('data-hdr','1');var s=so.querySelector(':scope > div:first-child > span');if(s)s.insertAdjacentHTML('afterbegin',sv('sonar','248,113,113'))}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<style>/* メニュー見出しのアイコンを出す(ミッドナイト風が隠していたのを上書き) */
+html #sideWidgetMenu > div:first-child svg.axi{display:inline-block!important;width:18px;height:18px;margin-right:8px;vertical-align:-3px}</style>
+<style>/* 右パネルの見出し: 新しいアイコンを文字の左横に */
+#sidePanel [id^="sideWidget"] > div:first-child svg.axi{display:inline-block!important;vertical-align:-4px;margin-right:6px}</style>
 </body>
 </html>
