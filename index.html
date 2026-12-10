@@ -23616,7 +23616,10 @@ html #sideWidgetMenu > div:first-child svg.axi{display:inline-block!important;wi
     };
     r.onend = function () {
       cleanup();
-      if (!got && my === sess) { banner('聞き取れませんでした'); endBusy(my); }
+      // 無音や一時的な認識終了では会話モードを解除せず、自動で聞き取りを再開する
+      if (!got && my === sess && enabled && busy) {
+        setTimeout(function () { if (my === sess && enabled && busy) listenCommand(turn, my); }, 500);
+      }
     };
     try { r.start(); } catch (e) { cleanup(); endBusy(my); return; }
     timer = setTimeout(function () { try { r.abort(); } catch (e) { /* 無視 */ } }, 9000);
@@ -23638,7 +23641,8 @@ html #sideWidgetMenu > div:first-child svg.axi{display:inline-block!important;wi
       if (my !== sess) return;
       waitTts(function () {
         if (my !== sess) return;
-        if (turn < 5 && dialogWaiting()) listenCommand(turn + 1, my);   // 目的地を決める会話の途中なら、続きの返事も聞く
+        // 最初の合言葉で起動した後は、左下のマイクボタンや再度の合言葉なしで続けて聞く
+        if (enabled && busy) listenCommand(turn + 1, my);
         else endBusy(my);
       }, 7000);
     }, 2000);
