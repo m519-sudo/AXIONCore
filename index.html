@@ -23197,6 +23197,7 @@ try{applyDesktop()}catch(e){}
   }
   function hide(){var d=document.getElementById('axHello');if(d)d.classList.remove('on');clearTimeout(tm)}
   function show(name){
+    try{if(window.AXAMBIENT&&window.AXAMBIENT.greet&&window.AXAMBIENT.greet(name))return}catch(e){}   // 新しいウェルカム(AXION AMBIENT)を優先。オフのときは何も出さない
     var go=function(){
       var d=build(),w=word();d.querySelector('.hello').textContent=w;d.classList.toggle('welcome',w==='Welcome');
       d.querySelector('.nm').textContent=name;
@@ -23245,8 +23246,8 @@ try{applyDesktop()}catch(e){}
     var prev=X.V.SETTINGS;
     X.V.SETTINGS=function(){
       var h=prev.apply(this,arguments),w=word();
-      var card='<div class="axc" style="margin-bottom:10px"><h3>起動のあいさつ</h3><div class="axs">起動画面のあとに出る言葉を選べます</div><div class="axrow2">'+
-        ['Hello','Welcome'].map(function(k){return '<button type="button" class="axb'+(w===k?'':' g')+'" data-axgreet="'+k+'">'+k+'</button>'}).join('')+
+      var card='<div class="axc" style="margin-bottom:10px"><h3>起動のあいさつ</h3><div class="axs">起動後・解錠時のウェルカム画面は、AXION AMBIENT の「ウェルカム」タブで設定できます(音の種類・OFFもそこで選べます)</div><div class="axrow2">'+
+        '<button type="button" class="axb" data-axa="open">ウェルカムの設定を開く</button>'+
         '<button type="button" class="axb g" data-axgreet="preview">プレビュー</button></div></div>';
       return card+h;
     };
@@ -23972,8 +23973,9 @@ function $(i){return document.getElementById(i)}
 function g(f,d){try{var v=f();return(v==null)?d:v}catch(e){return d}}
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function cl(v,a,b){return Math.max(a,Math.min(b,v))}
-var D={amb:{on:1,c:"#5ec8ff",bri:70,mode:"static",z:{dash:1,door:1,foot:1,roof:0},sens:60},heat:[0,0,0,0],vent:[0,0,0,0],wheel:0,dir:"auto",dual:0,pT:24,pos:{slide:50,recl:45,height:50,lumbar:50,steer:50},pre:{},wel:{on:1,auto:1,light:1,sound:1,seat:1,env:1}};
-try{var sv=JSON.parse(localStorage.getItem(K)||"null");if(sv&&typeof sv==="object"){for(var k in sv){if(D[k]&&typeof D[k]==="object"&&!Array.isArray(D[k])&&sv[k]&&typeof sv[k]==="object")Object.assign(D[k],sv[k]);else if(k in D&&sv[k]!=null)D[k]=sv[k]}if(sv.amb&&sv.amb.z)D.amb.z=Object.assign({dash:1,door:1,foot:1,roof:0},sv.amb.z)}}catch(e){}
+var SNDN=["OFF","ティルルルン","ベル","ピンポーン","ふわっと"];
+var D={amb:{on:1,c:"#5ec8ff",bri:70,mode:"static",z:{dash:1,door:1,foot:1,roof:0},sens:60},heat:[0,0,0,0],vent:[0,0,0,0],wheel:0,dir:"auto",dual:0,pT:24,pos:{slide:50,recl:45,height:50,lumbar:50,steer:50},pre:{},wel:{on:1,auto:1,light:1,sound:1,snd:1,seat:1,env:1}};
+try{var sv=JSON.parse(localStorage.getItem(K)||"null");if(sv&&typeof sv==="object"){for(var k in sv){if(D[k]&&typeof D[k]==="object"&&!Array.isArray(D[k])&&sv[k]&&typeof sv[k]==="object")Object.assign(D[k],sv[k]);else if(k in D&&sv[k]!=null)D[k]=sv[k]}if(sv.wel&&sv.wel.snd===undefined&&sv.wel.sound===0)D.wel.snd=0;if(sv.amb&&sv.amb.z)D.amb.z=Object.assign({dash:1,door:1,foot:1,roof:0},sv.amb.z)}}catch(e){}
 var svT=0;function save(){clearTimeout(svT);svT=setTimeout(function(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}},300)}
 var SEATS=["運転席","助手席","後席 左","後席 右"],LV=["OFF","弱","中","強"],TAB="light",OPEN=false,fd=1,MV=null;
 var COLS=[["#5ec8ff","Ice"],["#3b6cff","Cobalt"],["#9a6bff","Violet"],["#ff4fa3","Rose"],["#ff3b4a","Crimson"],["#ffa23a","Amber"],["#e8cf9a","Champagne"],["#2fe3a5","Emerald"]];
@@ -24049,7 +24051,7 @@ pos:function(){var p=D.pos,pr=presets(),pf=prof();
  card("MEMORY — "+esc(pf.name),'<div class="axa-pre">'+[1,2,3].map(function(n){var q=pr[n];return'<div><b>M'+n+'</b><small>'+(q?"スライド "+Math.round(q.slide)+" / 背 "+Math.round(q.recl)+" / 高 "+Math.round(q.height):"未保存")+'</small><button type="button" class="axa-x" data-a="recall" data-v="'+n+'"'+(q?"":" disabled")+'>呼び出し</button><button type="button" class="axa-x" data-a="save" data-v="'+n+'">保存</button></div>'}).join("")+'<div><b>EASY ENTRY</b><small>乗り降りしやすい位置へ</small><button type="button" class="axa-x" data-a="recall" data-v="E">呼び出し</button></div></div>',"プリセットは AXION PROFILE ごとに保存されます。シートの動きは左の図に反映されます。");
 },
 wel:function(){var w=D.wel;
- return card("WELCOME",row("ウェルカム演出",sw("wel.on",w.on))+row("解錠したら自動で始める"+"<em>AXION KEY・施錠ボタン</em>",sw("wel.auto",w.auto))+row("ライトの演出",sw("wel.light",w.light))+row("ウェルカムサウンド",sw("wel.sound",w.sound))+row("シートをM1の位置へ",sw("wel.seat",w.seat))+row("外気温に合わせて空調・ヒーター",sw("wel.env",w.env))+'<div class="axa-r"><span></span><button type="button" class="axa-bt" data-a="prev">プレビュー</button></div>',"乗車を検知したものとして、ライト・シート・空調を順に整えます(画面上のシミュレーション)。画面をタップするといつでも閉じられます。");
+ return card("WELCOME",row("ウェルカム演出",sw("wel.on",w.on))+row("解錠したら自動で始める"+"<em>AXION KEY・施錠ボタン</em>",sw("wel.auto",w.auto))+row("ライトの演出",sw("wel.light",w.light))+row("ウェルカム音<em>タップで試し聴き</em>",seg("snd",0,w.snd,SNDN))+row("シートをM1の位置へ",sw("wel.seat",w.seat))+row("外気温に合わせて空調・ヒーター",sw("wel.env",w.env))+'<div class="axa-r"><span></span><button type="button" class="axa-bt" data-a="prev">プレビュー</button></div>',"乗車を検知したものとして、ライト・シート・空調を順に整えます(画面上のシミュレーション)。画面をタップするといつでも閉じられます。");
 }};
 var TI={light:'<path d="M3 17c0-5 4-10 9-10s9 5 9 10"/><path d="M7 17c0-3 2-6 5-6s5 3 5 6"/><circle cx="12" cy="17" r="1.2"/>',seat:'<path d="M7 3c-1 0-2 1-1.8 2.2L7 15h9l3 4h2"/><path d="M7 15l-1 5M16 15v5"/>',ac:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-6 3-6s2 3-3 6zM14 12c4 0 6 1 6 3s-3 2-6-3zM12 14c0 4-1 6-3 6s-2-3 3-6zM10 12c-4 0-6-1-6-3s3-2 6 3z"/>',pos:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#0d1018"/><circle cx="15" cy="12" r="2" fill="#0d1018"/><circle cx="8" cy="17" r="2" fill="#0d1018"/>',wel:'<path d="M12 3l2.2 6.3L21 10l-5.2 4 1.8 6.5L12 16.7 6.4 20.5 8.2 14 3 10l6.8-.7z"/>'};
 var TABS=[["light","ライト"],["seat","シート"],["ac","空調"],["pos","ポジション"],["wel","ウェルカム"]];
@@ -24164,19 +24166,19 @@ setInterval(function(){if(OPEN)tick()},1000);
 function moveTo(tg,ms){var f=Object.assign({},D.pos),t0=performance.now();MV=t0;
  (function st(n){if(MV!==t0)return;var k=cl((n-t0)/ms,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;Object.keys(POSN).forEach(function(q){D.pos[q]=f[q]+(tg[q]-f[q])*e;var r=document.querySelector('[data-r="pos:'+q+'"]');if(r)r.value=D.pos[q]});paint();if(k<1)requestAnimationFrame(st);else{MV=null;save()}})(t0)}
 /* ---- ウェルカム演出 ---- */
-function chime(){try{var C=window.AudioContext||window.webkitAudioContext,a=new C();[523.25,659.25,783.99,1046.5].forEach(function(f,i){var o=a.createOscillator(),gn=a.createGain(),t=a.currentTime+i*.22;o.type="sine";o.frequency.value=f;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.07,t+.03);gn.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(gn);gn.connect(a.destination);o.start(t);o.stop(t+1.5)});setTimeout(function(){try{a.close()}catch(e){}},3000)}catch(e){}}
+function chime(k){k=k==null?D.wel.snd:k;var V={1:[[523.25,659.25,783.99,1046.5],.22,.07,1.4,.03],2:[[1318.5,1760],.2,.08,1.8,.01],3:[[987.77,783.99],.36,.08,1.2,.02],4:[[392,523.25,659.25],.3,.05,2.2,.18]}[k];if(!V)return;try{var C=window.AudioContext||window.webkitAudioContext,a=new C();V[0].forEach(function(f,i){var o=a.createOscillator(),gn=a.createGain(),t=a.currentTime+i*V[1];o.type="sine";o.frequency.value=f;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(V[2],t+V[4]);gn.gain.exponentialRampToValueAtTime(.0001,t+V[3]);o.connect(gn);gn.connect(a.destination);o.start(t);o.stop(t+V[3]+.1)});setTimeout(function(){try{a.close()}catch(e){}},4000)}catch(e){}}
 function envApply(){var o=outT(),c=A(),txt;if(c&&!c.on)acRun("acTogglePower");
  if(o==null)return"空調をスタート";
  if(o<=12){D.heat[0]=D.heat[1]=2;D.vent[0]=D.vent[1]=0;if(o<=5)D.wheel=2;txt="外気 "+Math.round(o)+"℃ → シートヒーター 中"+(o<=5?" / ステアリングヒーター 中":"")}
  else if(o>=27){D.vent[0]=D.vent[1]=2;D.heat[0]=D.heat[1]=0;txt="外気 "+Math.round(o)+"℃ → ベンチレーション 中"}
  else txt="外気 "+Math.round(o)+"℃ → 空調をスタート";
  save();paint();if(OPEN)render();return txt}
-function welcome(){if($("axaW"))return;var w=D.wel,p=prof(),h=new Date().getHours(),gr=h<5?"こんばんは":h<11?"おはようございます":h<18?"こんにちは":"こんばんは",el=document.createElement("div");
- el.id="axaW";el.innerHTML='<div class="axaw-r"></div><div class="axaw-r r2"></div><div class="axaw-t"><small>'+gr+'</small><b>Welcome</b><em>'+esc(p.name==="ゲスト"?"":p.name)+'</em></div><ul></ul>';document.body.appendChild(el);
+function welcome(nm){if($("axaW"))return;var w=D.wel,p=prof(),h=new Date().getHours(),gr=h<5?"こんばんは":h<11?"おはようございます":h<18?"こんにちは":"こんばんは",el=document.createElement("div");
+ el.id="axaW";el.innerHTML='<div class="axaw-r"></div><div class="axaw-r r2"></div><div class="axaw-t"><small>'+gr+'</small><b>Welcome</b><em>'+esc(typeof nm==="string"&&nm?nm:(p.name==="ゲスト"?"":p.name))+'</em></div><ul></ul>';document.body.appendChild(el);
  requestAnimationFrame(function(){el.classList.add("on")});var ul=el.querySelector("ul"),done=0;
  function step(ms,fn){setTimeout(function(){var txt="";try{txt=fn()}catch(e){}if(txt&&$("axaW")){var li=document.createElement("li");li.textContent=txt;ul.appendChild(li);requestAnimationFrame(function(){li.className="on"})}},ms)}
  if(w.light)step(300,function(){D.amb.on=1;fd=0;var t0=performance.now();(function f(n){fd=cl((n-t0)/2000,0,1);if(fd<1)requestAnimationFrame(f)})(t0);return"アンビエントライト · "+(D.amb.mode==="music"?"音楽連動":"点灯")});
- if(w.sound)step(200,function(){chime();return""});
+ if(w.snd)step(200,function(){chime(w.snd);return""});
  if(w.seat)step(1500,function(){var q=presets()[1]||EASY;moveTo(q,2200);return"シートポジション M1 を呼び出し"});
  step(2700,function(){return w.env?envApply():"空調をスタート"});
  function end(){el.classList.remove("on");setTimeout(function(){el.remove()},850)}
@@ -24202,6 +24204,7 @@ ROOT.addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(
  else if(a==="dir"){var d=DIRS[v][0],on=g(function(){return AC.defrost},false);if(d==="defrost"){if(!on)acRun("acToggleDefrost")}else{if(on)acRun("acToggleDefrost");D.dir=d}}
  else if(a==="recall"){var q=t.dataset.v==="E"?EASY:presets()[+t.dataset.v];if(q)moveTo(q,2000)}
  else if(a==="save"){presets()[+t.dataset.v]=Object.assign({},D.pos)}
+ else if(a==="snd"){D.wel.snd=v;if(v)chime(v)}
  else if(a==="prev"){welcome();return}
  if(a==="tg"&&t.dataset.k==="dual"&&!D.dual)D.pT=g(function(){return AC.temp},24);
  save();render()});
@@ -24227,7 +24230,7 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
 /* ---- 解錠(乗車)を見つけたらウェルカム演出。起動時の状態では動かさない ---- */
 var lk=g(function(){return vehicleLocked},null);
 setInterval(function(){var c=g(function(){return vehicleLocked},null);if(lk===true&&c===false&&D.wel.on&&D.wel.auto)welcome();lk=c},500);
-window.AXAMBIENT={open:open,close:close,welcome:welcome,state:function(){return JSON.parse(JSON.stringify(D))}};
+window.AXAMBIENT={open:open,close:close,welcome:welcome,greet:function(n){if(D.wel.on)welcome(n);return true},state:function(){return JSON.parse(JSON.stringify(D))}};
 kick();
 })();
 </script>
