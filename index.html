@@ -481,6 +481,60 @@ window.VanCar={build,state,toggle,togglePort(){toggle('port')},pinchMenu,pinchDe
     #fullMeterOverlay:not(.agm-on) #meterMiniMapBox,
     #fullMeterOverlay:not(.agm-on) #meterVisBox { display: none; }
     #fullMeterOverlay.agm-on #meterBackBtn { display: none; }
+    #fullMeterOverlay.agm-life { position: fixed !important; inset: 0 !important; z-index: 9500 !important; }   /* Aegis Lifeline: 全画面 */
+    /* Aegis Lifeline(全画面): タコ・スピード・視覚情報・マップ・上のバーを消して、Aegis Pilot の画面だけにする */
+    #fullMeterOverlay.agm-life { padding: 0 !important; justify-content: stretch !important; }
+    #fullMeterOverlay.agm-life > div:first-of-type { display: none !important; }
+    #fullMeterOverlay.agm-life #meterGrid { display: block !important; max-width: none !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; flex: 1 1 auto; }
+    #fullMeterOverlay.agm-life #meterGrid > :not(#meterCenter) { display: none !important; }
+    #fullMeterOverlay.agm-life #meterCenter { width: 100% !important; height: 100% !important; }
+    #fullMeterOverlay.agm-life #meterCenter > :not(#agM_wrap) { display: none !important; }   /* 停止ボタン・-10/+10・車間・操作ヒントも消す */
+    #fullMeterOverlay.agm-life #agM_wrap > :not(canvas):not(.agM_sky) { display: none !important; }       /* 3D画面の中の文字・オート・<< >> も消す(車の3Dだけ) */
+    #fullMeterOverlay.agm-life #agM_wrap { max-width: none !important; width: 100% !important; height: 100% !important; aspect-ratio: auto !important; max-height: none !important; border-radius: 0 !important; -webkit-mask-image: none !important; mask-image: none !important; }
+    #agM_lifeScr #agM_st { display: none; }   /* 専用画面: ウインカー(<< >>)だけ残す */
+    /* ===== Aegis Pilot 全画面表示(設定でON) ===== */
+    #agM_pfSpd { display: none; }
+    #fullMeterOverlay.agm-pf { position: fixed !important; inset: 0 !important; z-index: 9400 !important; padding: 0 !important; background: #000 !important; }
+    #fullMeterOverlay.agm-pf > div:first-of-type { display: none !important; }
+    #fullMeterOverlay.agm-pf #meterGrid { display: block !important; max-width: none !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; }
+    #fullMeterOverlay.agm-pf #meterGrid > :not(#meterCenter) { display: none !important; }
+    #fullMeterOverlay.agm-pf #meterCenter { display: grid !important; grid-template-columns: minmax(0,1fr) 15rem; grid-template-rows: auto auto 1fr; column-gap: 10px; row-gap: 8px; width: 100% !important; height: 100% !important; padding: 10px; box-sizing: border-box; align-items: start; }
+    #fullMeterOverlay.agm-pf #meterCenter > :not(#agM_wrap):not(#agM_bar):not(#agM_bar2):not(#agM_pfSpd) { display: none !important; }
+    #fullMeterOverlay.agm-pf #agM_wrap { grid-column: 1; grid-row: 1 / span 3; max-width: none !important; width: 100% !important; height: 100% !important; aspect-ratio: auto !important; max-height: none !important; border-radius: 14px !important; -webkit-mask-image: none !important; mask-image: none !important; }
+    #fullMeterOverlay.agm-pf #agM_wrap > :not(canvas):not(.agM_stBox):not(#agM_tip):not(.agM_sky) { display: none !important; }   /* 「横に車がいるので…」などの案内は出す */
+    #fullMeterOverlay.agm-pf #agM_st { display: none; }
+    #fullMeterOverlay.agm-pf #agM_pfSpd { display: flex; align-items: center; justify-content: space-between; gap: 6px; grid-column: 2; grid-row: 1; text-align: right; color: #e2e8f0; font: 900 64px/1 monospace; text-shadow: 0 0 12px rgba(96,165,250,.6); }
+    #fullMeterOverlay.agm-pf #agM_pfSpd small { font-size: 16px; margin-left: 6px; color: #94a3b8; }
+    #fullMeterOverlay.agm-pf #agM_pfSpd .agM_pfCur { margin-left: auto; white-space: nowrap; }
+    #fullMeterOverlay.agm-pf #agM_bar, #fullMeterOverlay.agm-pf #agM_bar2 { grid-column: 2; flex-direction: column; width: 100% !important; max-width: none !important; margin: 0 !important; gap: 8px; }
+    #fullMeterOverlay.agm-pf #agM_bar { grid-row: 2; }
+    #fullMeterOverlay.agm-pf #agM_bar2 { grid-row: 3; align-self: start; }
+    #fullMeterOverlay.agm-pf #agM_bar { flex-direction: row !important; flex-wrap: wrap; }   /* 操作ボタンは全部出す: オンオフ / -10 +10 / 車を置く リセット */
+    #fullMeterOverlay.agm-pf #agM_bar > :not(#agM_b) { flex: 1 1 calc(50% - 4px) !important; min-height: 54px; font-size: 15px !important; }
+    #fullMeterOverlay.agm-pf #agM_bar > #agM_b { flex: 1 1 100% !important; min-height: 54px; font-size: 15px !important; }
+    #fullMeterOverlay.agm-pf #agM_bar2 { flex-direction: row !important; flex-wrap: wrap; }   /* 左: 車間を詰める / 右: 車間を広げる / 上: 車間の表示 */
+    #fullMeterOverlay.agm-pf #agM_bar2 > * { flex: 1 1 calc(50% - 4px) !important; min-height: 48px; font-size: 13px !important; white-space: normal !important; }
+    #fullMeterOverlay.agm-pf #agM_bar2 > #agM_hwv { order: -1; flex: 1 1 100% !important; min-height: 40px; }
+    #fullMeterOverlay.agm-pf #agM_bar > :not(#agM_b), #fullMeterOverlay.agm-pf #agM_bar > #agM_b { min-height: 48px !important; }
+    /* 全画面表示: 設定速度(スピードの下)と、視覚情報 / マップ(3Dの左上に重ねる。設定で選ぶ) */
+    #fullMeterOverlay.agm-pf #agM_pfSpd .agM_pfSet { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1.5px solid rgba(96,165,250,.75); background: rgba(37,99,235,.2); font: 800 11px/1.2 sans-serif; color: #93c5fd; text-shadow: none; white-space: nowrap; }
+    #fullMeterOverlay.agm-pf #agM_pfSpd .agM_pfSet em { font-style: normal; font-size: 11px; letter-spacing: .1em; color: #60a5fa; }
+    #fullMeterOverlay.agm-pf #agM_pfSpd .agM_pfSet b { font: 900 24px/1 monospace; color: #fff; text-shadow: 0 0 10px rgba(96,165,250,.7); }
+    #fullMeterOverlay.agm-pf #meterGrid { position: relative; }
+    #fullMeterOverlay.agm-pf.agm-pfvis #meterGrid > #meterRightCol,
+    #fullMeterOverlay.agm-pf.agm-pfmap #meterGrid > #meterLeftCol { display: block !important; position: absolute; top: auto; bottom: 10px; left: auto; right: 10px; z-index: 30; width: 15rem; }
+    #fullMeterOverlay.agm-pf #meterMiniMapBox, #fullMeterOverlay.agm-pf #meterVisBox { aspect-ratio: auto !important; height: 6.4rem; }
+    #fullMeterOverlay.agm-pf #meterLeftCol > #leftMeterFrame, #fullMeterOverlay.agm-pf #meterRightCol > #rightMeterFrame { display: none !important; }
+    #fullMeterOverlay.agm-pf #meterMiniMapBox, #fullMeterOverlay.agm-pf #meterVisBox { max-width: none !important; width: 100% !important; border-color: rgba(148,163,184,.55); }
+    @media (max-height: 560px) {
+      #fullMeterOverlay.agm-pf #agM_pfSpd { font-size: 44px; }
+      #fullMeterOverlay.agm-pf #agM_pfSpd small { font-size: 13px; }
+      #fullMeterOverlay.agm-pf #agM_bar > :not(#agM_b), #fullMeterOverlay.agm-pf #agM_bar > #agM_b { min-height: 38px !important; font-size: 13px !important; }
+      #fullMeterOverlay.agm-pf #agM_bar2 > * { min-height: 36px !important; font-size: 12px !important; }
+      #fullMeterOverlay.agm-pf #agM_bar2 > #agM_hwv { min-height: 30px !important; }
+      #fullMeterOverlay.agm-pf #meterCenter { row-gap: 5px; padding: 6px; }
+    }
+    #fullMeterOverlay.agm-nf { z-index: 45 !important; }   /* Aegis Lifeline: 全画面にしない(右メニューはそのまま、パイロットのメーター画面だけ手前に出す) */
     #fullMeterOverlay.agm-on #agM_wrap { aspect-ratio: 16/10 !important; max-height: calc(100dvh - 190px); }
     #fullMeterOverlay .gray-connected-gauge-frame { padding-bottom: 1.25rem !important; }
     #agM_hint { white-space: normal; line-height: 1.25; }
@@ -1667,6 +1721,9 @@ ETC
             <button onclick="open3DGuidanceView()" class="bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700 rounded-lg py-2 flex flex-col items-center gap-1 text-slate-200 col-span-2">
               <i class="fa-solid fa-cube text-cyan-400"></i><span class="text-[10px] font-bold">3Dビュー(走行画面)</span>
             </button>
+            <button onclick="quickOpenAegisPilot()" class="bg-gradient-to-r from-blue-600 to-violet-600 hover:brightness-110 active:scale-95 border border-violet-300/60 rounded-xl py-5 flex flex-col items-center gap-1 text-white col-span-2 shadow-lg">
+              <i class="fa-solid fa-shield-halved text-2xl"></i><span class="text-base font-black tracking-wide">Aegis Pilot</span><span class="text-[9px] opacity-80">全画面で表示</span>
+            </button>
           </div>
         </div>
 
@@ -2158,7 +2215,7 @@ ETC
         <div id="meterGrid" class="w-full max-w-6xl grid grid-cols-3 gap-3 md:gap-6 items-center px-2 md:px-4 relative my-auto">
           
           <!-- LEFT METER -->
-          <div class="flex flex-col items-center gap-2 w-full">
+          <div id="meterLeftCol" class="flex flex-col items-center gap-2 w-full">
           <div id="leftMeterFrame" class="relative w-full aspect-[10/7] max-w-[22rem] mx-auto gray-connected-gauge-frame flex flex-col justify-between p-3 md:p-4 items-center sport-neon-anim">
             <div id="meterLeftLabel" class="text-[10px] md:text-[11px] text-red-400 font-bold uppercase tracking-wider font-mono">TACHO</div>
 
@@ -2220,7 +2277,7 @@ ETC
           </div>
 
           <!-- RIGHT METER -->
-          <div class="flex flex-col items-center gap-2 w-full">
+          <div id="meterRightCol" class="flex flex-col items-center gap-2 w-full">
           <div id="rightMeterFrame" class="relative w-full aspect-[10/7] max-w-[18rem] mx-auto gray-connected-gauge-frame flex flex-col justify-between p-3 md:p-4 items-center sport-neon-anim">
             <div class="text-[10px] md:text-[11px] text-red-400 font-bold uppercase tracking-wider font-mono">SPEEDOMETER</div>
 
@@ -2239,8 +2296,8 @@ ETC
           <!-- 視覚情報(周囲の車の表示。右メニューの視覚情報と同じもの) -->
           <div id="meterVisBox" class="relative w-full max-w-[18rem] mx-auto aspect-[2/1] rounded-xl overflow-hidden border border-slate-700 bg-slate-950" style="box-shadow:0 0 12px rgba(0,0,0,.6)">
             <svg viewBox="0 30 120 130" class="absolute inset-0 w-full h-full">
-              <line x1="40" y1="0" x2="40" y2="190" stroke="#475569" stroke-width="1.2" stroke-dasharray="8 8"/>
-              <line x1="80" y1="0" x2="80" y2="190" stroke="#475569" stroke-width="1.2" stroke-dasharray="8 8"/>
+              <line id="meterVisLn1" x1="40" y1="0" x2="40" y2="190" stroke="#475569" stroke-width="1.2" stroke-dasharray="8 8"/>
+              <line id="meterVisLn2" x1="80" y1="0" x2="80" y2="190" stroke="#475569" stroke-width="1.2" stroke-dasharray="8 8"/>
               <g id="meterVisCars"></g>
             </svg>
             <div class="absolute top-1 left-1.5 z-10 text-[9px] font-black text-orange-400 pointer-events-none" style="text-shadow:0 1px 3px #000"><i class="fa-solid fa-eye mr-0.5"></i>視覚情報</div>
@@ -6937,6 +6994,13 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
     function closeSettingsModal() {
       initAudio();
       document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function quickOpenAegisPilot() {   // クイックから、Aegis Pilot を全画面表示で開く
+      initAudio();
+      try { const m = document.getElementById('mainSystemMode'); if (m) m.value = 'meter'; } catch (e) { /* 無視 */ }
+      try { document.getElementById('sidePanel').classList.add('hidden'); } catch (e) { /* 無視 */ }
+      if (typeof window.__aegisFullOpen === 'function') window.__aegisFullOpen();
     }
 
     function quickOpenMeter() {   // クイックメニューから、メーターモード(キー始動 → オープニング)へ
@@ -16756,7 +16820,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       /* ---------- 薄い車(ゴースト): 自分の車と同じ3Dモデルを半透明にして、これから走る道すじを先に走らせる ---------- */
       function ghostCar(k) {
         let g;
-        try { const van = VanCar.build(true); van.group.scale.setScalar(1.1); van.group.position.x = -0.045 * 1.1; g = new THREE.Group(); g.add(van.group); g.userData.steer = van.steer; } catch (e) { g = simpleCar(0xf8fafc); }
+        try { const van = VanCar.build(true); van.group.scale.setScalar(1.1); van.group.position.x = -0.045 * 1.1; g = new THREE.Group(); g.add(van.group); g.userData.steer = van.steer; g.userData.spin = van.spin; } catch (e) { g = simpleCar(0xf8fafc); }
         g.traverse((o) => {
           if (!o.material) return;
           (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
@@ -16790,6 +16854,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           d.gS = Math.min(P.total, t * SP); ghostPlace(d.gMove, P, d.gS); d.gMove.visible = true;
         }
         if (d.gMove.visible && d.gMove.userData.steer) { d.gA = (d.gA || 0) + (steerOf(P, d.gS + 0.02) - (d.gA || 0)) * Math.min(1, dt * 6); d.gMove.userData.steer(d.gA); }
+        if (d.gMove.visible && d.gMove.userData.spin) { const ds = d.gS - (d.gSp == null ? d.gS : d.gSp); d.gSp = d.gS; if (Math.abs(ds) < 3) d.gW = ((d.gW || 0) + ds * poseAt(P, d.gS).dir / 0.286) % (PI * 2); d.gMove.userData.spin(d.gW || 0); }
       }
       function closeD3() {
         if (!D3) return; const d = D3; D3 = null;
@@ -16834,6 +16899,10 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           let dirSign = q.dir; if (P && (S.stage === 'pA' || S.stage === 'pB')) dirSign = poseAt(P, Math.min(P.total, S.s + 0.02)).dir;
           const cc = CAR_LEN / 2 - REAR_OH, cx = q.x + Math.cos(q.phi) * cc, cy = q.y + Math.sin(q.phi) * cc;
           d.mine.position.set(cx, 0, cy); d.mine.rotation.y = -q.phi;
+          if (d.mineSpin) {                                                         // 進んだ分だけタイヤが回る(バックのときは逆まわり)
+            if (d.px != null) { const sd = (cx - d.px) * Math.cos(q.phi) + (cy - d.py) * Math.sin(q.phi); if (Math.abs(sd) < 3) d.wA = ((d.wA || 0) + sd / 0.286) % (PI * 2); }
+            d.px = cx; d.py = cy; d.mineSpin(d.wA || 0);
+          }
           d3Ghost(d, dt);
           if (d.mineSteer) { const run = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0, tg = (P && run) ? steerOf(P, S.s + 0.02) : 0; d.stA = (d.stA || 0) + (tg - (d.stA || 0)) * Math.min(1, dt * 6); d.mineSteer(d.stA); }
           // 進む向きの後ろから見る(前進=車の後ろ / バック=車の前から)
@@ -16918,7 +16987,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
             const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9cbdf0);
             sc.add(new THREE.AmbientLight(0xffffff, 0.85)); const dl = new THREE.DirectionalLight(0xffffff, 0.6); dl.position.set(W_M * 0.3, 30, -10); sc.add(dl);
             const out = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x2b3038 })); out.rotation.x = -PI / 2; out.position.set(W_M / 2, -0.02, H_M / 2); sc.add(out);
-            let mine; try { const van = VanCar.build(true); van.group.scale.setScalar(1.1); van.group.position.x = -0.045 * 1.1; mine = new THREE.Group(); mine.add(van.group); d.mineSteer = van.steer; } catch (e) { mine = simpleCar(0xf8fafc); }
+            let mine; try { const van = VanCar.build(true); van.group.scale.setScalar(1.1); van.group.position.x = -0.045 * 1.1; mine = new THREE.Group(); mine.add(van.group); d.mineSteer = van.steer; d.mineSpin = van.spin; } catch (e) { mine = simpleCar(0xf8fafc); }
             sc.add(mine); const world = new THREE.Group(); sc.add(world);
             d.gEnd = ghostCar(0.2); d.gMove = ghostCar(0.4); sc.add(d.gEnd); sc.add(d.gMove);
             d.rd = rd; d.sc = sc; d.mine = mine; d.world = world; d.cam = new THREE.PerspectiveCamera(55, 1, 0.1, 600);
@@ -17809,9 +17878,11 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
   const LW = 3.5, BK = 24, FW = 150, ST = 2, N = Math.round((BK + FW) / ST), I0 = Math.round(BK / ST), CL = 4.4, PER = 8;
   const PAL = [0xe5e7eb, 0x1e3a8a, 0x991b1b, 0x374151, 0xf8fafc, 0x0f766e, 0xca8a04, 0x6b7280, 0x7c3aed];
   const LS = [[55, 80], [70, 95], [105, 130]];             // 左車線は遅め、右車線は速め(日本の左側通行)
-  const COL = { base: [.23, .25, .28], line: [.9, .91, .92], blue: [.14, .39, .95], chev: [.6, .8, 1], y: [.98, .8, .08], o: [.98, .55, .22], r: [.94, .27, .27], lead: [.75, .88, 1] };
+  const COL = { base: [.23, .25, .28], line: [.9, .91, .92], blue: [.14, .39, .95], chev: [.6, .8, 1], y: [.98, .8, .08], o: [.98, .55, .22], r: [.94, .27, .27], lead: [.75, .88, 1], sh: [.31, .33, .36], zone: [.2, .8, .4] };
   const rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[(Math.random() * a.length) | 0], cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = (t) => t * t * (3 - 2 * t), LC = (l) => (l - 1) * LW;
-  const S = { s: 0, v: 0, lane: 1, lat: 0, ch: null, pl: 0 }, A = { on: false, set: 80, sig: 0, sigT: 0, cool: 0, ret: 0, home: 1, ot: null, hw: 2 }, RC = { g: null, R: null };
+  const S = { s: 0, v: 0, lane: 1, lat: 0, ch: null, pl: 0, sh: 0 }, A = { on: false, set: 80, sig: 0, sigT: 0, cool: 0, ret: 0, home: 1, ot: null, hw: 2 }, RC = { g: null, R: null };
+  const SHO = -3.7, LF = { on: false, ph: '', t: 0, pt: 0, rem: 0, pend: false };   // SHO=路肩の中心(一番左の車線の中心から左へ) / LF=Aegis Lifeline(ドライバー異常時対応)
+  let SG = null;                                                                    // SG=前にある信号 { u:前までの距離, st:'r'赤/'g'青 }
   // 車間距離(前の車との時間): 最短 / 短 / 中 / 長 / 最長。ボタンで1段ずつ詰めたり広げたりできる
   const HW_T = [0.8, 1.1, 1.5, 2.0, 2.6], HW_N = ['最短', '短', '中', '長', '最長'], RT = 2;   // RT=一番右の車線(追い越し専用)
   try { const hv = parseInt(localStorage.getItem('agM_hw'), 10); if (hv >= 0 && hv < HW_T.length) A.hw = hv; } catch (e) { /* 無視 */ }
@@ -17821,7 +17892,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
   const PX = new Float32Array(N + 1), PZ = new Float32Array(N + 1), TH = new Float32Array(N + 1);
   const T0 = [0, 0, 0], T1 = [0, 0, 0], T2 = [0, 0, 0], T3 = [0, 0, 0];
   const rc = new THREE.Raycaster(), PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  let vanObj = null, wheelA = 0, bandF = 1;
+  let vanObj = null, wheelA = 0, bandF = 1, stA = 0, PFF = false;
   let R = null, failed = false, last = 0, dist = 0, fl = 0, tipT = 0, uiT = 0, fitT = 0;
   const O = { yaw: 0, pit: 0, idle: 0, drag: false };            // テスラ風: ドラッグで車のまわりをぐるっと回して見る(はなすと少ししてから元の視点へ)
 
@@ -17884,6 +17955,41 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     const dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2;
     quad(d, [p[0] + nx, p[1] + nz], [p[0] - nx, p[1] - nz], [q[0] - nx, q[1] - nz], [q[0] + nx, q[1] + nz], y, col);
   }
+  /* ---------- 横の車の「ふわっ」とした光(頂点ごとに明るさを変えて、まわりへ溶けるように消える) ---------- */
+  // 光は「足していく」描き方なので、黒=なにも出ない。中心が明るく、外にいくほど黒へ近づける。
+  const TP = [0, 0, 0];
+  function pt2(u, o) { loc(u, o, TP); return [TP[0], TP[1]]; }
+  function triG(d, a, b, c, y, ca, cb, cc) {
+    if (d.n >= d.max) return; const k = d.n * 9, P = d.P, C = d.C;
+    P[k] = a[0]; P[k + 1] = y; P[k + 2] = a[1]; P[k + 3] = b[0]; P[k + 4] = y; P[k + 5] = b[1]; P[k + 6] = c[0]; P[k + 7] = y; P[k + 8] = c[1];
+    C[k] = ca[0]; C[k + 1] = ca[1]; C[k + 2] = ca[2]; C[k + 3] = cb[0]; C[k + 4] = cb[1]; C[k + 5] = cb[2]; C[k + 6] = cc[0]; C[k + 7] = cc[1]; C[k + 8] = cc[2];
+    d.n++;
+  }
+  function quadG(d, a, b, c, e, y, ca, cb, cc, ce) { triG(d, a, b, c, y, ca, cb, cc); triG(d, a, c, e, y, ca, cc, ce); }
+  const mulC = (c, k) => [c[0] * k, c[1] * k, c[2] * k], mixC = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const SOFT = [[0, 1], [.34, .6], [.68, .2], [1, 0]];                  // [中心からの距離の割合, 明るさ]: 外へいくほどなめらかに暗くなる
+  function ringPts(cu, co, ru, ro, f) { const p = [], SEG = 20; for (let s = 0; s <= SEG; s++) { const an = s / SEG * 6.2832; p.push(pt2(cu + Math.cos(an) * ru * f, co + Math.sin(an) * ro * f)); } return p; }
+  function softEll(d, cu, co, ru, ro, col, k, y) {                      // だ円のぼんやりした光(中心がいちばん明るい)
+    const rg = SOFT.map((r, j) => j ? ringPts(cu, co, ru, ro, r[0]) : null), cc = pt2(cu, co);
+    for (let s = 0; s < 20; s++) triG(d, cc, rg[1][s], rg[1][s + 1], y, mulC(col, k * SOFT[0][1]), mulC(col, k * SOFT[1][1]), mulC(col, k * SOFT[1][1]));
+    for (let j = 1; j < SOFT.length - 1; j++) {
+      const ca = mulC(col, k * SOFT[j][1]), cb = mulC(col, k * SOFT[j + 1][1]);
+      for (let s = 0; s < 20; s++) quadG(d, rg[j][s], rg[j][s + 1], rg[j + 1][s + 1], rg[j + 1][s], y, ca, ca, cb, cb);
+    }
+  }
+  function softRing(d, cu, co, ru, ro, w, col, k, y) {                   // 波紋の輪(輪のまんなかが明るく、内がわにも外がわにもふわっと消える)
+    const fr = [1 - w, 1, 1 + w], kk = [0, 1, 0], rg = fr.map((f) => ringPts(cu, co, ru, ro, f));
+    for (let j = 0; j < 2; j++) { const ca = mulC(col, k * kk[j]), cb = mulC(col, k * kk[j + 1]); for (let s = 0; s < 20; s++) quadG(d, rg[j][s], rg[j][s + 1], rg[j + 1][s + 1], rg[j + 1][s], y, ca, ca, cb, cb); }
+  }
+  function gapGlow(d, um, oOther, oOwn, hl, colA, colB, k, y) {          // 横の空き: 横の車のがわが明るく、自分の車のがわへ溶けていく光のカーテン(前後のはしも消える)
+    const NR = 6, rows = [];
+    for (let i = 0; i <= NR; i++) {
+      const t = i / NR, o = oOther + (oOwn - oOther) * t, h = hl * (1 - .45 * t), I = .06 + .94 * Math.pow(1 - t, 1.15), c = mulC(mixC(colA, colB, Math.min(1, t * 1.15)), k * I);
+      rows.push({ L: pt2(um - h, o), M: pt2(um, o), R: pt2(um + h, o), c: c });
+    }
+    const z = [0, 0, 0];
+    for (let i = 0; i < NR; i++) { const a = rows[i], b = rows[i + 1]; quadG(d, a.L, a.M, b.M, b.L, y, z, a.c, b.c, z); quadG(d, a.M, a.R, b.R, b.M, y, a.c, z, z, b.c); }
+  }
 
   /* ---------- まわりの車 ---------- */
   function mkCar(truck, col) {
@@ -17906,10 +18012,10 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       const lane = ahead ? pick([0, 0, 1, 1, 1, 1, 2]) : pick([1, 2, 2, 0]), u = ahead ? rnd(30, 120) : rnd(-40, -18);
       if (t < 9 && !freeSpot(lane, u, c)) continue;
       if (!ahead && t < 9 && Math.abs(LC(lane) - S.lat) < 2.4) continue;   // 後ろからは、自分と同じ車線には湧かせない
-      c.o = LC(lane); c.u = u; c.v = rnd(LS[lane][0], LS[lane][1]) / 3.6; c.k = 1; c.sel = false; c.al = false; c.gf = 0; c.tl = null; return;
+      c.o = LC(lane); c.u = u; c.v = rnd(LS[lane][0], LS[lane][1]) / 3.6; c.k = 1; c.sel = false; c.al = false; c.gf = 0; c.tl = null; c.cv = null; c.lt = null; c.lv = 0; return;
     }
   }
-  function newCar() { const truck = Math.random() < 0.22, pc = pick(PAL), c = { g: mkCar(truck, pc), hex: '#' + pc.toString(16).padStart(6, '0'), u: 0, o: 0, v: 20, k: 1, tk: truck, gf: 0, sel: false, al: false }; R.sc.add(c.g); R.cars.push(c); return c; }
+  function newCar() { const truck = Math.random() < 0.22, pc = pick(PAL), c = { g: mkCar(truck, pc), hex: '#' + pc.toString(16).padStart(6, '0'), u: 0, o: 0, v: 20, k: 1, tk: truck, gf: 0, sel: false, al: false, cv: null }; R.sc.add(c.g); R.cars.push(c); return c; }
 
   /* ---------- 車線変更(安全を確認してから、ゆっくり) ---------- */
   function safe(l) {
@@ -17922,8 +18028,9 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
   function clear(l) { return !R.cars.some((c) => Math.abs(c.o - LC(l)) < 2.2 && c.u > -12 && c.u < 42); }
   function go(l, auto) {
     if (l < 0 || l > 2 || S.ch || l === S.lane) return;
+    if (LF.on && !auto) { tip('Aegis Lifeline 作動中は、車線を変えられません'); return; }
     if (!safe(l)) { if (!auto) tip('横に車がいるので、車線変更できません'); return; }
-    S.ch = { from: S.lane, to: l, p: 0, ab: false }; A.cool = (auto && A.ot) ? .5 : 6;
+    S.ch = { from: S.lane, to: l, p: 0, ab: false, auto: !!auto }; A.cool = (auto && (A.ot || LF.on)) ? .5 : 6;
     if (!auto) { A.home = l; A.ot = null; A.sig = 0; }                 // 自分で車線を選んだら、そこが「元の車線」になる
   }
   function lead() { let b = null; for (const c of R.cars) if (c.u > 0 && Math.abs(c.o - S.lat) < 2.0 && (!b || c.u < b.u)) b = c; return b; }
@@ -17938,29 +18045,177 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     tip('車間距離: ' + HW_N[A.hw] + '(' + sp + ' km/hで約' + m + 'm)'); ui();
   }
   function aegis(on) {
-    A.on = on; A.sig = 0; A.cool = 0; A.ret = 0; A.ot = null; A.home = S.lane;
+    if (LF.on) { if (!on) endLife(); return; }                          // Lifeline作動中は、停止ボタンで解除だけできる
+    A.on = on; A.sig = 0; A.sigW = 0; A.cool = 0; A.ret = 0; A.ot = null; A.home = S.lane; clearSG(); A.sgT = rnd(20, 35);
     say(on ? 'Aegis Pilot を開始します' : 'Aegis Pilot を終了します');
     tip(on ? 'Aegis Pilot 作動中: 速度・車間・車線を自動で制御します' : 'Aegis Pilot を終了しました');
     ui();
   }
+  window.__aegisFullOpen = function () {                                  // クイックの「Aegis Pilot」ボタン: Aegis Pilot を始めて、全画面表示で出す
+    PFF = true; ov.classList.remove('hidden');
+    const go2 = () => { if (failed) { PFF = false; return; } if (R) { if (!A.on && !LF.on) aegis(true); ui(); } else setTimeout(go2, 120); };
+    go2();
+  };
   window.__aegisHolds = () => A.on && !ov.classList.contains('hidden');   // メーター画面でAegisが速度を出している間だけ true
+  /* ---------- 横に車がいても、通り過ぎたら車線変更する(途中であきらめない) ---------- */
+  function clearA(l) { return !R.cars.some((c) => Math.abs(c.o - LC(l)) < 2.2 && c.u > -12 && c.u < 20 + Math.max(0, S.v - c.v) * 2.5); }   // 入る車線: 横を通り過ぎた車は、もう気にしない
+  function danger(l) { return R.cars.some((c) => Math.abs(c.o - LC(l)) < 2.2 && Math.abs(c.u) < CL + 1.5); }                                   // 本当にぶつかりそうなときだけ、途中でやめる
+  function sigStep(dt) {                                                  // 合図を出す → 車線変更。横に車がいる間は、合図を出したまま待つ
+    if (!A.sig) return false;
+    A.sigT -= dt;
+    if (A.sigT <= 0) {
+      const d = A.sig, nl = S.lane + d;
+      if (!safe(nl) && (A.sigW = (A.sigW || 0) + dt) < 40) { A.sigT = 0; return true; }   // 横に車がいる: 通り過ぎるまで待つ(やめない)
+      A.sigW = 0; A.sig = 0; go(nl, true);
+    }
+    return true;
+  }
+
+  /* ---------- 信号(Aegis Pilot中、ときどき前に出てくる): 赤なら止まる / 青に変わったら発進する ---------- */
+  function clearSG() { SG = null; if (R) R.cars.forEach((c) => { if (c.cv != null) { c.v = c.cv; c.cv = null; } }); }
+  function sgTick(dt) {
+    if (!A.on || LF.on) { clearSG(); return; }
+    SG.u -= S.v * dt;
+    if (SG.st === 'r') {
+      if (!SG.said && SG.u < Math.max(145, S.v * S.v / 3.6 + 30)) { SG.said = true; const m = '赤信号です。停止します'; say(m); tip(m); }
+      if (SG.said && S.v < .3 && SG.u < 60) { SG.held += dt; if (SG.held > 8) { SG.st = 'g'; const m = '青信号に変更されました。前進します'; say(m); tip(m); } }
+    }
+    if (SG && SG.u < -30) clearSG();
+  }
+  function mkSignalObj() {                                                // 道の上に出る信号(左はしの柱 + 横のうで + 車線ごとの信号)
+    const g = new THREE.Group(), L3 = { g: [], y: [], r: [] }, HL = { g: [], y: [], r: [] };
+    const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); g.add(m); };
+    box(.3, 4.6, .3, 0x6b7280, 0, 2.3, -6.9); box(.22, .22, 12.4, 0x6b7280, 0, 4.5, -.7);
+    const DIM = { g: 0x143d2a, y: 0x4a3b0a, r: 0x4a1414 }, ON = { g: 0x34f59a, y: 0xffd21f, r: 0xff3030 };
+    [-3.5, 0, 3.5].forEach((z) => {
+      box(.55, 1.0, 2.9, 0x111827, 0, 3.85, z);
+      [['g', -.95], ['y', 0], ['r', .95]].forEach((q) => {                // 運転席から見て 左から 青・黄・赤
+        const mat = new THREE.MeshBasicMaterial({ color: DIM[q[0]] }), m = new THREE.Mesh(new THREE.SphereGeometry(.33, 14, 10), mat); m.position.set(-.32, 3.85, z + q[1]); g.add(m);
+        const hm = new THREE.MeshBasicMaterial({ color: ON[q[0]], transparent: true, opacity: .38, depthWrite: false, blending: THREE.AdditiveBlending }), h = new THREE.Mesh(new THREE.SphereGeometry(.62, 12, 8), hm); h.position.copy(m.position); h.visible = false; g.add(h);
+        L3[q[0]].push(mat); HL[q[0]].push(h);
+      });
+    });
+    g.visible = false;
+    return { g: g, set: (st) => { ['g', 'y', 'r'].forEach((k) => { const on = k === st; L3[k].forEach((m) => m.color.setHex(on ? ON[k] : DIM[k])); HL[k].forEach((h) => { h.visible = on; }); }); } };
+  }
+
+  /* ---------- Aegis Lifeline: ドライバー異常 → 全画面をAegis Pilotの画面にして、ハザード+減速 → 安全な場所を探す → 「路肩に停車します」→ 路肩に停車 ---------- */
+  function lifeUI() {
+    let e = document.getElementById('agM_life');
+    if (!e) {
+      e = document.createElement('div'); e.id = 'agM_life';
+      e.style.cssText = 'position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:20;width:min(92%,28rem);box-sizing:border-box;text-align:center;background:rgba(127,29,29,.93);border:2px solid #fb7185;border-radius:14px;padding:8px 14px;color:#fff;font:700 13px/1.45 sans-serif;box-shadow:0 0 18px rgba(244,63,94,.6)';
+      e.innerHTML = '<div style="font-weight:900;font-size:15px;color:#fecdd3;letter-spacing:.05em">ドライバーの異常を検知しました</div><div id="agM_lifeT" style="margin-top:2px"></div><button id="agM_lifeB" type="button" style="display:none;margin-top:6px;padding:5px 16px;border-radius:999px;border:1px solid #fecdd3;background:rgba(15,23,42,.92);color:#fff;font:700 12px sans-serif;cursor:pointer">解除してメーターへ</button>';
+      ov.appendChild(e); e.querySelector('#agM_lifeB').onclick = (ev) => { ev.stopPropagation(); endLife(); };
+    }
+    return e;
+  }
+  function lifeText(t) { const x = lifeUI().querySelector('#agM_lifeT'); if (x) x.textContent = t; }
+  /* Aegis Lifeline 専用画面: 車の3Dだけを、画面いっぱいに出す(メーター・マップ・ボタンは出さない) */
+  function lifeScreen(on) {
+    let e = document.getElementById('agM_lifeScr');
+    if (on) {
+      if (!R || !R.wrap) return;
+      if (!e) { e = document.createElement('div'); e.id = 'agM_lifeScr'; e.style.cssText = 'position:fixed;inset:0;z-index:9700;background:#000;display:flex;align-items:stretch;justify-content:stretch;overflow:hidden'; document.body.appendChild(e); }
+      const w = R.wrap;
+      if (w.parentNode !== e) {
+        LF.wcss = w.style.cssText;
+        Array.prototype.forEach.call(w.children, (c) => { if (c.tagName !== 'CANVAS' && c.className !== 'agM_stBox') { c.setAttribute('data-lsd', c.style.display || ''); c.style.display = 'none'; } });
+        w.style.cssText = 'position:relative;flex:1 1 auto;width:100%;height:100%;max-width:none;overflow:hidden;border-radius:0;touch-action:none';
+        e.appendChild(w);
+      }
+      e.appendChild(lifeUI()); e.style.display = 'flex';
+    } else if (e) {
+      const w = R && R.wrap;
+      if (w && w.parentNode === e) {
+        w.style.cssText = LF.wcss || '';
+        Array.prototype.forEach.call(w.children, (c) => { if (c.hasAttribute('data-lsd')) { c.style.display = c.getAttribute('data-lsd'); c.removeAttribute('data-lsd'); } });
+        center.insertBefore(w, center.firstChild);
+      }
+      const b = document.getElementById('agM_life'); if (b) ov.appendChild(b);
+      e.style.display = 'none';
+    }
+  }
+  function lifeStart() {
+    LF.on = true; LF.ph = 'slow'; LF.t = 0; LF.pt = 0; LF.rem = 0;
+    A.on = true; A.sig = 0; A.sigW = 0; A.cool = 0; A.ot = null; A.slowT = 0; A.home = S.lane; clearSG();
+    const e = lifeUI(); e.style.display = 'block'; e.querySelector('#agM_lifeB').style.display = 'none'; lifeScreen(true);
+    lifeText('ドライバーの異常を検知しました。ハザードを点灯し、ゆっくり減速します');
+    ui();
+  }
+  function endLife() {
+    if (!LF.on) return;
+    LF.on = false; LF.ph = ''; A.on = false; A.sig = 0; A.ot = null; lifeScreen(false);
+    ov.classList.remove('agm-life'); ov.classList.remove('agm-nf'); const e = document.getElementById('agM_life'); if (e) e.style.display = 'none';
+    ui(); tip('Aegis Lifeline を解除しました');
+  }
+  window.__aegisLifeline = function (nf) {                                  // 全画面をAegis Pilotのメーター画面にして、Lifelineを始める(できなければ false → 今までの警告画面)
+    try {
+      if (failed || document.body.classList.contains('walk-mode')) return false;
+      ov.classList.remove('hidden'); if (nf) { ov.classList.remove('agm-life'); ov.classList.add('agm-nf'); } else { ov.classList.remove('agm-nf'); ov.classList.add('agm-life'); } LF.pend = true; LF.nf = !!nf; return true;
+    } catch (e) { return false; }
+  };
+  function lifeDrive(dt) {
+    A.cool -= dt; LF.t += dt;
+    const VC = 8.3, ld = lead(), gap = ld ? ld.u - CL : 1e9;                // VC=30 km/hまでゆっくり落とす
+    let vt = VC;
+    if (ld && gap < 1.5 * S.v + 10) vt = Math.min(vt, Math.max(0, ld.v + (gap - (1.1 * S.v + 6)) * .3));
+    if (LF.ph === 'found' || LF.ph === 'move' || LF.ph === 'pull') LF.rem -= S.v * dt;   // rem=停まる場所までの距離
+    if ((LF.ph === 'move' || LF.ph === 'pull') && LF.rem < -25 && S.sh < .6) { LF.ph = 'search'; LF.pt = 2.5; lifeText('通り過ぎたので、次の安全な場所を探しています'); say('次の安全な場所を探します'); }
+    if (LF.ph === 'slow') {
+      if (S.v <= VC + 1.2 || LF.t > 30) { LF.ph = 'search'; LF.pt = 0; const m = '安全な停車場所を探しています'; lifeText(m); say(m); }
+    } else if (LF.ph === 'search') {
+      LF.pt += dt;
+      if (LF.pt > 4.5) { LF.rem = 70 + S.lane * 60; LF.ph = 'found'; LF.pt = 0; const m = '安全な場所を見つけました。路肩に停車します'; lifeText(m); say(m); }
+    } else if (LF.ph === 'found') {
+      LF.pt += dt;
+      if (LF.pt > 3.4) { LF.ph = 'move'; lifeText(S.lane > 0 ? '左の車線へ移動しています' : '路肩へ向かっています'); }
+    }
+    if (LF.ph === 'move') {                                               // 一番左の車線まで、1車線ずつ左へ
+      if (S.lane === 0 && !S.ch && !A.sig) { LF.ph = 'pull'; lifeText('路肩に寄せて停車します'); }
+      else if (!S.ch) {
+        if (A.sig) sigStep(dt);
+        else if (A.cool <= 0) { if (safe(S.lane - 1) && clearA(S.lane - 1)) { A.sig = -1; A.sigT = 1.1; } else A.cool = .4; }
+      }
+    }
+    if (LF.ph === 'pull') {                                               // 路肩へ寄りながら、緑の枠の中で止まる
+      if (LF.rem < 70 + S.v * 3 || S.v < 1) S.sh = Math.min(1, S.sh + dt / 4);
+      vt = Math.min(vt, LF.rem > .3 ? Math.sqrt(2 * 1.5 * LF.rem) : 0);
+      if (S.v < .05 && S.sh > .99) {
+        LF.ph = 'stopped'; const m = '路肩に停車しました。ハザードを点灯しています'; lifeText(m); say(m);
+        lifeUI().querySelector('#agM_lifeB').style.display = 'inline-block';
+      }
+    }
+    if (LF.ph === 'stopped') { S.v = 0; return; }
+    let a = cl((vt - S.v) * .9, -2.3, 1.2);
+    if (ld && gap < 6 + Math.max(0, S.v - ld.v) * 1.2) a = -6;
+    S.v = Math.max(0, S.v + a * dt);
+    if (LF.ph === 'pull' && vt <= 0 && S.v < .35) S.v = 0;
+  }
+
   function lcParam() {
     let l = 1; try { const c = (typeof window.aegisCfg === 'function') ? window.aegisCfg() : null; if (c && c.lcf >= 0 && c.lcf <= 2) l = c.lcf; } catch (e) { /* 無視 */ }
     return [{ wait: 9, dv: 4.5, g: .7 }, { wait: 3, dv: 1.5, g: 1 }, { wait: .3, dv: .8, g: 1.5 }][l];
   }
   function autoDrive(dt) {
+    if (LF.on) { lifeDrive(dt); return; }                                  // ドライバー異常のときは、Lifelineが運転する
     const ld = lead(), gap = ld ? ld.u - CL : 1e9, hwT = HW_T[A.hw];
+    if (!SG) {                                                              // ときどき、前に信号を置く(赤が多め)
+      A.sgT = (A.sgT == null ? rnd(20, 35) : A.sgT) - dt;
+      if (A.sgT <= 0 && S.v > 8 && !S.ch && !A.ot) { SG = { u: Math.max(220, S.v * S.v / 3.6 + 90), st: Math.random() < .75 ? 'r' : 'g', held: 0, said: false }; A.sgT = rnd(45, 90); }
+    }
     let k = 0; for (let j = I0; j < I0 + 35; j++) k = Math.max(k, Math.abs(TH[j + 1] - TH[j]) / ST);
     // カーブの手前で減速: きついカーブ(半径が小さい)だけ強く、ゆるいカーブでは設定速度(最大120km/h)まで出せる
     const aLat = 2.2 + 4.3 * cl((1 / Math.max(k, 1e-6) - 60) / 60, 0, 1);
     let vt = Math.min(A.set / 3.6, k > 1e-4 ? Math.max(6, Math.sqrt(aLat / k)) : 99);
     if (ld && gap < (hwT + .9) * S.v + 10) vt = Math.min(vt, Math.max(0, ld.v + (gap - (hwT * S.v + 6)) * .3));   // 前の車との車間(車間距離ボタンで変えられる)
-    let a = cl((vt - S.v) * .8, -3.5, 1.8);
+    if (SG && SG.st === 'r') { const ds = SG.u - 6.2; if (ds > -2) vt = Math.min(vt, ds > .3 ? Math.sqrt(2 * 1.6 * ds) : 0); }   // 赤信号: 停止線の手前で止まる
+    let a = cl((vt - S.v) * (SG && SG.st === 'r' ? 2.2 : .8), -3.5, 1.8);
     if (ld && gap < 6 + Math.max(0, S.v - ld.v) * 1.2) a = -7;
     S.v = Math.max(0, S.v + a * dt);
     A.cool -= dt;
     if (S.ch) return;
-    if (A.sig) { A.sigT -= dt; if (A.sigT <= 0) { const d = A.sig; A.sig = 0; go(S.lane + d, true); } return; }
+    if (sigStep(dt)) return;                                                // 合図 → 車線変更(横に車がいる間は待つ)
     if (A.cool > 0) return;
     // ---- 追い越し中: 日本は右から追い越す。一番右の車線を使い、抜き終わったら元の車線へ戻る ----
     if (A.ot) {
@@ -17968,7 +18223,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       if (!R.cars.includes(c) || o.t > 60 || c.u > 110) o.passed = true;                                // 車が消えた・時間切れ・遠すぎる → 追い越し終了
       else if (c.u < -(CL / 2 + (c.tk ? 3.4 : 2.2) + 12)) o.passed = true;                              // 十分に前へ出た
       if (!o.passed) {
-        if (S.lane < RT) { if (safe(S.lane + 1) && clear(S.lane + 1)) { A.sig = 1; A.sigT = 1.1; } else A.cool = .6; }   // まず一番右の車線へ(1車線ずつ)
+        if (S.lane < RT) { if (safe(S.lane + 1) && clearA(S.lane + 1)) { A.sig = 1; A.sigT = 1.1; } else A.cool = .6; }   // まず一番右の車線へ(1車線ずつ)
         return;                                                                                          // 一番右の車線では、そのまま追い越す
       }
       if (S.lane <= o.home) { A.ot = null; return; }                                                     // 元の車線に戻った
@@ -17983,7 +18238,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     A.slowT = slowNow ? (A.slowT || 0) + dt : 0;
     if (slowNow && A.slowT >= pz.wait) {   // 遅い車に追いついた
       if (S.lane < RT) {                                                                                   // 一番右の車線へ出て追い越す(左からは追い越さない)
-        if (safe(S.lane + 1) && clear(S.lane + 1)) { A.ot = { car: ld, home: S.lane, t: 0, passed: false, back: false }; A.sig = 1; A.sigT = 3.6; const m = '前の車が設定速度より遅いので、一番右の車線で追い越します'; say(m); tip(m); } else A.cool = 1;
+        if (safe(S.lane + 1) && clearA(S.lane + 1)) { A.ot = { car: ld, home: S.lane, t: 0, passed: false, back: false }; A.sig = 1; A.sigT = 3.6; const m = '前の車が設定速度より遅いので、一番右の車線で追い越します'; say(m); tip(m); } else A.cool = 1;
       } else if (ld.nf !== 1) { ld.nf = 1; tip('一番右の車線なので、左からは追い越さず、車間をとってついていきます'); }
     } else if (slowNow) {                                                                                  // 遅い車はいるけど、もう少し様子を見る
       A.ret = 0;
@@ -18020,7 +18275,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
   window.__meterVisActive = () => !!R && !ov.classList.contains('hidden');
   window.__meterVisSvg = function () {
     if (!R) return null;
-    const SC = 4, ownX = 60 + (S.lat / LW) * 40;
+    const SC = 4, ownX = 60 + Math.max(-1.45, S.lat / LW) * 40;
     const car = (cx, cy, fill, own, frame) => { const w = 26, h = 40, x = cx - w / 2, y = cy - h / 2;
       return (frame ? '<rect x="' + (x - 4) + '" y="' + (y - 4) + '" width="' + (w + 8) + '" height="' + (h + 8) + '" rx="4" fill="none" stroke="#facc15" stroke-width="2.2"/>' : '') +
         '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="' + fill + '" stroke="' + (own ? '#22d3ee' : '#475569') + '" stroke-width="' + (own ? 1.8 : 1) + '"/>' +
@@ -18047,22 +18302,39 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     if (A.on) { autoDrive(dt); fl += dt; if (fl > .1) { fl = 0; try { updateSpeedometer(S.v * 3.6, 'Aegis'); } catch (e) { /* 無視 */ } } }
     else S.v += (kmh / 3.6 - S.v) * Math.min(1, dt * 4);
     S.s += S.v * dt; dist += S.v * dt;
+    if (!LF.on && S.sh > 0) S.sh = Math.max(0, S.sh - dt / 4);
+    if (SG) sgTick(dt);
     if (S.ch) {
       const c = S.ch;
-      if (!c.ab && c.p < .5 && !safe(c.to)) { c.ab = true; const f = c.from; c.from = c.to; c.to = f; c.p = 1 - c.p; tip('車が近づいたので、元の車線に戻ります'); }
+      if (!c.ab && c.p < .5 && (c.auto ? danger(c.to) : !safe(c.to))) { c.ab = true; const f = c.from; c.from = c.to; c.to = f; c.p = 1 - c.p; tip('車が近づいたので、元の車線に戻ります'); }
       c.p = Math.min(1, c.p + dt / 3.4);
       S.lat = ((c.from - 1) + (c.to - c.from) * sm(c.p)) * LW;
       if (c.p >= .5) S.lane = c.to;
       if (c.p >= 1) { S.lane = c.to; S.lat = LC(c.to); S.ch = null; }
-    } else S.lat = LC(S.lane);
+    } else S.lat = LC(S.lane) + S.sh * SHO;
     R.cars.forEach((c) => { c.u += (c.v - S.v) * dt; });
+    R.cars.forEach((c) => {                                              // 赤信号: 手前の車はみんな止まる(青になったらまた走り出す) / Lifeline: 左へ寄るとき、後ろの車は道をゆずる
+      let lim = 1e9;
+      if (SG && SG.st === 'r' && c.u < SG.u - 3.5 && c.u > SG.u - 220) { const dsc = SG.u - 6.4 - c.u; lim = dsc > .3 ? Math.sqrt(2 * 1.6 * dsc) : 0; }
+      if (LF.on && LF.ph === 'move' && (S.lane > 0 || S.ch)) { const tl = S.ch ? S.ch.to : S.lane - 1; if (Math.abs(c.o - LC(tl)) < 2.2 && c.u < -6 && c.u > -90) lim = Math.min(lim, Math.max(S.v - 2, 2)); }
+      if (lim < 1e9) { if (c.cv == null) c.cv = c.v; c.v = Math.min(c.v, lim); }
+      else if (c.cv != null) { c.v = Math.min(c.cv, c.v + 2.2 * dt); if (c.v >= c.cv - .05) { c.v = c.cv; c.cv = null; } }
+    });
     R.cars.forEach((a) => R.cars.forEach((b) => { if (a !== b && a.o === b.o && b.u > a.u && b.u - a.u < 12) { a.u = Math.min(a.u, b.u - 12); a.v = Math.min(a.v, b.v); } }));
     R.cars.forEach((c) => {
       if (Math.abs(c.o - S.lat) < 2.4 && Math.abs(c.u) < CL + 1.2) { if (c.u >= 0) { c.u = CL + 1.2; c.v = Math.max(c.v, S.v); } else { c.u = -(CL + 1.2); c.v = Math.min(c.v, S.v); } }
       if (c.u > 140) spawn(c, false); else if (c.u < -45) spawn(c, true);
     });
+    R.cars.forEach((c) => {                                              // まわりの車も、ときどき自分で車線変更する(あいている隣の車線へ)
+      if (c.tl != null) return;
+      c.lt = (c.lt == null ? rnd(5, 18) : c.lt) - dt; if (c.lt > 0) return;
+      c.lt = rnd(9, 26);
+      const cur = Math.round(c.o / LW) + 1; if (Math.abs(c.o - LC(cur)) > .25 || c.u > 120 || c.u < -40) return;
+      const cand = [cur - 1, cur + 1].filter((l) => l >= 0 && l <= 2 && !R.cars.some((q) => q !== c && Math.abs(q.u - c.u) < 24 + Math.abs(q.v - c.v) * 3 && (Math.abs(q.o - LC(l)) < 2.2 || (q.tl != null && q.tl === l))) && !(Math.abs(LC(l) - S.lat) < 2.6 && Math.abs(c.u) < 32) && !(S.ch && S.ch.to === (l) && Math.abs(c.u) < 32));
+      if (cand.length) c.tl = pick(cand);
+    });
     R.cars.forEach((c) => {                                              // 真後ろにくっつかない: 後ろの車は、別の車線へよけるか、車間をあけて下がる
-      if (c.tl != null) { const to = LC(c.tl); c.o += (to - c.o) * Math.min(1, dt * .9); if (Math.abs(c.o - to) < .05) { c.o = to; c.tl = null; } return; }
+      if (c.tl != null) { const to = LC(c.tl), o0 = c.o; c.o += (to - c.o) * Math.min(1, dt * .9); c.lv = dt > 0 ? (c.o - o0) / dt : 0; if (Math.abs(c.o - to) < .05) { c.o = to; c.tl = null; c.lv = 0; } return; }
       if (Math.abs(c.o - S.lat) < 2.4 && c.u < 0 && c.u > -50) {
         const gapMin = 14 + S.v * 1.4;
         const cand = [0, 1, 2].filter((l) => Math.abs(LC(l) - S.lat) > 2.4 && freeSpot(l, c.u, c) && !R.cars.some((q) => q !== c && Math.abs(q.o - LC(l)) < 2 && Math.abs(q.u - c.u) < 16));
@@ -18078,11 +18350,12 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     const B = R.base, M = R.marks, G = R.glow, H = R.halo, Bd = R.band, bf = bandF;
     const gl = laneGlowOn(), rg = roadGlowOn(), LC2 = gl ? [1, 1, 1] : COL.line, HC = [.25, .6, 1];
     strip(B, -BK + 1, FW - 1, -5.75, 5.75, 0, COL.base, ST);
+    strip(B, -BK + 1, FW - 1, -9.4, -5.75, 0, COL.sh, ST); strip(M, -BK + 1, FW - 1, -9.45, -9.3, .02, COL.line, ST);   // 左の路肩(Lifelineで停まる場所)
     [[-5.45, -5.3], [5.3, 5.45]].forEach((e) => { strip(M, -BK + 1, FW - 1, e[0], e[1], .02, LC2, ST); if (gl) strip(H, -BK + 1, FW - 1, e[0] - .18, e[1] + .18, .022, HC, ST); });
     const ph = dist % PER;
     [-LW / 2, LW / 2].forEach((o) => { for (let k = -3; k < 20; k++) { const u0 = k * PER - ph; if (u0 + 3 > -BK + 1 && u0 < FW - 1) { const a0 = Math.max(-BK + 1, u0), a1 = Math.min(FW - 1, u0 + 3); strip(M, a0, a1, o - .08, o + .08, .02, LC2, 3); if (gl) strip(H, a0, a1, o - .3, o + .3, .022, HC, 3); } } });
     // 自分の車線を青く(速度に合わせて矢印が手前へ流れる)
-    const bc = A.on ? COL.blue : [.1, .3, .8];
+    const bc = LF.on ? [.95, .42, .22] : (A.on ? COL.blue : [.1, .3, .8]);
     if (bf > .01) strip(Bd, -BK + 1, FW - 1, S.lat - 1.5, S.lat + 1.5, .03, bc, ST);
     if (rg && bf > .05) strip(H, -BK + 1, FW - 1, S.lat - 1.5, S.lat + 1.5, .031, [.1 * bf, .32 * bf, .95 * bf], ST);
     const CH = 9, ph2 = dist % CH, fb = [0, 1, 2].map((i) => COL.base[i] + (bc[i] - COL.base[i]) * .55 * bf);
@@ -18093,20 +18366,35 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       [-1, 1].forEach((sg) => quad(M, loc(u0, S.lat + sg * 1.2, T0), loc(u0 + .9, S.lat + sg * 1.2, T1), loc(u0 + 3.1, S.lat, T2), loc(u0 + 2.2, S.lat, T3), .04, cc));
     }
     // 横の車との間隔(横幅の距離だけ): 横を通り過ぎる少し前〜通り過ぎるまで。色は横の空き: 広い=黄 / 狭い=オレンジ / とても狭い=赤
+    // 棒ではなく、車の足もとにふわっと広がる光 + 自分のほうへ溶けていく光 + ゆっくり広がる波紋(光は呼吸するように、ゆっくり強弱する)
+    const tm = performance.now() / 1000, AU = R.aura;
     R.cars.forEach((c) => {
-      if (c.gf < .04) return;
-      const dy = c.o - S.lat, sd = Math.sign(dy), hw = c.tk ? 1.0 : .875;
+      if (c.gf < .04 || !AU) return;
+      const dy = c.o - S.lat, sd = Math.sign(dy), hw = c.tk ? 1.0 : .875, lc = c.tk ? 6.7 : 4.3;
       const g = Math.abs(dy) - CW / 2 - hw, c0 = g < GAP_R ? COL.r : g < GAP_O ? COL.o : COL.y;
-      const col = [COL.base[0] + (c0[0] - COL.base[0]) * c.gf, COL.base[1] + (c0[1] - COL.base[1]) * c.gf, COL.base[2] + (c0[2] - COL.base[2]) * c.gf];
-      const um = cl(c.u, -CL / 2, CL / 2);                                             // 自分の車の横の位置で、横方向にだけ線を引く
-      bar(M, loc(um, S.lat + sd * CW / 2, T0).slice(), loc(um, c.o - sd * hw, T1).slice(), .5, .06, col);
-      quad(G, loc(c.u - 2.3, c.o - 1.15, T0), loc(c.u - 2.3, c.o + 1.15, T1), loc(c.u + 2.3, c.o + 1.15, T2), loc(c.u + 2.3, c.o - 1.15, T3), .05, col);
+      const f = sm(cl(c.gf, 0, 1)), near = cl(1.15 - g / 3.4, .55, 1), br = f * (.84 + .16 * Math.sin(tm * 2.6 + c.o * 1.7));   // near: 近いほど強く / br: 呼吸
+      softEll(AU, c.u, c.o, lc / 2 + 1.9, hw + 1.55, c0, .7 * near * br, .07);                                           // 1) 足もとに広がるぼんやりした光
+      softEll(AU, c.u, c.o - sd * .65, lc / 2 + .5, hw + .8, c0, 1 * near * br, .072);                                    // 2) 自分のほう(内がわ)へ少しかたよった、やや濃い光
+      const ph = (((tm * .55 + c.o * .37) % 1) + 1) % 1, gr = .55 + .95 * ph;                                              // 3) 波紋: ゆっくり広がって消える
+      softRing(AU, c.u, c.o - sd * .3, (lc / 2 + 1.1) * gr, (hw + .8) * gr, .3, c0, .9 * near * f * Math.pow(1 - ph, 1.3), .074);
+      const um = cl(c.u, -CL / 2, CL / 2);                                                                                 // 4) 自分の車の横の位置で、横の車から自分の車へ溶けていく光
+      gapGlow(AU, um, c.o - sd * hw, S.lat + sd * CW / 2, 2.1, c0, [.3, .6, 1], 1.2 * near * br, .076);
     });
-    if (A.on) { const ld = lead(); if (ld && ld.u < 60) bar(M, loc(CL / 2 + .3, S.lat, T0).slice(), loc(ld.u - CL / 2, ld.o, T1).slice(), .28, .06, COL.lead); }
-    flush(B); flush(M); flush(G); flush(H); flush(Bd);
+    if (R.sg) {                                                          // 信号と停止線
+      if (SG && SG.u > -BK + 4 && SG.u < FW - 4) {
+        loc(SG.u, 0, T0); R.sg.g.position.set(T0[0], 0, T0[1]); R.sg.g.rotation.y = -T0[2]; R.sg.g.visible = true; R.sg.set(SG.st);
+        quad(M, loc(SG.u - 2.6, -5.3, T0), loc(SG.u - 2.6, 5.3, T1), loc(SG.u - 2.1, 5.3, T2), loc(SG.u - 2.1, -5.3, T3), .035, [.95, .95, .95]);
+      } else R.sg.g.visible = false;
+    }
+    if (LF.on && (LF.ph === 'found' || LF.ph === 'move' || LF.ph === 'pull' || LF.ph === 'stopped')) {   // 停まる場所(路肩の緑の枠)
+      const a0 = Math.max(-BK + 1, LF.rem - 15), a1 = Math.min(FW - 1, LF.rem + 15);
+      if (a1 > a0 + .1) strip(G, a0, a1, -8.9, -5.9, .05, COL.zone, ST);
+    }
+    if (A.on && !LF.on) { const ld = lead(); if (ld && ld.u < 60) bar(M, loc(CL / 2 + .3, S.lat, T0).slice(), loc(ld.u - CL / 2, ld.o, T1).slice(), .28, .06, COL.lead); }
+    flush(B); flush(M); flush(G); flush(H); flush(Bd); if (AU) flush(AU);
     Bd.m.visible = bf > .01; Bd.m.material.opacity = .55 * bf;
     H.m.visible = gl || rg; if (gl || rg) H.m.material.opacity = .5 + .22 * Math.sin(performance.now() / 420);
-    R.cars.forEach((c) => { const v = c.u > -BK + 2 && c.u < FW - 2; c.g.visible = v; if (v) { loc(c.u, c.o, T0); c.g.position.set(T0[0], 0, T0[1]); c.g.rotation.y = -T0[2]; } });
+    R.cars.forEach((c) => { const v = c.u > -BK + 2 && c.u < FW - 2; c.g.visible = v; if (v) { loc(c.u, c.o, T0); c.g.position.set(T0[0], 0, T0[1]); c.g.rotation.y = -T0[2] - Math.atan2(c.lv || 0, Math.max(c.v, 6)); } });
   }
 
   /* ---------- 画面の部品・タッチ操作 ---------- */
@@ -18123,10 +18411,20 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
   window.addEventListener('resize', () => { setTimeout(fitBtns, 60); });
   function ui() {
     try { ov.classList.toggle('agm-on', !!A.on); } catch (e) { /* 無視 */ }
+    try {   // Aegis Pilot 全画面表示(設定でON): 3Dと、右にオンオフ・車間ボタン、右上にスピード(数字)だけ
+      const pfc = (typeof window.aegisCfg === 'function') ? window.aegisCfg() : null; if (!A.on) PFF = false; const pf = !!(A.on && !LF.on && ((pfc && pfc.pf) || PFF));
+      ov.classList.toggle('agm-pf', pf);
+      let sp = document.getElementById('agM_pfSpd');
+      if (!sp && center) { sp = document.createElement('div'); sp.id = 'agM_pfSpd'; center.appendChild(sp); }
+      if (sp && pf) { const tx = '<div class="agM_pfSet"><em>SET</em><b>' + Math.round(A.set) + '</b></div><div class="agM_pfCur">' + Math.round(S.v * 3.6) + '<small>km/h</small></div>'; if (sp.innerHTML !== tx) sp.innerHTML = tx; }   // 左=設定速度 / 右=いまの速度
+      const pfv = (pfc && pfc.pfView) || 'vis';   // 全画面表示で出す情報: vis=視覚情報 / map=マップ / none=3Dだけ
+      ov.classList.toggle('agm-pfvis', pf && pfv === 'vis');
+      ov.classList.toggle('agm-pfmap', pf && pfv === 'map');
+    } catch (e) { /* 無視 */ }
     const s = document.getElementById('agM_st'), g = document.getElementById('agM_sg'), b = document.getElementById('agM_b');
-    if (s) { s.textContent = (A.on ? ('AEGIS PILOT 作動中  ' + A.set + ' km/h') : 'AEGIS PILOT OFF') + '  車間:' + HW_N[A.hw]; s.style.color = A.on ? '#60a5fa' : '#94a3b8'; }
+    if (s) { s.textContent = LF.on ? 'AEGIS LIFELINE 作動中  ハザード点灯' : (A.on ? ('AEGIS PILOT 作動中  ' + A.set + ' km/h') : 'AEGIS PILOT OFF') + '  車間:' + HW_N[A.hw] + (SG && SG.st === 'r' ? '  赤信号' : ''); s.style.color = LF.on ? '#fb7185' : (A.on ? '#60a5fa' : '#94a3b8'); }
     const d = A.sig || (S.ch ? Math.sign(S.ch.to - S.ch.from) : 0);
-    if (g) g.textContent = d < 0 ? '<<' : d > 0 ? '>>' : '';
+    if (g) g.textContent = LF.on ? '<< >>' : d < 0 ? '<<' : d > 0 ? '>>' : '';
     if (R && R.bar && R.shown !== A.on) {                       // Aegis開始前は「開始」だけ。開始すると開始ボタンが縮んで、周りのボタンがポンと出てくる
       const on = A.on; R.shown = on;
       const aux = Array.from(R.bar.children).slice(1).concat([R.bar2, document.getElementById('agM_gm'), R.hint]);
@@ -18142,7 +18440,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     if (b) { b.textContent = A.on ? 'Aegis Pilot 停止' : 'Aegis Pilot 開始'; b.style.background = A.on ? 'linear-gradient(90deg,#2563eb,#7c3aed)' : 'rgba(30,41,59,.9)'; }
   }
   function mkUI(wrap) {
-    const st = document.createElement('div');
+    const st = document.createElement('div'); st.className = 'agM_stBox';
     st.style.cssText = 'position:absolute;left:6px;right:6px;bottom:4px;display:flex;justify-content:space-between;align-items:center;font:700 10px/1.2 monospace;color:#94a3b8;pointer-events:none;text-shadow:0 1px 3px #000';
     st.innerHTML = '<span id="agM_st"></span><span id="agM_sg" style="font-size:13px;color:#fbbf24"></span>';
     const tp = document.createElement('div'); tp.id = 'agM_tip';
@@ -18152,7 +18450,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     gmb.style.cssText = 'position:absolute;right:6px;bottom:22px;z-index:2;padding:3px 8px;border-radius:999px;border:1px solid rgba(250,204,21,.65);background:rgba(15,23,42,.82);color:#fde68a;font:700 9px sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation';
     gmb.onclick = (e) => { e.stopPropagation(); setGap(GM.mode === 'auto' ? 'manual' : 'auto', true); };
     wrap.appendChild(gmb);
-    const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:4px;margin:6px auto 0;width:100%;max-width:var(--cw,18rem)';
+    const bar = document.createElement('div'); bar.id = 'agM_bar'; bar.style.cssText = 'display:flex;gap:4px;margin:6px auto 0;width:100%;max-width:var(--cw,18rem)';
     const mb = (t, f, id, fx) => { const b = document.createElement('button'); b.type = 'button'; if (id) b.id = id; b.textContent = t; b.style.cssText = 'flex:' + (fx || 1) + ';min-width:0;padding:6px 4px;border-radius:9px;border:1px solid rgba(96,165,250,.5);background:rgba(30,41,59,.9);color:#e2e8f0;font:700 10px sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:clip;touch-action:manipulation'; b.onclick = (e) => { e.stopPropagation(); f(); }; bar.appendChild(b); };
     mb('Aegis Pilot 開始', () => aegis(!A.on), 'agM_b', 2.4);
     mb('-10', () => { A.set = cl(A.set - 10, 30, 120); ui(); tip('セット速度 ' + A.set + ' km/h'); });
@@ -18163,7 +18461,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     hint.id = 'agM_hint'; hint.style.cssText = 'font:600 9px sans-serif;color:#64748b;text-align:center;margin:4px auto 0;width:100%;max-width:var(--cw,18rem)';
     R.hint = hint;
     center.insertBefore(hint, wrap.nextSibling); center.insertBefore(bar, wrap.nextSibling);
-    const bar2 = document.createElement('div'); bar2.style.cssText = bar.style.cssText;
+    const bar2 = document.createElement('div'); bar2.id = 'agM_bar2'; bar2.style.cssText = bar.style.cssText;
     const bs2 = 'min-width:0;padding:6px 4px;border-radius:9px;font:700 10px sans-serif;white-space:nowrap;overflow:hidden;text-overflow:clip;';
     const mb2 = (t, f, fx) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'flex:' + fx + ';' + bs2 + 'border:1px solid rgba(250,204,21,.6);background:rgba(30,41,59,.9);color:#fde68a;cursor:pointer;touch-action:manipulation'; b.onclick = (e) => { e.stopPropagation(); f(); }; bar2.appendChild(b); };
     mb2('◀ 車間を詰める', () => hwStep(-1), 1.2);
@@ -18185,7 +18483,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           if (Math.abs(c.o - S.lat) < 1.8) tip('同じ車線の車です(横の間隔は出ません)');
           else { c.sel = !c.sel; c.al = false; tip(c.sel ? 'この車との横の間隔を表示します' : 'この車の横の間隔表示をやめました'); }
         }
-        else { c.k = (c.k + 1) % 3; c.v = [40, 85, 120][c.k] / 3.6; tip(['ゆっくり走らせます 40 km/h', 'ふつうに走らせます 85 km/h', '速く走らせます 120 km/h'][c.k]); }
+        else { c.k = (c.k + 1) % 3; c.cv = null; c.v = [40, 85, 120][c.k] / 3.6; tip(['ゆっくり走らせます 40 km/h', 'ふつうに走らせます 85 km/h', '速く走らせます 120 km/h'][c.k]); }
         return;
       }
     }
@@ -18216,14 +18514,16 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       sc.add(new THREE.AmbientLight(0xffffff, 0.9)); const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(-10, 30, 12); sc.add(dl);
       const mat = (o) => new THREE.MeshBasicMaterial(Object.assign({ vertexColors: true, side: THREE.DoubleSide }, o));
       const halo = Dyn(1800, mat({ transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 3);
-      const base = Dyn(300, mat({}), 0), marks = Dyn(1800, mat({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 2), glow = Dyn(500, mat({ transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 1);
+      const base = Dyn(700, mat({}), 0), marks = Dyn(1800, mat({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 2), glow = Dyn(500, mat({ transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 1);
       const band = Dyn(500, mat({ transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 1);
-      sc.add(base.m); sc.add(marks.m); sc.add(glow.m); sc.add(halo.m); sc.add(band.m);
+      const aura = Dyn(3200, mat({ transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), 4);   // 横の車のふわっとした光(足していく描き方)
+      sc.add(base.m); sc.add(marks.m); sc.add(glow.m); sc.add(halo.m); sc.add(band.m); sc.add(aura.m);
       let mine; try { const van = VanCar.build(true); van.group.scale.setScalar(1.1); van.group.position.x = -0.045 * 1.1; mine = new THREE.Group(); mine.add(van.group); vanObj = van; } catch (e) { mine = mkCar(false, 0xf8fafc); }
       sc.add(mine);
       const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 400); cam.position.set(-7, 3.6, 0); cam.lookAt(2.2, 0.6, 0);
       center.insertBefore(wrap, center.firstChild);
-      R = { wrap: wrap, rd: rd, sc: sc, cam: cam, base: base, marks: marks, glow: glow, halo: halo, band: band, mine: mine, cars: [], w: 0, h: 0, fov: 55 };
+      R = { wrap: wrap, rd: rd, sc: sc, cam: cam, base: base, marks: marks, glow: glow, halo: halo, band: band, aura: aura, mine: mine, cars: [], w: 0, h: 0, fov: 55 };
+      R.sg = mkSignalObj(); sc.add(R.sg.g);
       for (let i = 0; i < 8; i++) { const c = newCar(); spawn(c, i % 3 !== 2); }
       mkUI(wrap); ui();
       let pd = null, lt = null; const el = rd.domElement;
@@ -18239,18 +18539,176 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       return true;
     } catch (e) { failed = true; try { console.warn('[meterRoad3d]', e); } catch (_e) { /* 無視 */ } return false; }
   }
-  function frame(now) {
-    if (ov.classList.contains('hidden')) { last = 0; setTimeout(() => requestAnimationFrame(frame), 400); return; }
-    if (!R && !failed) init();
+  /* ---------- ウィンカーの音: 車線変更の合図を出している間だけ、カチ・コツ と鳴る(ツインメーター用) ----------
+     合図が出ている間は 0.35秒ごとに「カチッ(点灯)」「コツッ(消灯)」を交互に鳴らす。3Dビューのウインカーと同じ間隔。
+     localStorage の agM_blinkSnd に 'off' を入れると鳴らさない。 */
+  const BS = { ac: null, on: false, t: 0, ph: 0 };
+  function bsCtx() {
+    try {
+      if (!BS.ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; BS.ac = new C(); }
+      if (BS.ac.state === 'suspended') BS.ac.resume();
+      return BS.ac;
+    } catch (e) { return null; }
+  }
+  function bsClick(hi) {
+    const a = bsCtx(); if (!a || a.state !== 'running') return;
+    try { if (localStorage.getItem('agM_blinkSnd') === 'off') return; } catch (e) { /* 無視 */ }
+    const t0 = a.currentTime;
+    const n = Math.floor(a.sampleRate * .045), buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);       // 接点が当たる「カチッ」という短い音
+    const src = a.createBufferSource(); src.buffer = buf;
+    const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hi ? 2600 : 1700; f.Q.value = 1.2;
+    const g = a.createGain(); g.gain.value = hi ? .55 : .38;
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start(t0);
+    const o = a.createOscillator(), og = a.createGain();                                           // 車内に響く低い「コツッ」
+    o.type = 'sine'; o.frequency.setValueAtTime(hi ? 420 : 300, t0); o.frequency.exponentialRampToValueAtTime(hi ? 180 : 130, t0 + .05);
+    og.gain.setValueAtTime(hi ? .32 : .22, t0); og.gain.exponentialRampToValueAtTime(.001, t0 + .06);
+    o.connect(og); og.connect(a.destination); o.start(t0); o.stop(t0 + .07);
+  }
+  function blinkSnd(dt) {
+    const d = LF.on ? 1 : A.sig || (S.ch ? Math.sign(S.ch.to - S.ch.from) : 0);     // 左(-1) / 右(+1) の合図が出ているか(Lifeline中はハザード)(画面の << >> と同じ条件)
+    if (!d) { if (BS.on) { BS.on = false; bsClick(false); } return; }    // 合図が終わったら、最後にひとつ「コツッ」
+    if (!BS.on) { BS.on = true; BS.t = 0; BS.ph = 0; bsClick(true); return; }
+    BS.t += dt;
+    if (BS.t >= .35) { BS.t -= .35; BS.ph ^= 1; bsClick(BS.ph === 0); }
+  }
+  ov.addEventListener('pointerdown', () => { bsCtx(); }, true);          // 画面をさわった時に音を使えるようにしておく(スマホ対策)
+
+  /* ---------- 右下の「視覚情報」: Aegis Pilot の走行と同じ速さで、毎フレームなめらかに流す ----------
+     中央の3D画面と同じ S.v(m/秒)・S.s(走った距離)を使う。図の縮尺は 1m = 4 の長さ(周りの車の位置と同じ)。
+     車線の破線が下へ流れ、周りの車は自車との速度差ぶんだけ動く。 */
+  const VSC = 4, VDASH = 16, vL1 = document.getElementById('meterVisLn1'), vL2 = document.getElementById('meterVisLn2'), vCars = document.getElementById('meterVisCars');
+  function visFrame() {
+    if (!R || !vCars) return;
+    const m = window.__meterVisSvg(); if (m) vCars.innerHTML = m.svg;
+    const off = String(-((S.s * VSC) % VDASH));                       // 前へ進むほど、破線が下(後ろ)へ流れる
+    if (vL1) vL1.setAttribute('stroke-dashoffset', off);
+    if (vL2) vL2.setAttribute('stroke-dashoffset', off);
+  }
+
+  /* ---------- 空(設定でON): 昼=青空 / 夕方=夕焼け / 夜=星空。現在地の天気(Open-Meteo)で、雲・雨・雪・霧・雷雨に変える ---------- */
+  let skyKey = '', skyT = 0, skyStarUrl = '', SKYL = null;
+  const SKY_WX = { clear: '晴れ', partly: '薄曇り', cloudy: '曇り', fog: '霧', rain: '雨', snow: '雪', storm: '雷雨' };
+  function skyCls(code) {
+    if (code === 0 || code === 1) return 'clear';
+    if (code === 2) return 'partly';
+    if (code === 3) return 'cloudy';
+    if (code === 45 || code === 48) return 'fog';
+    if ([71, 73, 75, 77, 85, 86].indexOf(code) > -1) return 'snow';
+    if ([95, 96, 99].indexOf(code) > -1) return 'storm';
+    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].indexOf(code) > -1) return 'rain';
+    return 'clear';
+  }
+  function skyState() {
+    let w = null; try { w = window.AXION && window.AXION.ext && window.AXION.ext.W && window.AXION.ext.W(); } catch (e) { w = null; }
+    const cfg = (typeof window.aegisCfg === 'function') ? window.aegisCfg() : null;
+    let cls = 'clear'; try { if (w && w.current) cls = skyCls(w.current.weather_code); } catch (e) { /* 無視 */ }
+    let tod = null;   // 現在地の日の出・日の入りと比べる(天気データがなければ時刻で決める)
+    try {
+      const cur = w.current.time, dk = w.daily.time.indexOf(cur.slice(0, 10));
+      if (dk >= 0) {
+        const mm = (x) => { const a = x.slice(11, 16).split(':'); return (+a[0]) * 60 + (+a[1]); };
+        const m = mm(cur), sr = mm(w.daily.sunrise[dk]), ss = mm(w.daily.sunset[dk]);
+        tod = (m < sr - 25 || m > ss + 25) ? 'night' : (((m >= sr - 25 && m < sr + 35) || (m > ss - 35 && m <= ss + 25)) ? 'dusk' : 'day');
+      }
+    } catch (e) { tod = null; }
+    if (!tod) { const hr = new Date().getHours(); tod = (hr >= 6 && hr < 17) ? 'day' : ((hr === 17 || hr === 5) ? 'dusk' : 'night'); }
+    if (cfg && (cfg.skyMode === 'day' || cfg.skyMode === 'night')) tod = cfg.skyMode;
+    return { tod: tod, cls: cls, has: !!w };
+  }
+  function skyPal(tod, cls) {   // top=空の上 / haze=地平線 / g1,g2=地面(道の外側)
+    const P = { top: '#1b73d1', haze: '#b9defc', g1: '#4a6a52', g2: '#16241b', stars: 0, clouds: 0, cc: '255,255,255', rain: 0, snow: 0, moon: false };
+    if (tod === 'day' || tod === 'dusk') {
+      if (cls === 'partly') { P.top = '#2f80cf'; P.haze = '#c6e1f7'; P.clouds = .6; }
+      else if (cls === 'cloudy') { P.top = '#6f7e8d'; P.haze = '#bcc5ce'; P.g1 = '#5a6a60'; P.g2 = '#1c261f'; P.clouds = 1; }
+      else if (cls === 'fog') { P.top = '#9aa4ac'; P.haze = '#c9d0d5'; P.g1 = '#8a949a'; P.g2 = '#3c444a'; P.clouds = .35; }
+      else if (cls === 'rain') { P.top = '#3f4a56'; P.haze = '#86929d'; P.g1 = '#4a565f'; P.g2 = '#12171b'; P.clouds = 1; P.cc = '120,130,142'; P.rain = 1; }
+      else if (cls === 'storm') { P.top = '#1f252d'; P.haze = '#4d5762'; P.g1 = '#343d46'; P.g2 = '#0d1114'; P.clouds = 1; P.cc = '70,78,90'; P.rain = 1.6; }
+      else if (cls === 'snow') { P.top = '#7f8b98'; P.haze = '#d5dce3'; P.g1 = '#e4eaef'; P.g2 = '#a9b4be'; P.clouds = 1; P.cc = '230,235,240'; P.snow = 1; }
+      if (tod === 'dusk' && (cls === 'clear' || cls === 'partly' || cls === 'cloudy')) { P.top = '#2c4a86'; P.haze = '#f0a35e'; P.g1 = '#4a3f3a'; P.g2 = '#15151a'; if (cls !== 'clear') P.cc = '255,214,180'; }
+      else if (tod === 'dusk') { P.top = '#2a3340'; P.g2 = '#0e1114'; }
+    } else {
+      P.top = '#01030b'; P.haze = '#182554'; P.g1 = '#10162a'; P.g2 = '#030407'; P.stars = 1; P.moon = true; P.cc = '70,80,110';
+      if (cls === 'partly') { P.clouds = .35; P.stars = .6; }
+      else if (cls === 'cloudy') { P.top = '#090d16'; P.haze = '#232c3b'; P.g1 = '#161c26'; P.clouds = .85; P.stars = 0; P.moon = false; P.cc = '60,70,86'; }
+      else if (cls === 'fog') { P.top = '#1b2230'; P.haze = '#2c3442'; P.g1 = '#232a35'; P.clouds = .3; P.stars = 0; P.moon = false; }
+      else if (cls === 'rain') { P.top = '#05080f'; P.haze = '#1a222f'; P.g1 = '#151b25'; P.clouds = .8; P.cc = '50,60,76'; P.rain = 1; P.stars = 0; P.moon = false; }
+      else if (cls === 'storm') { P.top = '#03050a'; P.haze = '#141a24'; P.g1 = '#10151d'; P.clouds = 1; P.cc = '40,48,62'; P.rain = 1.6; P.stars = 0; P.moon = false; }
+      else if (cls === 'snow') { P.top = '#0d121b'; P.haze = '#3a4656'; P.g1 = '#46515e'; P.g2 = '#1a2028'; P.clouds = .8; P.cc = '110,122,138'; P.snow = 1; P.stars = 0; P.moon = false; }
+    }
+    return P;
+  }
+  function skyCloudBg(cc, a, k) {
+    const pos = [[10, 58, 15, 34], [27, 42, 12, 28], [44, 62, 17, 36], [60, 40, 13, 30], [77, 60, 16, 34], [91, 44, 11, 28]];
+    return pos.map((p) => 'radial-gradient(ellipse ' + (p[2] * k) + '% ' + (p[3] * k) + '% at ' + p[0] + '% ' + p[1] + '%, rgba(' + cc + ',' + a + ') 0%, rgba(' + cc + ',0) 72%)').join(',');
+  }
+  function skyApply() {
     if (!R) return;
+    const cfg = (typeof window.aegisCfg === 'function') ? window.aegisCfg() : null;
+    const on = !cfg || cfg.sky !== false;
+    if (!R.bg0) R.bg0 = bgColor();
+    if (!on) {
+      if (SKYL) { SKYL.root.style.display = 'none'; SKYL.pr.style.display = 'none'; }
+      if (skyKey !== 'off') { skyKey = 'off'; try { R.sc.fog.color.copy(R.bg0); } catch (e) { /* 無視 */ } }
+      return;
+    }
+    const st = skyState(), key = st.tod + '|' + st.cls;
+    if (!document.getElementById('agM_skyCss')) {
+      const sty = document.createElement('style'); sty.id = 'agM_skyCss';
+      sty.textContent = '@keyframes agSkyDrift{from{background-position-x:0}to{background-position-x:1400px}}@keyframes agSkyTw{0%,100%{opacity:1}50%{opacity:.6}}@keyframes agSkyRain{from{background-position:0 0,0 0}to{background-position:-9px 38px,-14px 61px}}@keyframes agSkySnow{from{background-position:0 0,0 0}to{background-position:14px 41px,-9px 29px}}';
+      document.head.appendChild(sty);
+    }
+    if (!SKYL) {
+      const root = document.createElement('div'); root.id = 'agM_sky'; root.className = 'agM_sky'; root.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
+      const mk = (id, css) => { const d = document.createElement('div'); d.className = 'agM_sky'; d.id = id; d.style.cssText = 'position:absolute;left:0;width:100%;pointer-events:none;' + css; root.appendChild(d); return d; };
+      const stars = mk('agM_skyStars', 'top:0;height:20%;background-size:100% 100%;animation:agSkyTw 5s ease-in-out infinite'),
+            clouds = mk('agM_skyClouds', 'top:0;height:22%;background-size:1400px 100%;background-repeat:repeat-x;animation:agSkyDrift 90s linear infinite'),
+            moon = mk('agM_skyMoon', 'top:4%;left:78%;width:clamp(14px,3vw,30px);aspect-ratio:1;border-radius:50%;background:#f4f1d8;box-shadow:0 0 16px rgba(244,241,216,.65)');
+      const pr = document.createElement('div'); pr.className = 'agM_sky'; pr.id = 'agM_skyPrecip'; pr.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+      R.wrap.insertBefore(root, R.wrap.firstChild); R.wrap.insertBefore(pr, R.rd.domElement.nextSibling);
+      SKYL = { root: root, stars: stars, clouds: clouds, moon: moon, pr: pr };
+    }
+    SKYL.root.style.display = ''; SKYL.pr.style.display = '';
+    if (key !== skyKey) {
+      skyKey = key;
+      const P = skyPal(st.tod, st.cls);
+      SKYL.root.style.background = 'linear-gradient(to bottom,' + P.top + ' 0%,' + P.haze + ' 19%,' + P.g1 + ' 23%,' + P.g2 + ' 58%,' + P.g2 + ' 100%)';
+      if (P.stars) {
+        if (!skyStarUrl) { const cv = document.createElement('canvas'); cv.width = 700; cv.height = 160; const g = cv.getContext('2d'); for (let i = 0; i < 150; i++) { const r = Math.random() < .12 ? 1.6 : Math.random() * .9 + .4; g.fillStyle = 'rgba(255,255,255,' + (0.5 + Math.random() * .5) + ')'; g.beginPath(); g.arc(Math.random() * 700, Math.random() * 160, r, 0, 6.2832); g.fill(); } skyStarUrl = cv.toDataURL(); }
+        SKYL.stars.style.backgroundImage = 'url(' + skyStarUrl + ')';
+      } else SKYL.stars.style.backgroundImage = 'none';
+      SKYL.stars.style.opacity = P.stars ? String(P.stars) : '0';
+      SKYL.moon.style.display = P.moon ? '' : 'none';
+      SKYL.clouds.style.backgroundImage = P.clouds ? skyCloudBg(P.cc, Math.min(.95, .8 * P.clouds + .1), P.clouds >= 1 ? 1.5 : 1) : 'none';
+      SKYL.clouds.style.opacity = P.clouds ? '1' : '0';
+      if (P.rain) {
+        const a = Math.min(.6, .3 * P.rain + .1), ln = (x) => 'linear-gradient(100deg,rgba(200,220,255,0) 0 46%,rgba(200,220,255,' + a + ') 47% 53%,rgba(200,220,255,0) 54% 100%)';
+        SKYL.pr.style.backgroundImage = ln() + ',' + ln(); SKYL.pr.style.backgroundSize = '14px 38px,23px 61px'; SKYL.pr.style.animation = 'agSkyRain ' + (P.rain > 1 ? .35 : .5) + 's linear infinite';
+      } else if (P.snow) {
+        const dot = (r) => 'radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) ' + r + 'px,rgba(255,255,255,0) ' + (r + 1) + 'px)';
+        SKYL.pr.style.backgroundImage = dot(2) + ',' + dot(1.2); SKYL.pr.style.backgroundSize = '37px 41px,23px 29px'; SKYL.pr.style.animation = 'agSkySnow 2.4s linear infinite';
+      } else { SKYL.pr.style.backgroundImage = 'none'; SKYL.pr.style.animation = 'none'; }
+      try { R.sc.fog.color.set(P.haze); } catch (e) { /* 無視 */ }   // 遠くの道が、地平線の色にとけるように
+      window.__aegisSkyInfo = (st.tod === 'night' ? '夜' : st.tod === 'dusk' ? '夕方・朝方' : '昼') + '・' + (st.has ? SKY_WX[st.cls] : '天気データなし(晴れ扱い)');
+    }
+  }
+  window.__aegisSky = () => { try { skyApply(); } catch (e) { /* 無視 */ } };
+
+  function frame(now) {
+    if (ov.classList.contains('hidden')) { last = 0; BS.on = false; setTimeout(() => requestAnimationFrame(frame), 400); return; }
+    if (!R && !failed) init();
+    if (!R) { if (failed && LF.pend) { LF.pend = false; ov.classList.add('hidden'); ov.classList.remove('agm-life'); ov.classList.remove('agm-nf'); try { if (LF.nf && window.aegisShowSide) window.aegisShowSide('driver_abnormal'); else window.aegisShowFull('driver_abnormal'); } catch (e) { /* 無視 */ } } return; }
+    if (LF.pend) { LF.pend = false; lifeStart(); }
+    if (!skyT || now - skyT > 1000) { skyT = now; try { skyApply(); } catch (e) { /* 無視 */ } }   // 空: 1秒ごとに、設定・昼夜・天気を見直す
     try {
       const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016); last = now;
       const w = R.wrap.clientWidth, h = R.wrap.clientHeight;
       if (w && h && (w !== R.w || h !== R.h)) { R.w = w; R.h = h; R.rd.setSize(w, h, false); R.cam.aspect = w / h; R.cam.updateProjectionMatrix(); }
       bandF += ((bandOn() ? 1 : 0) - bandF) * Math.min(1, dt * 3.5); if (Math.abs(bandF - (bandOn() ? 1 : 0)) < .005) bandF = bandOn() ? 1 : 0;   // 青い帯と矢印は、ふわっと出たり消えたりする
-      path(); const pl = S.lat; sim(dt); path();
+      path(); const pl = S.lat; sim(dt); path(); try { blinkSnd(dt); } catch (e) { /* 無視 */ } try { visFrame(); } catch (e) { /* 無視 */ }
       const lv = dt > 0 ? (S.lat - pl) / dt : 0;
       R.mine.rotation.y = -Math.atan2(lv, Math.max(S.v, 6));
+      if (vanObj && vanObj.steer) { loc(10, 0, T0); const stT = cl(R.mine.rotation.y * 7 - T0[2] * 5, -.55, .55); stA += (stT - stA) * Math.min(1, dt * 8); vanObj.steer(stA); }   // 車線変更のあいだ、前輪だけ曲がる向きに切れる
       draw();
       if (vanObj && vanObj.spin) { wheelA = (wheelA + S.v * dt / .286) % (Math.PI * 2); vanObj.spin(wheelA); }   // 速さに合わせてタイヤ(ホイール)が回る
       const fov = 55 + cl(S.v * .12, 0, 9); if (Math.abs(fov - R.fov) > .15) { R.fov = fov; R.cam.fov = fov; R.cam.updateProjectionMatrix(); }
@@ -18304,6 +18762,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
   function ensureMap() {
     if (mm || typeof L === 'undefined') return;
     var el = document.getElementById('meterMiniMap');
+    if (el) { el.style.inset = '-45%'; el.style.willChange = 'transform'; }   // 通常のナビ地図と同じく進行方向を上にして回すので、角が欠けないよう枠より大きくしておく
     if (!el || !el.clientWidth || !el.clientHeight) return;
     var c = curPos();
     mm = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, touchZoom: false, keyboard: false, tap: false, zoomSnap: 1 }).setView([c.lat, c.lon], zm);
@@ -18320,6 +18779,8 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     var c = curPos();
     mm.setView([c.lat, c.lon], zm, { animate: false });
     mk.setLatLng([c.lat, c.lon]);
+    var rotD = 0; try { rotD = (typeof mapRotationDeg === 'function') ? mapRotationDeg() : (currentHeadingDeg || 0); } catch (e) { /* 無視 */ }
+    if (el) el.style.transform = 'rotate(' + (-rotD) + 'deg)';                                  // 通常のナビ地図と同じ: 進行方向が画面の上(北基準の時は回さない)
     if (navColor() !== mkColor) { mkColor = navColor(); mk.setIcon(navIcon()); }               // ナビ側で矢印の色を変えたら合わせる
     var rot = mk.getElement() && mk.getElement().querySelector('.user-marker-rotor');
     if (rot) { var h = 0; try { h = currentHeadingDeg || 0; } catch (e) { /* 無視 */ } rot.style.transform = 'rotate(' + h + 'deg)'; }
@@ -18344,8 +18805,14 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
     } catch (e) { /* 無視 */ }
     if (hid) return;
     applyMode();
-    if ((n++ % 2) === 0) { try { updateMap(); } catch (e) { /* 無視 */ } }
   }, 250);
+  // 小さい地図は、デモ走行・通常のナビ地図と同じく、画面の更新ごとに(毎フレーム)現在地へ追従させる
+  function mmFrame() {
+    if (ov.classList.contains('hidden')) { setTimeout(function () { requestAnimationFrame(mmFrame); }, 300); return; }
+    try { updateMap(); } catch (e) { /* 無視 */ }
+    requestAnimationFrame(mmFrame);
+  }
+  requestAnimationFrame(mmFrame);
 })();
 </script>
 <div id="mapLiveSettings" class="hidden" style="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:9400;width:min(520px,calc(100vw - 24px));background:rgba(var(--bg0-rgb,2,6,23),.93);border:1px solid var(--ac,#22d3ee);border-radius:16px;padding:8px 10px;box-shadow:0 8px 28px rgba(0,0,0,.6)">
@@ -24349,8 +24816,8 @@ function inject(){var out=document.getElementById('axkOut');if(!out||document.ge
   var TYPE2F={auto_brake:'brake',pedal_error:'pedal',lane_departure:'lane',drowsy:'awake',driver_abnormal:'lifeline'};
   var NAMES={drowsy:'Awake Eye 作動中',driver_abnormal:'Aegis Lifeline 作動中',visual_info:'視覚情報表示中',auto_brake:'Aegis Brake 作動中',pedal_error:'Pedal Guard 作動中',lane_departure:'Lane Keeper 作動中'};
   var LV=['低','標準','高'];
-  function def(){var c={display:'full',sound:true,voice:true,laneGlow:true,roadGlowV2:false,bandV2:true,lcf:1,on:{},sens:{}};FEATS.forEach(function(f){c.on[f.id]=true;c.sens[f.id]=1});return c}
-  function load(){var c=def();try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.display)c.display=s.display;if(s.sound===false)c.sound=false;if(s.voice===false)c.voice=false;if(s.laneGlow===false)c.laneGlow=false;if(s.roadGlowV2===true)c.roadGlowV2=true;if(s.bandV2===false)c.bandV2=false;if(s.lcf>=0&&s.lcf<=2)c.lcf=s.lcf;FEATS.forEach(function(f){if(s.on&&s.on[f.id]===false)c.on[f.id]=false;if(s.sens&&s.sens[f.id]>=0&&s.sens[f.id]<=2)c.sens[f.id]=s.sens[f.id]})}}catch(e){}return c}
+  function def(){var c={pf:false,pfView:'vis',sky:true,skyMode:'auto',display:'full',sound:true,voice:true,laneGlow:true,roadGlowV2:false,bandV2:true,lcf:1,on:{},sens:{}};FEATS.forEach(function(f){c.on[f.id]=true;c.sens[f.id]=1});return c}
+  function load(){var c=def();try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.display)c.display=s.display;if(s.pf===true)c.pf=true;if(s.sky===false)c.sky=false;if(s.skyMode==='day'||s.skyMode==='night')c.skyMode=s.skyMode;if(s.pfView==='vis'||s.pfView==='map'||s.pfView==='none')c.pfView=s.pfView;if(s.sound===false)c.sound=false;if(s.voice===false)c.voice=false;if(s.laneGlow===false)c.laneGlow=false;if(s.roadGlowV2===true)c.roadGlowV2=true;if(s.bandV2===false)c.bandV2=false;if(s.lcf>=0&&s.lcf<=2)c.lcf=s.lcf;FEATS.forEach(function(f){if(s.on&&s.on[f.id]===false)c.on[f.id]=false;if(s.sens&&s.sens[f.id]>=0&&s.sens[f.id]<=2)c.sens[f.id]=s.sens[f.id]})}}catch(e){}return c}
   var cfg=load();
   function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
   window.aegisCfg=function(){return cfg};
@@ -24361,6 +24828,11 @@ function inject(){var out=document.getElementById('axkOut');if(!out||document.ge
     var h='<div class="agx-h"><span><i class="fa-solid fa-shield-halved"></i> Aegis Pilot 設定</span><button class="agx-x" onclick="aegisClose()">閉じる</button></div>';
     h+='<div class="agx-t">警告の出し方</div>'+seg([['full','全画面'],['side','右メニュー'],['sound','音声のみ']],cfg.display,'aegisSetDisplay');
     h+='<div class="agx-d">'+({full:'画面いっぱいに警告を出します',side:'右側のメニューに小さく警告を出します',sound:'画面には出さず、音と声だけで知らせます'})[cfg.display]+'</div>';
+    h+='<div class="agx-t">Aegis Pilot 全画面表示</div><div class="agx-seg"><button class="'+(cfg.pf?'on':'')+'" onclick="aegisToggle(\'pf\')">全画面表示 '+(cfg.pf?'ON':'OFF')+'</button></div><div class="agx-d">'+(cfg.pf?'Aegis Pilot 作動中は、車の3D・右上のスピードと設定速度・右側の操作ボタン(オンオフ・速度・車間など)を全画面で出します':'ふつうのメーター画面のままです')+'</div>';
+    h+='<div class="agx-t">全画面表示の右下: 視覚情報 ON/OFF・マップ切替</div>'+seg([['vis','視覚情報 ON'],['map','マップ'],['none','OFF']],cfg.pfView,'aegisSetPfView')+'<div class="agx-d">'+({vis:'右下に、周りの車を表示する「視覚情報」を出します',map:'右下に、現在地とルートの「マップ」を出します',none:'視覚情報もマップも出さず、3Dの画面だけにします'})[cfg.pfView]+'</div>';
+    h+='<div class="agx-t">空の表示</div><div class="agx-seg"><button class="'+(cfg.sky?'on':'')+'" onclick="aegisToggle(\'sky\')">空を表示 '+(cfg.sky?'ON':'OFF')+'</button></div>'+
+      '<div style="'+(cfg.sky?'':'opacity:.4;pointer-events:none')+'"><div class="agx-seg" style="margin-top:4px">'+[['auto','自動(昼夜+天気)'],['day','昼にする'],['night','夜にする']].map(function(it){return '<button class="'+(cfg.skyMode===it[0]?'on':'')+'" onclick="aegisSetSkyMode(\''+it[0]+'\')">'+it[1]+'</button>'}).join('')+'</div>'+
+      '<div class="agx-d">'+(cfg.sky?'昼は青空、夜は星空。現在地の天気(雨・雪・曇り・霧・雷雨)に合わせて空が変わります'+(window.__aegisSkyInfo?'<br>いまの空: '+window.__aegisSkyInfo:''):'3Dの後ろは黒いままです')+'</div></div>';
     h+='<div class="agx-t">警告音・音声案内</div><div class="agx-seg">'+
       '<button class="'+(cfg.sound?'on':'')+'" onclick="aegisToggle(\'sound\')">警告音 '+(cfg.sound?'ON':'OFF')+'</button>'+
       '<button class="'+(cfg.voice?'on':'')+'" onclick="aegisToggle(\'voice\')">音声案内 '+(cfg.voice?'ON':'OFF')+'</button></div>';
@@ -24384,7 +24856,9 @@ function inject(){var out=document.getElementById('axkOut');if(!out||document.ge
   window.aegisOpen=function(){render();document.getElementById('aegisModal').classList.remove('agx-hide')};
   window.aegisClose=function(){document.getElementById('aegisModal').classList.add('agx-hide')};
   window.aegisSetDisplay=function(v){cfg.display=v;save();render()};
-  window.aegisToggle=function(k){cfg[k]=!cfg[k];save();render()};
+  window.aegisSetPfView=function(v){cfg.pfView=v;save();render()};
+  window.aegisToggle=function(k){cfg[k]=!cfg[k];save();render();try{window.__aegisSky&&window.__aegisSky()}catch(e){}};
+  window.aegisSetSkyMode=function(v){cfg.skyMode=v;save();render();try{window.__aegisSky&&window.__aegisSky()}catch(e){}};
   window.aegisFeat=function(id){cfg.on[id]=cfg.on[id]===false;save();render()};
   window.aegisSetLcf=function(i){cfg.lcf=i;save();render()};
   window.aegisSens=function(id,i){cfg.sens[id]=i;save();render()};
@@ -24401,6 +24875,7 @@ function inject(){var out=document.getElementById('axkOut');if(!out||document.ge
     e.style.display='flex';
   }
   window.aegisHideFull=function(){document.getElementById('aegisFullAlert').style.display='none'};
+  window.aegisShowFull=showFull;
   function pedal(){
     var pd=function(w,h,lab,hot){return '<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:'+w+'px;height:'+h+'px;border-radius:10px;border:3px solid '+(hot?'#ef4444':'#64748b')+';background:'+(hot?'#7f1d1d':'#1e293b')+';'+(hot?'animation:agxp .7s ease-in-out infinite;box-shadow:0 0 18px #ef4444':'')+'"></div><div style="font-weight:800;font-size:12px;color:'+(hot?'#fca5a5':'#cbd5e1')+'">'+lab+'</div></div>'};
     return '<div style="display:flex;align-items:flex-end;justify-content:center;gap:26px;height:48%">'+pd(76,54,'ブレーキ',false)+'<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="color:#ef4444;font-size:20px;font-weight:900;line-height:1">踏んでいる</div><i class="fa-solid fa-arrow-down" style="color:#ef4444;font-size:20px"></i>'+pd(40,100,'アクセル',true)+'</div></div>'+
@@ -24426,10 +24901,12 @@ function inject(){var out=document.getElementById('axkOut');if(!out||document.ge
   }
   window.aegisApplyDisplay=function(type,msg){
     if(type==='visual_info'){if(cfg.display!=='sound')renderSide(type);return}
-    if(cfg.display==='full'){if(EXTRA[type])showFull(type);return}
+    if(type==='driver_abnormal'&&cfg.display==='side'&&window.__aegisLifeline&&window.__aegisLifeline(true))return;
+    if(cfg.display==='full'){if(type==='driver_abnormal'&&window.__aegisLifeline&&window.__aegisLifeline())return;if(EXTRA[type])showFull(type);return}
     ['alertAutoBrakeFull','alertLaneDeparture','alertPedalError'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.add('hidden')});
     if(cfg.display==='side')renderSide(type);
   };
+  window.aegisShowSide=renderSide;
   window.aegisHideSide=function(){var c=document.getElementById('aegisSideCard');if(c)c.style.display='none';clearTimeout(sideTimer)};
 })();
 </script>
