@@ -16448,6 +16448,15 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       /* ---------- 状態 ---------- */
       function p0() { return (S && S.exit && S.x0) ? S.x0 : { x: START.x, y: START.y, phi: START.phi, dir: 1 }; }   // 動き出す前の車の位置(出庫のときは、駐車した場所)
       let S = null, raf = 0, last = 0, spoken = '', world = null, worldData = null, lotImg = null, camBuf = null, MAN = null, UF = false;
+      const AUTOCV = { on: true, auto: true, corn: false, pred: null, x: 0, y: 0, phi: 0, wh: 0, gear: 'D' };   // 自動のときのコーナリングビュー用の状態
+      function cvm() {                                   // コーナリングビューの元になる状態: 手動ならMAN、自動なら今の自動走行から作る
+        if (MAN && MAN.on) return MAN;
+        if (!S || !S.plan || S.stage === 'scan' || S.stage === 'pick' || S.stage === 'done') { AUTOCV.corn = false; return null; }
+        const q = curQ(), A = AUTOCV; A.x = q.x; A.y = q.y; A.phi = q.phi; A.wh = S.wh || 0; A.gear = q.dir < 0 ? 'R' : 'D';
+        const h = Math.abs(A.wh); if (!A.corn && h >= 90) A.corn = true; else if (A.corn && h < 70) A.corn = false;
+        return A;
+      }
+      function cvmCorn() { const c = cvm(); return !!(c && c.corn && c.gear !== 'R'); }   // コーナリングビュー(バックのときはなし)。予測線は c.corn だけで出す
       const $ = (id) => document.getElementById(id);
       const slotName = () => (S.sel >= 0 ? SLOTS[S.sel].id + '番' : '');
       const methodName = (m) => (m === 'back' ? '後ろ向き駐車' : '前向き駐車');
@@ -17019,7 +17028,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
             { if (st.oT && !st.od && now - st.oT > 4000) { st.oa *= 0.93; st.oh *= 0.93; if (Math.abs(st.oa) < 0.01 && Math.abs(st.oh) < 0.03) { st.oa = 0; st.oh = 0; st.oT = 0; } }   // スワイプで見回したあと、数秒でもとの位置にもどる
               const oa = st.oa || 0, oh = st.oh || 0;
               // コーナリングビュー中は車体の左側へ約29度回り込み、参考画像に近い斜め視点にする
-              const viewSteer = (MAN && MAN.gear === 'R') ? -MAN.wh : (MAN ? MAN.wh : 0); const leftView = (MAN && MAN.on && MAN.corn) ? (viewSteer < 0 ? 0.5 : -0.5) : 0;
+              const CV = cvm(), viewSteer = (CV && CV.gear === 'R') ? -CV.wh : (CV ? CV.wh : 0); const leftView = (CV && CV.corn && CV.gear !== 'R') ? (viewSteer < 0 ? 0.5 : -0.5) : 0;
               const ang = st.h + PI + oa + leftView, w = Math.min(1, Math.abs(oa) / 0.9);
               cam.position.set(cx + Math.cos(ang) * DD, HH + oh, cy + Math.sin(ang) * DD); cam.lookAt(cx + Math.cos(st.h) * 2.2 * (1 - w), 0.6 + 0.1 * w, cy + Math.sin(st.h) * 2.2 * (1 - w)); }
           }
@@ -17219,10 +17228,11 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         else if (M.tfArmed && !S.tf && mn < 0.4 && M.tfCount < 3) { M.tfT -= dt; if (M.tfT <= 0) { manTf(); M.tfT = 14; } }
         if (!M.done && mn > 0.15) { M.done = true; REC = null; recSave(); try { playDone(doneSel()); apExitUI(); } catch (e) { /* 無視 */ } spoken = ''; say(manText()); }
       }
-      function manPredict() {                                                   // いまのハンドルのまま進む・下がるとき、車の角が通る線
-        const dir = (MAN.gear === 'R') ? -1 : 1, k = Math.tan(manDelta()) / CAR_L, ds = 0.25 * dir, poses = [[MAN.x, MAN.y, MAN.phi]];
-        let x = MAN.x, y = MAN.y, ph = MAN.phi;
-        for (let i = 0; i < 28; i++) { const np = ph + ds * k, m = (ph + np) / 2; x += ds * Math.cos(m); y += ds * Math.sin(m); ph = np; poses.push([x, y, ph]); }
+      function manPredict(M) {                                                  // いまのハンドルのまま進む・下がるとき、車の角が通る線
+        M = M || MAN;
+        const dir = (M.gear === 'R') ? -1 : 1, dl = Math.max(-MAN_FMAX, Math.min(MAN_FMAX, M.wh / MAN_RATIO * PI / 180)), k = Math.tan(dl) / CAR_L, ds = 0.25 * dir, poses = [[M.x, M.y, M.phi]];
+        { let x = M.x, y = M.y, ph = M.phi;   // 手動も自動も、いまのハンドル角のまま進む、なめらかなカーブだけ
+          for (let i = 0; i < 28; i++) { const np = ph + ds * k, m = (ph + np) / 2; x += ds * Math.cos(m); y += ds * Math.sin(m); ph = np; poses.push([x, y, ph]); } }
         const corner = (a, lat) => poses.map((p) => [p[0] + Math.cos(p[2]) * a - Math.sin(p[2]) * lat, p[1] + Math.sin(p[2]) * a + Math.cos(p[2]) * lat]);
         const hw = CAR_W / 2 + 0.02, af = CAR_L + FRONT_OH, ar = -REAR_OH;
         const lead = dir > 0 ? [corner(af, hw), corner(af, -hw)] : [corner(ar, hw), corner(ar, -hw)];
@@ -17234,12 +17244,12 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         return { lead: lead, swing: swing };
       }
       function manMarks(g) {                                                    // 上から見た図: コーナリングビューの線
-        if (!MAN || !MAN.on || !MAN.corn || !MAN.pred) return;
+        const C = cvm(); if (!C || !C.corn) return; C.pred = manPredict(C);
         const st = (pts, col) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.strokeStyle = col; g.lineWidth = 0.14; g.lineCap = 'round'; g.setLineDash([]); g.stroke(); };
-        g.save(); st(MAN.pred.lead[0], '#ffd400'); st(MAN.pred.lead[1], '#ffd400'); st(MAN.pred.swing, '#ff7a00'); g.restore();
+        g.save(); st(C.pred.lead[0], '#ffd400'); st(C.pred.lead[1], '#ffd400'); st(C.pred.swing, '#ff7a00'); g.restore();
       }
       function drawCarIcon2(g, q) {                                             // 床下透過のときは、車をうすくして、タイヤ・車軸・枠線を見せる
-        const cz = !!(MAN && MAN.on && MAN.corn);   // コーナリングビュー: アラウンドビューは、車ぜんぶを透かす(はっきり残す部分はなし)
+        const cz = cvmCorn();   // コーナリングビュー: アラウンドビューは、車ぜんぶを透かす(はっきり残す部分はなし)
         if (!UF && !cz) { drawCarIcon(g, q); return; }
         g.save(); g.globalAlpha = cz ? 0.16 : 0.32; drawCarIcon(g, q); g.restore();
         const sa = (((MAN && MAN.on) ? MAN.wh : (S.wh || 0)) / MAN_WMAX) * MAN_FMAX;
@@ -17321,9 +17331,9 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         if (Math.abs(target - d.ufMix) < 0.004) d.ufMix = target;
         const mix = d.ufMix;
         if (d.cornU) {   // コーナリングビュー: 切った側と後ろだけはっきり、ほかはぼんやり
-          const on = !!(MAN && MAN.on && MAN.corn), U = d.cornU;
+          const CV = cvm(), on = !!(CV && CV.corn && CV.gear !== 'R'), U = d.cornU;
           d.cornMix = (d.cornMix || 0) + ((on ? 1 : 0) - (d.cornMix || 0)) * (1 - Math.exp(-Math.max(0, dt) * 5));
-          if (on && Math.abs(MAN.wh) > 15) d.cornSide = MAN.wh > 0 ? 1 : -1;
+          if (on && Math.abs(CV.wh) > 15) d.cornSide = CV.wh > 0 ? 1 : -1;
           U.uCornK.value = d.cornMix; U.uCornSide.value = d.cornSide || 1; U.uCornGhost.value = 1 - 0.88 * mix;
           d.mine.updateMatrixWorld(true); U.uCornInv.value.copy(d.mine.matrixWorld).invert();
         }
@@ -17444,7 +17454,12 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
             const t = Math.max(0.01, Math.abs(Math.tan(manDelta()))), Rr = CAR_L / t, Ro = Math.hypot(Rr + CAR_W / 2, CAR_L + FRONT_OH);
             d.chip1.style.display = 'none';
           } else { d.rib.forEach((r) => { r.visible = false; }); d.chip1.style.display = 'none'; }
-        } else { d.rib.forEach((r) => { r.visible = false; }); d.chip1.style.display = 'none'; }
+        } else {
+          const CA = cvm();
+          if (CA && CA.auto && CA.corn) { CA.pred = manPredict(CA); setRibbon(d.rib[0], CA.pred.lead[0], 0.14); setRibbon(d.rib[1], CA.pred.lead[1], 0.14); setRibbon(d.rib[2], CA.pred.swing, 0.12); }   // 自動のときも、コーナリングビューの予想線
+          else d.rib.forEach((r) => { r.visible = false; });
+          d.chip1.style.display = 'none';
+        }
         d.chip2.style.display = 'none';
         // 「右から車が来ています」を3Dの地面に直接書く
         const f = S.exit ? S.tf : null, G = d.tfG;
