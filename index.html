@@ -359,7 +359,7 @@ window.VanCar={build,state,toggle,togglePort(){toggle('port')},pinchMenu,pinchDe
     #sidePanel.panel-fs #sideWidgetMusic #musicMapBox { display: block; flex: 1; min-width: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--ln,#334155); background: var(--bg2,#0f172a); position: relative; }
     #musicMapBox.map-color-invert { background: var(--bg2,#0f172a); }
     #musicMapBox.map-color-invert .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.6); }
-    /* オートパーキングのスタート文字: 青 → うすい紫がふわっと流れる */
+    /* Aegis Parkingのスタート文字: 青 → うすい紫がふわっと流れる */
     @keyframes apGradMove { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
     .ap-start { background: transparent; }
     .ap-grad { background: linear-gradient(90deg, #2563eb, #60a5fa, #c4b5fd, #60a5fa, #2563eb); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: apGradMove 3.2s linear infinite; }
@@ -1814,13 +1814,13 @@ ETC
             <button onclick="toggleSidePanel('menu')" class="text-slate-400 hover:text-white text-[10px] px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700">通常メニュー</button>
           </div>
 
-          <p class="text-[10px] text-slate-400">※テスト項目は <strong class="text-amber-300">3秒間長押し</strong> で発動。オートパーキングは <strong class="text-emerald-300">タップ</strong> で開きます。</p>
+          <p class="text-[10px] text-slate-400">※テスト項目は <strong class="text-amber-300">3秒間長押し</strong> で発動。Aegis Parkingは <strong class="text-emerald-300">タップ</strong> で開きます。出庫サポートは、駐車したあとだけ使えます。</p>
 
           <div class="space-y-2 text-xs">
 <button id="maintPortBtn" onclick="VanCar.togglePort()" class="w-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/60 p-2.5 rounded-xl flex items-center gap-2.5 text-left active:scale-95 transition"><div class="w-7 h-7 bg-emerald-950 border border-emerald-500 rounded-lg flex items-center justify-center text-emerald-400 text-sm"><i class="fa-solid fa-charging-station"></i></div><div><div class="font-bold text-emerald-400">充電口 <span id="maintPortState">(閉)</span></div><div class="text-[9px] text-slate-400">タップで開閉(左後ろ) / 開いている間は、左のスライドドアだけゆっくり少し開いて戻ります</div></div></button>
 <button id="maintPinchBtn" onclick="VanCar.pinchMenu()" class="w-full bg-slate-900 hover:bg-slate-800 border border-amber-500/60 p-2.5 rounded-xl flex items-center gap-2.5 text-left active:scale-95 transition"><div class="w-7 h-7 bg-amber-950 border border-amber-500 rounded-lg flex items-center justify-center text-amber-400 text-sm"><i class="fa-solid fa-hand"></i></div><div><div class="font-bold text-amber-400">挟まり防止(デモ)</div><div class="text-[9px] text-slate-400">タップでドアを選ぶと、1回開いて、閉まる時に挟まりを検知して戻ります</div></div></button>
 <div id="maintPinchPick" style="display:none" class="gap-2"><button type="button" onclick="VanCar.pinchDemo('sl')" class="flex-1 py-2 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-300 font-bold active:scale-95">左スライド</button><button type="button" onclick="VanCar.pinchDemo('sr')" class="flex-1 py-2 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-300 font-bold active:scale-95">右スライド</button><button type="button" onclick="VanCar.pinchDemo('tail')" class="flex-1 py-2 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-300 font-bold active:scale-95">バックドア</button></div>
-<div class="w-full bg-slate-900 border border-emerald-500/60 p-2.5 rounded-xl"><div class="font-bold text-emerald-400 text-xs mb-1.5">オートパーク 完了音</div><div class="flex gap-2"><button type="button" data-apd="1" onclick="apDoneSet(1)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">① ピンポン</button><button type="button" data-apd="2" onclick="apDoneSet(2)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">② ファンファーレ</button><button type="button" data-apd="3" onclick="apDoneSet(3)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">③ ピピッ</button></div><div class="text-[9px] text-slate-400 mt-1">タップすると選んで、試しに鳴らします</div></div>
+<div class="w-full bg-slate-900 border border-emerald-500/60 p-2.5 rounded-xl"><div class="font-bold text-emerald-400 text-xs mb-1.5">Aegis Parking 完了音</div><div class="flex gap-2"><button type="button" data-apd="1" onclick="apDoneSet(1)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">① ピンポン</button><button type="button" data-apd="2" onclick="apDoneSet(2)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">② ファンファーレ</button><button type="button" data-apd="3" onclick="apDoneSet(3)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">③ ピピッ</button></div><div class="text-[9px] text-slate-400 mt-1">タップすると選んで、試しに鳴らします</div></div>
 
             <button 
               onmousedown="startAdasLongPress('auto_brake')" 
@@ -1892,8 +1892,15 @@ ETC
                 <i class="fa-solid fa-square-parking"></i>
               </div>
               <div>
-                <div class="font-bold text-emerald-300">オートパーキング</div>
+                <div class="font-bold text-emerald-300">Aegis Parking</div>
                 <div class="text-[9px] text-slate-400">マーク＝デモ ／ 文字＝カメラで白線を認識</div>
+              </div>
+            </button>
+            <button id="maintExitBtn" onclick="apExitMenu()" style="opacity:.5" class="w-full bg-slate-900 hover:bg-slate-800 border border-sky-500/60 p-2.5 rounded-xl flex items-center gap-2.5 text-left active:scale-95 transition cursor-pointer">
+              <div class="w-7 h-7 bg-sky-950 border border-sky-500 rounded-lg flex items-center justify-center text-sky-400 text-sm"><i class="fa-solid fa-car-side"></i></div>
+              <div>
+                <div class="font-bold text-sky-300">Aegis OUT <span id="maintExitState" class="text-[10px] text-slate-400">(駐車したあとだけ)</span></div>
+                <div id="maintExitSub" class="text-[9px] text-slate-400">Aegis Parkingで駐車したあとだけ使えます</div>
               </div>
             </button>
             <button id="illegalModBtn" onclick="shoIllegalToggle()" class="w-full bg-slate-900 hover:bg-slate-800 border border-red-500/60 p-2.5 rounded-xl flex items-center gap-2.5 text-left active:scale-95 transition cursor-pointer">
@@ -3169,11 +3176,11 @@ ETC
 
   </div>
 
-  <!-- オートパーキング(メンテナンスモード): 右に大きいアラウンドビュー、左にカメラと操作 -->
+  <!-- Aegis Parking(メンテナンスモード): 右に大きいアラウンドビュー、左にカメラと操作 -->
   <div id="autoParkOverlay" class="hidden fixed inset-0 z-[9000] bg-black text-white overflow-hidden">
     <canvas id="apAvm" width="640" height="459" style="position:absolute;inset:0;width:100%;height:100%;background:#101418"></canvas>
     <div style="position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none">
-      <div style="background:rgba(var(--bg0-rgb,2,6,23),.7);border-radius:10px;padding:6px 10px;font-weight:900;font-size:12px;color:#34d399;white-space:nowrap"><i class="fa-solid fa-square-parking"></i> オートパーキング <span style="font-size:10px;color:var(--tx3,#94a3b8);font-weight:400">デモ</span></div>
+      <div style="background:rgba(var(--bg0-rgb,2,6,23),.7);border-radius:10px;padding:6px 10px;font-weight:900;font-size:12px;color:#34d399;white-space:nowrap"><i class="fa-solid fa-square-parking"></i> Aegis Parking</div>
       <div id="apMsg" style="flex:1;max-width:60%;background:rgba(var(--bg0-rgb,2,6,23),.72);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:800;line-height:1.45;text-align:center;white-space:pre-line"></div>
       <div style="display:flex;gap:6px;pointer-events:auto">
         <button onclick="apOrbit()" style="background:rgba(var(--bg3-rgb,30,41,59),.85);border:1px solid #34d399;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;color:#34d399"><i class="fa-solid fa-cube"></i> 3Dで確認</button>
@@ -3186,6 +3193,10 @@ ETC
       <button id="apT_front" class="apT" onclick="apMethod('front')" aria-label="前向き駐車"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 25v10h24V25"/><path d="M20 34V10M13 17l7-8 7 8"/></svg></button>
       <button id="apT_usual" class="apT" style="width:92px" onclick="apMethod('usual')" aria-label="いつもの駐車"><img class="apCarIco" alt=""><svg width="26" height="40" viewBox="0 0 26 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 15h20M3 25h20"/></svg></button>
       <button id="apT_para" class="apT" style="width:92px" onclick="apMethod('parallel')" aria-label="縦列駐車"><img class="apCarIco" alt=""><svg width="26" height="40" viewBox="0 0 26 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6v8l9 4v8l9 4"/></svg></button>
+      <button id="apX_1" class="apT" style="display:none;flex-direction:column;gap:2px" onclick="apXBtn(1)"></button>
+      <button id="apX_2" class="apT" style="display:none;flex-direction:column;gap:2px" onclick="apXBtn(2)"></button>
+      <button id="apX_3" class="apT" style="display:none;flex-direction:column;gap:2px" onclick="apXBtn(3)"></button>
+      <button id="apT_exit" class="apT" style="width:58px;flex-direction:column;gap:2px;opacity:.35" disabled onclick="apExit()" aria-label="Aegis OUT"><svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="11" width="15" height="9" rx="3"/><path d="M6 11l2.2-4.5h6.6L17 11"/><path d="M20 9h8M24.5 5l4 4-4 4"/></svg><span style="font-size:11px;font-weight:900;line-height:1">Aegis OUT</span></button>
       <button id="apMain" onclick="apMain()" style="min-width:140px;height:56px;font-size:26px;font-weight:900;letter-spacing:.08em;border:0;border-left:2px solid rgba(255,255,255,.4)"></button>
     </div>
     <div id="apLegacy" style="display:none">
@@ -16253,7 +16264,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       };
       applyOrigin(); markGrid();
     })();
-    /* ============ オートパーキング(メンテナンスモード) ============
+    /* ============ Aegis Parking(メンテナンスモード) ============
        渡された駐車場の画像を、アラウンドビュー(右・大きい)に映す。
          1. 駐車場を確認 → 2. 駐車したい場所をタッチ → 3. 駐車方法を選ぶ → 4. スタート
        スタートすると、画像の切り取り(トリミング)が車の動きに合わせて動いて、本当に走っているように見える。
@@ -16435,11 +16446,13 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
 
       /* ---------- 状態 ---------- */
-      let S = null, raf = 0, last = 0, spoken = '', world = null, worldData = null, lotImg = null, camBuf = null;
+      function p0() { return (S && S.exit && S.x0) ? S.x0 : { x: START.x, y: START.y, phi: START.phi, dir: 1 }; }   // 動き出す前の車の位置(出庫のときは、駐車した場所)
+      let S = null, raf = 0, last = 0, spoken = '', world = null, worldData = null, lotImg = null, camBuf = null, MAN = null, UF = false;
       const $ = (id) => document.getElementById(id);
       const slotName = () => (S.sel >= 0 ? SLOTS[S.sel].id + '番' : '');
       const methodName = (m) => (m === 'back' ? '後ろ向き駐車' : '前向き駐車');
       function guideText() {
+        if (S.exit) return exitText();
         const P = S.plan, rev = P && (P.method === 'back' || P.kind === 'para');
         switch (S.stage) {
           case 'scan': return 'カメラで駐車枠を認識しています…';
@@ -16448,7 +16461,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           case 'ready': return slotName() + 'へ、' + (P && P.kind === 'para' ? '縦列駐車' : methodName(S.method)) + 'で駐車します。スタートを押してください。';
           case 'A': return 'ドライブです。前進します。';
           case 'pA': case 'B': case 'pB': case 'C': return rev ? 'リバースに入ります。車両周辺を直接確認してください。' : 'ドライブです。前進します。';
-          default: return 'オートパークを完了しました。';
+          default: return '駐車が完了しました。出庫するときは「出庫」ボタンを押してください。';
         }
       }
       /* ---------- 完了音(3パターン・設定で選べる) ---------- */
@@ -16476,6 +16489,8 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       function setStage(st, snd) { S.stage = st; if (snd) chime(snd); say(guideText()); }
       function step(dt) {
         if (S.noticeT > 0) { S.noticeT -= dt; if (S.noticeT <= 0) S.notice = ''; }
+        if (MAN && MAN.on) { manStep(dt); return; }
+        if (S.exit) { tfStep(dt); if (S.running) stepExit(dt); return; }
         if (S.stage === 'scan') { S.t += dt; if (S.t > 1.8) setStage('pick'); return; }
         if (!S.running) return;
         const P = S.plan;
@@ -16486,7 +16501,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         else if (S.stage === 'pA') { S.pause -= dt; if (S.pause <= 0) setStage('B'); }
         else if (S.stage === 'B') { S.s += vv * dt; if (S.s >= P.LA + P.LB) { S.s = P.LA + P.LB; S.pause = 0.1; setStage('pB'); } }
         else if (S.stage === 'pB') { S.pause -= dt; if (S.pause <= 0) setStage('C'); }
-        else if (S.stage === 'C') { S.s += vv * dt; if (S.s >= P.total) { S.s = P.total; S.running = false; try { stopReverseChime(); } catch (e) { /* 無視 */ } playDone(doneSel()); setStage('done'); setTimeout(() => autoGear('P'), 2500); setTimeout(() => APB.stop(true), 5500); } }
+        else if (S.stage === 'C') { S.s += vv * dt; if (S.s >= P.total) { S.s = P.total; S.running = false; try { stopReverseChime(); } catch (e) { /* 無視 */ } playDone(doneSel()); try { recordPark(); } catch (e) { /* 無視 */ } setStage('done'); setTimeout(() => autoGear('P'), 2500); setTimeout(() => APB.stop(true), 5500); } }
       }
 
       /* ---------- 地面の絵(駐車場の画像+とまっている車)を1枚に ---------- */
@@ -16515,8 +16530,9 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           if (!S.occ[i]) return;
           const poly = parkedPoly(sl), cx = (poly[0][0] + poly[2][0]) / 2, cy = (poly[0][1] + poly[2][1]) / 2;
           g.save(); g.translate(cx, cy); g.rotate((sl.pk ? sl.pk.phi : Math.atan2(sl.din[1], sl.din[0])) + PI / 2);
-          g.fillStyle = S.cols[i]; g.beginPath(); g.roundRect(-CAR_W / 2, -CAR_LEN / 2, CAR_W, CAR_LEN, 0.3); g.fill();
-          g.fillStyle = 'rgba(var(--bg2-rgb,15,23,42),.6)'; g.beginPath(); g.roundRect(-CAR_W / 2 + 0.15, -CAR_LEN / 2 + 0.95, CAR_W - 0.3, 0.7, 0.15); g.fill();
+          { const cm = /#[0-9a-fA-F]{6}/.exec(S.cols[i] || ''); g.fillStyle = cm ? cm[0] : '#94a3b8'; }   // 色が var(--tx3,#94a3b8) のような書き方でも、中の色コードを使う(そのままだとキャンバスでは無効で、車が地面と同じ色になって消えていた)
+          g.beginPath(); g.roundRect(-CAR_W / 2, -CAR_LEN / 2, CAR_W, CAR_LEN, 0.3); g.fill();
+          g.fillStyle = 'rgba(15,23,42,.6)'; g.beginPath(); g.roundRect(-CAR_W / 2 + 0.15, -CAR_LEN / 2 + 0.95, CAR_W - 0.3, 0.7, 0.15); g.fill();
           g.beginPath(); g.roundRect(-CAR_W / 2 + 0.15, CAR_LEN / 2 - 0.9, CAR_W - 0.3, 0.45, 0.12); g.fill();
           g.restore();
         });
@@ -16554,7 +16570,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
       function drawAvm(cvArg) {
         const cv = cvArg || $('apAvm'); if (!cv) return; const g = cv.getContext('2d'), now = performance.now() / 1000;
-        const P = S.plan, q = P ? poseAt(P, S.s) : { x: START.x, y: START.y, phi: START.phi, dir: 1 };
+        const P = S.plan, q = curQ();
         // 切り取り(トリミング)の位置: 最初は駐車場ぜんたい → スタートすると車を中心に拡大して、車の動きについていく
         const o = overviewCam(); let cam = o;
         if (S.running || S.stage === 'done' || S.blend > 0) {
@@ -16581,11 +16597,13 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           const line = (a, b, col, dash) => { g.beginPath(); g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = 0.16; for (let s = a, first = true; s <= b + 1e-6; s += 0.15) { const u = poseAt(P, Math.min(s, b)); if (first) { g.moveTo(u.x, u.y); first = false; } else g.lineTo(u.x, u.y); } g.stroke(); g.setLineDash([]); };
           line(0, P.LA, 'rgba(226,232,240,.9)', [0.5, 0.35]); line(P.LA, P.LA + P.LB, 'var(--ac,#22d3ee)', []); line(P.LA + P.LB, P.total, '#34d399', []);
         }
-        if (S.sel >= 0 && S.stage !== 'done' && S.stage !== 'scan') {      // 選んだ枠に、駐車したあとの車を透けて出す
+        exitMarks(g); try { manMarks(g); } catch (e) { /* 無視 */ }
+        if (S.sel >= 0 && !(S.exit && !S.plan) && S.stage !== 'done' && S.stage !== 'scan') {      // 選んだ枠に、駐車したあとの車を透けて出す
           const o3 = S.opts[S.sel], gp = S.plan || (o3 && (o3.back || o3.front));
           if (gp) { const e = poseAt(gp, gp.total); g.save(); g.globalAlpha = S.running ? 0.3 : 0.55; drawCarIcon(g, e); g.restore(); }
         }
-        drawCarIcon(g, q);
+        drawCarIcon2(g, q);
+        try { drawSensorsAvm(g, q); } catch (e) { /* 無視 */ }   // 駐車センサー
         g.restore();
         if (S.stage === 'scan') {                                       // 確認中のレーダー
           const cx = AVM_W / 2, cy = AVM_H / 2;
@@ -16596,11 +16614,12 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
 
       /* ---------- 左のカメラ(後ろ/前)。画像から作った疑似映像 ---------- */
-      function rayDist(x, y, dx, dy) {
-        for (let t = 0.05; t < 8; t += 0.05) {
+      function rayDist(x, y, dx, dy, lim) {
+        const tfp = (S.tf && MAN && MAN.on) ? rectPoly(S.tf.x, S.tf.y, S.tf.phi, CAR_LEN / 2, CAR_W / 2) : null;   // 手動のとき、横から来る車もセンサーに映る
+        for (let t = 0.05; t < (lim || 8); t += 0.05) {
           const px = x + dx * t, py = y + dy * t;
           if (px < 0 || px > W_M || py < 0 || py > H_M) return t;
-          for (const pk of S.parked) { // 点が四角の中か
+          for (const pk of (tfp ? S.parked.concat([tfp]) : S.parked)) { // 点が四角の中か
             let inside = true;
             for (let i = 0; i < 4; i++) { const [x1, y1] = pk[i], [x2, y2] = pk[(i + 1) % 4]; if ((x2 - x1) * (py - y1) - (y2 - y1) * (px - x1) < 0) { inside = false; break; } }
             if (inside) return t;
@@ -16608,8 +16627,72 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         }
         return 99;
       }
+      /* ---------- 駐車センサー(コーナーソナー): 前4つ・後ろ4つ。とまっている車や壁までの近さで、緑→黄→橙→赤になる ---------- */
+      const SENS_DEF = [[1, -0.85, -0.6], [1, -0.3, -0.15], [1, 0.3, 0.15], [1, 0.85, 0.6], [-1, -0.85, -0.6], [-1, -0.3, -0.15], [-1, 0.3, 0.15], [-1, 0.85, 0.6],
+        [0, -1, 0, 0.55], [0, -1, 0, 0], [0, -1, 0, -0.55], [0, 1, 0, 0.55], [0, 1, 0, 0], [0, 1, 0, -0.55]];   // [前(+1)/後ろ(-1), 横の位置(車幅の比), 向きの振り(ラジアン)] / 4つ目がある行は横のセンサー: [0, 左(-1)右(+1), 0, 車の前後の位置(車長/2の比)]
+      const LVC = ['', '#34d399', '#fde047', '#fb923c', '#ef4444'];
+      function senseCar(q) {
+        const c = CAR_LEN / 2 - REAR_OH, fx = Math.cos(q.phi), fy = Math.sin(q.phi), sx = -fy, sy = fx, cx = q.x + fx * c, cy = q.y + fy * c, out = [];
+        const moving = !!(S && (S.running || (MAN && MAN.on && Math.abs(MAN.v) > 0.05)));   // 横のセンサーは、動いているときだけ知らせる(駐車枠の中では、すぐ横に車があるのがふつうだから)
+        SENS_DEF.forEach((d) => {
+          const side = d.length > 3;
+          const lx = (side ? d[3] : d[0]) * CAR_LEN / 2, lz = d[1] * CAR_W / 2, wx = cx + fx * lx + sx * lz, wy = cy + fy * lx + sy * lz;
+          const dxl = side ? 0 : d[0] * Math.cos(d[2]), dzl = side ? d[1] : Math.sin(d[2]), dx = fx * dxl + sx * dzl, dy = fy * dxl + sy * dzl;
+          const t = rayDist(wx, wy, dx, dy, side ? 1.0 : 1.6);
+          const lv = side ? (t <= 0.2 ? 4 : !moving ? 0 : t <= 0.4 ? 3 : t <= 0.65 ? 2 : t <= 1.0 ? 1 : 0) : (t <= 0.3 ? 4 : t <= 0.6 ? 3 : t <= 1.0 ? 2 : t <= 1.5 ? 1 : 0);
+          out.push({ lx: lx, lz: lz, dxl: dxl, dzl: dzl, x: wx, y: wy, ang: Math.atan2(dy, dx), d: t, lv: lv });
+        });
+        return out;
+      }
+      function drawSensorsAvm(g, q) {                                         // 上から見た図: 近い所に、障害物までの距離の弧を出す
+        senseCar(q).forEach((e) => {
+          if (!e.lv) return;
+          g.save(); g.lineCap = 'round'; g.strokeStyle = LVC[e.lv]; g.lineWidth = 0.14;
+          for (let k = 0; k < 2; k++) { const r = e.d - k * 0.22; if (r < 0.1) break; g.globalAlpha = k ? 0.45 : 0.95; g.beginPath(); g.arc(e.x, e.y, r, e.ang - 0.34, e.ang + 0.34); g.stroke(); }
+          g.restore();
+        });
+      }
+      function buildSens3D(mine) {                                            // 3Dの車の前後に出す、地面の弧
+        const grp = new THREE.Group(), geo = new THREE.RingGeometry(0.86, 1, 18, 1, -0.32, 0.64), arr = [];
+        SENS_DEF.forEach(() => {
+          const g0 = new THREE.Group(), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }));
+          m.rotation.x = -PI / 2; g0.add(m); g0.visible = false; grp.add(g0); arr.push({ g: g0, m: m });
+        });
+        mine.add(grp); return { arr: arr };
+      }
+      function d3Sens(d, sn) {
+        sn.forEach((e, i) => {
+          const o = d.sens.arr[i]; o.g.visible = e.lv > 0; if (!e.lv) return;
+          o.g.position.set(e.lx, 0.06, e.lz); o.g.rotation.y = -Math.atan2(e.dzl, e.dxl); o.m.scale.set(e.d, e.d, 1); o.m.material.color.set(LVC[e.lv]);
+        });
+      }
+      function buildSensHud(parent) {                                         // 3D画面の右がわの「センサー」表示(車を上から見た形+前後の弧+いちばん近い距離)
+        const el = document.createElement('div');
+        el.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:3;width:92px;padding:6px 6px 8px;border-radius:12px;background:rgba(0,0,0,.5);border:1px solid rgba(148,163,184,.4);pointer-events:none;text-align:center;font:800 11px/1.3 sans-serif;color:#e2e8f0';
+        const FX = [28, 42, 58, 72];
+        const sideArcs = (base, sg, x0) => [76, 98, 120].map((y, i) => [1, 2, 3].map((k) => { const x = x0 + sg * k * 9; return '<path data-g="' + (base + i) + '" data-k="' + k + '" d="M' + x + ' ' + (y - 6) + ' Q' + (x + sg * 6) + ' ' + y + ' ' + x + ' ' + (y + 6) + '" fill="none" stroke="rgba(148,163,184,.25)" stroke-width="3.6" stroke-linecap="round"/>'; }).join('')).join('');
+        const arcs = (yb, sg, base) => FX.map((x, i) => [1, 2, 3].map((k) => { const y = yb + sg * k * 9; return '<path data-g="' + (base + i) + '" data-k="' + k + '" d="M' + (x - 6) + ' ' + y + ' Q' + x + ' ' + (y + sg * 6) + ' ' + (x + 6) + ' ' + y + '" fill="none" stroke="rgba(148,163,184,.25)" stroke-width="3.6" stroke-linecap="round"/>'; }).join('')).join('');
+        el.innerHTML = '<div style="color:#94a3b8;font-size:10px;letter-spacing:.06em">センサー</div><div id="d3SnF" style="color:#34d399;min-height:15px">前 —</div>'
+          + '<svg viewBox="0 8 100 164" width="80" style="display:block;margin:2px auto"><rect x="30" y="60" width="40" height="76" rx="11" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><rect x="35" y="72" width="30" height="16" rx="4" fill="#475569"/><rect x="35" y="108" width="30" height="14" rx="4" fill="#475569"/>'
+          + arcs(55, -1, 0) + arcs(141, 1, 4) + sideArcs(8, -1, 30) + sideArcs(11, 1, 70) + '</svg><div id="d3SnR" style="color:#34d399;min-height:15px">後 —</div>'
+          + '<div style="display:flex;justify-content:space-between;gap:4px;margin-top:2px"><span id="d3SnL" style="color:#94a3b8">左 —</span><span id="d3SnRt" style="color:#94a3b8">右 —</span></div>';
+        parent.appendChild(el);
+        const q = (s) => Array.prototype.slice.call(el.querySelectorAll(s));
+        return { el: el, paths: q('path'), tf: el.querySelector('#d3SnF'), tr: el.querySelector('#d3SnR'), tl: el.querySelector('#d3SnL'), trt: el.querySelector('#d3SnRt') };
+      }
+      function hudSens(h, sn) {
+        h.paths.forEach((p) => { const e = sn[+p.getAttribute('data-g')], k = +p.getAttribute('data-k'), on = e && e.lv >= 1 && k <= Math.min(3, e.lv); p.setAttribute('stroke', on ? LVC[e.lv] : 'rgba(148,163,184,.25)'); });
+        const near = (a, b) => { let m = 99, lv = 0; for (let i = a; i < b; i++) { if (sn[i].d < m) { m = sn[i].d; lv = sn[i].lv; } } return { m: m, lv: lv }; };
+        const f = near(0, 4), r = near(4, 8), lf = near(8, 11), rt = near(11, 14);
+        const tx = (n, l) => (l.lv ? (n + ' ' + l.m.toFixed(1) + 'm') : (n + ' —'));
+        const a = tx('前', f), b = tx('後', r);
+        if (h.tl) { const tl = tx('左', lf), trt = tx('右', rt); if (h.tl.textContent !== tl) { h.tl.textContent = tl; h.tl.style.color = lf.lv ? LVC[lf.lv] : '#94a3b8'; } if (h.trt.textContent !== trt) { h.trt.textContent = trt; h.trt.style.color = rt.lv ? LVC[rt.lv] : '#94a3b8'; } }
+        { const mxl = Math.max(f.lv, r.lv, lf.lv, rt.lv); h.el.style.borderColor = mxl ? LVC[mxl] : 'rgba(148,163,184,.4)'; h.el.style.boxShadow = mxl ? '0 0 14px ' + LVC[mxl] + '99' : 'none'; }
+        if (h.tf.textContent !== a) { h.tf.textContent = a; h.tf.style.color = f.lv ? LVC[f.lv] : '#94a3b8'; }
+        if (h.tr.textContent !== b) { h.tr.textContent = b; h.tr.style.color = r.lv ? LVC[r.lv] : '#94a3b8'; }
+      }
       /* ---------- バック/前カメラに映す、とまっている車の3D(3Dビューの周りの車と同じ形: 車体の箱+キャビン+赤いテールランプ) ---------- */
-      function hexRGB(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''), v = m ? parseInt(m[1], 16) : 0x94a3b8; return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
+      function hexRGB(h) { const m = /#([0-9a-f]{6})/i.exec(h || ''), v = m ? parseInt(m[1], 16) : 0x94a3b8; return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
       function drawCars3D(g, ox, oy, ux, uy, rx, ry, F, HC, YH) {
         if (!S || !S.cars || !S.cars.length) return;
         const ZN = 0.35, LD = (function () { const a = [-0.3, -0.45, 0.85], n = Math.hypot(a[0], a[1], a[2]); return [a[0] / n, a[1] / n, a[2] / n]; })();
@@ -16662,11 +16745,13 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
       function drawCam() {
         const cv = $('apCam'); if (!cv) return; const g = cv.getContext('2d');
-        const P = S.plan, q = P ? poseAt(P, S.s) : { x: START.x, y: START.y, phi: START.phi, dir: 1 };
+        const P = S.plan, q = curQ();
         // 動く向き(止まっているときは次に動く向き)で、後ろか前かを決める
         let dirNow = q.dir;
         if (P && (S.stage === 'pA' || S.stage === 'pB')) dirNow = P.prims[Math.min(P.prims.length - 1, q.idx + 1)].dir;
         if (P && S.stage === 'ready') dirNow = 1;
+        if (P && S.exit) dirNow = (S.stage === 'xready') ? P.prims[0].dir : poseAt(P, Math.min(P.total, S.s + 0.02)).dir;
+        if (MAN && MAN.on) dirNow = MAN.gear === 'R' ? -1 : 1;
         const sg = dirNow < 0 ? -1 : 1, ux = Math.cos(q.phi) * sg, uy = Math.sin(q.phi) * sg, rx = -uy, ry = ux;
         const off = sg < 0 ? -REAR_OH : (CAR_L + FRONT_OH), ox = q.x + Math.cos(q.phi) * off, oy = q.y + Math.sin(q.phi) * off;
         const F = 150, HC = 1.0, YH = 62;
@@ -16717,16 +16802,17 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         const usualM = (function () { let m = 'back'; try { m = localStorage.getItem('apUsual') === 'front' ? 'front' : 'back'; } catch (e) { /* 無視 */ } return (o2 && o2[m]) ? m : (m === 'back' ? 'front' : 'back'); })();
         const inPara = LOT === 'para';
         [['apT_back', 'back', 'back'], ['apT_front', 'front', 'front'], ['apT_usual', 'usual', usualM]].forEach(([id, key, m]) => {
-          const b = $(id); if (!b) return; const ok = inPara ? true : !!(selOk && o2[m]), on = !inPara && ok && S.methodBtn === key;
+          const b = $(id); if (!b) return; const ok = S.exit ? false : (inPara ? true : !!(selOk && o2[m])), on = !inPara && ok && S.methodBtn === key;
           b.disabled = !ok; b.style.opacity = ok ? '1' : '.35'; b.style.background = on ? 'rgba(var(--ac-rgb,34,211,238),.3)' : 'transparent'; b.style.outline = on ? '2px solid var(--ac,#22d3ee)' : 'none';
         });
-        const bp = $('apT_para'); if (bp) { const on = inPara && S.methodBtn === 'parallel'; bp.disabled = false; bp.style.opacity = '1'; bp.style.background = on ? 'rgba(var(--ac-rgb,34,211,238),.3)' : 'transparent'; bp.style.outline = on ? '2px solid var(--ac,#22d3ee)' : 'none'; }
-                const b = $('apMain'), done = S.stage === 'done', go = S.stage === 'ready', active = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0;
-        b.textContent = done ? 'もう一度' : active ? (S.running ? '一時停止' : '再開') : 'スタート';
+        const bp = $('apT_para'); if (bp) { const on = inPara && S.methodBtn === 'parallel'; bp.disabled = !!S.exit; bp.style.opacity = S.exit ? '.35' : '1'; bp.style.background = on ? 'rgba(var(--ac-rgb,34,211,238),.3)' : 'transparent'; bp.style.outline = on ? '2px solid var(--ac,#22d3ee)' : 'none'; }
+                const b = $('apMain'), done = S.stage === 'done', go = S.stage === 'ready' || S.stage === 'xready', active = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0;
+        b.textContent = done ? 'もう一度' : active ? (S.running ? '一時停止' : (S.hold ? '再スタート' : '再開')) : 'スタート';
         b.disabled = !(go || done || active);
-        b.className = 'ap-start' + (go || done ? ' ap-grad' : '');
+        b.className = 'ap-start' + (go || done || S.hold ? ' ap-grad' : '');
         b.style.color = active ? '#fbbf24' : 'var(--ln3,#64748b)';
         b.style.opacity = b.disabled ? '.4' : '1';
+        xUi(); tfUi();
       }
       function loop(ts) {
         if (!last) last = ts; const dt = Math.min(0.1, (ts - last) / 1000); last = ts;
@@ -16762,9 +16848,9 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           lg.addColorStop(0, 'rgba(' + col + ',0)'); lg.addColorStop(0.5, 'rgba(' + col + ',.95)'); lg.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = lg; g.fillRect(0, h - 9, w, 5);
         }
         const cw0 = $('camWheel'); if (cw0) cw0.style.display = 'none';
-        const st = $('camStatusTag'); if (st) st.innerText = 'オートパーキング(デモ映像・3D)';
+        const st = $('camStatusTag'); if (st) st.innerText = 'Aegis Parking(デモ映像・3D)';
         const a = $('avmCanvas'); if (a) {
-          const q = S.plan ? poseAt(S.plan, S.s) : { x: START.x, y: START.y, phi: START.phi }, c = CAR_LEN / 2 - REAR_OH, ag = a.getContext('2d');
+          const q = curQ(), c = CAR_LEN / 2 - REAR_OH, ag = a.getContext('2d');
           ag.setTransform(1, 0, 0, 1, 0, 0); ag.fillStyle = '#02060f'; ag.fillRect(0, 0, a.width, a.height);
           ag.save(); ag.translate(a.width / 2, a.height / 2); ag.rotate(-PI / 2 - q.phi); ag.scale(15, 15); ag.translate(-(q.x + Math.cos(q.phi) * c), -(q.y + Math.sin(q.phi) * c));
           if (world) ag.drawImage(world, 0, 0, W_M, H_M); guideAvm(ag); drawCarIcon(ag, q); ag.restore();
@@ -16772,7 +16858,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
 
       /* ---------- 操作 ---------- */
-      function newGame(lot) { S = makeScenario(lot); spoken = ''; last = 0; buildWorld(); say(guideText()); }
+      function newGame(lot) { MAN = null; S = makeScenario(lot); spoken = ''; last = 0; buildWorld(); say(guideText()); }
 
       /* ---------- 3Dで駐車: 自分の車の後ろ(バックの時は前)から見る画面 + 右に上から見た図 ---------- */
       let D3 = null;
@@ -16843,7 +16929,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       function d3Ghost(d, dt) {
         if (!d.gMove || !d.gEnd) return;
         const O = (S.sel >= 0 && S.opts) ? S.opts[S.sel] : null, P = S.plan || (O ? (O.back || O.front) : null);
-        const running = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0, prev = S.stage === 'method' || S.stage === 'ready';
+        const running = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0, prev = S.stage === 'method' || S.stage === 'ready' || S.stage === 'xready';
         if (!P || S.sel < 0 || !(running || prev)) { d.gMove.visible = false; d.gEnd.visible = false; d.gPlan = null; return; }
         if (d.gPlan !== P) { d.gPlan = P; d.gt = 0; }
         ghostPlace(d.gEnd, P, P.total); d.gEnd.visible = true;                      // 停めたあとの位置に、うすい車
@@ -16857,7 +16943,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         if (d.gMove.visible && d.gMove.userData.spin) { const ds = d.gS - (d.gSp == null ? d.gS : d.gSp); d.gSp = d.gS; if (Math.abs(ds) < 3) d.gW = ((d.gW || 0) + ds * poseAt(P, d.gS).dir / 0.286) % (PI * 2); d.gMove.userData.spin(d.gW || 0); }
       }
       function closeD3() {
-        if (!D3) return; const d = D3; D3 = null;
+        if (!D3) return; const d = D3; D3 = null; MAN = null; manPtr.acc = manPtr.brk = false;
         try { if (d.revOn) stopReverseChime(); } catch (e) { /* 無視 */ }
         cancelAnimationFrame(d.raf); window.removeEventListener('resize', d.onResize);
         try { if (d.sc) d.sc.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (d.rd) d.rd.dispose(); } catch (e) { /* 無視 */ }
@@ -16895,7 +16981,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           if (aw && ah && (d.avm.width !== aw || d.avm.height !== ah)) { d.avm.width = aw; d.avm.height = ah; }
           if (d.scS !== S) { d3Rebuild(d); d.scS = S; st.prev = null; st.lap = 0; st.free = false; st.pending = false; st.res = null; st.h = null; }
           const P = S.plan, rev = !!P && (P.method === 'back' || P.kind === 'para');
-          const q = P ? poseAt(P, S.s) : { x: START.x, y: START.y, phi: START.phi, dir: 1 };
+          const q = curQ();
           let dirSign = q.dir; if (P && (S.stage === 'pA' || S.stage === 'pB')) dirSign = poseAt(P, Math.min(P.total, S.s + 0.02)).dir;
           const cc = CAR_LEN / 2 - REAR_OH, cx = q.x + Math.cos(q.phi) * cc, cy = q.y + Math.sin(q.phi) * cc;
           d.mine.position.set(cx, 0, cy); d.mine.rotation.y = -q.phi;
@@ -16904,18 +16990,19 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
             d.px = cx; d.py = cy; d.mineSpin(d.wA || 0);
           }
           d3Ghost(d, dt);
-          if (d.mineSteer) { const run = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0, tg = (P && run) ? steerOf(P, S.s + 0.02) : 0; d.stA = (d.stA || 0) + (tg - (d.stA || 0)) * Math.min(1, dt * 6); d.mineSteer(d.stA); }
+          try { const sn = senseCar(q); if (d.sens) d3Sens(d, sn); if (d.hud) hudSens(d.hud, sn); } catch (e) { /* 無視 */ }   // 駐車センサー(3Dの弧 + 右のセンサー表示)
+          if (d.mineSteer) { const run = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0, tg = (MAN && MAN.on) ? -manDelta() : ((P && run) ? steerOf(P, S.s + 0.02) : 0); d.stA = (d.stA || 0) + (tg - (d.stA || 0)) * Math.min(1, dt * 6); d.mineSteer(d.stA); }
           // 進む向きの後ろから見る(前進=車の後ろ / バック=車の前から)
           const hd = q.phi + (dirSign < 0 ? PI : 0);
           if (st.h == null) st.h = hd; else st.h += angDiff(hd, st.h) * Math.min(1, dt * 2.5);
           // 駐車が終わったら、少し待ってから一周
-          if (S.stage === 'done' && st.prev !== 'done') { try { st.res = d3Result(); } catch (e) { st.res = null; } st.pending = true; st.doneAt = now; }
+          if (S.stage === 'done' && st.prev !== 'done' && !S.exit) { try { st.res = d3Result(); } catch (e) { st.res = null; } st.pending = true; st.doneAt = now; }
           st.prev = S.stage;
           if (st.pending && now - st.doneAt > 1400) { st.pending = false; st.lap = 1; st.t0 = now; st.a0 = st.h + PI; }
           // 枠の色
           const pickStage = S.stage === 'pick' || S.stage === 'method' || S.stage === 'ready';
           SLOTS.forEach((sl, i) => {
-            const e = d.slots[i], o2 = S.opts[i], ok = !!(o2 && (o2.back || o2.front)), sel = i === S.sel, started = sel && S.stage !== 'scan' && S.stage !== 'pick';
+            const e = d.slots[i], o2 = S.opts[i], ok = !!(o2 && (o2.back || o2.front)), sel = i === S.sel, started = !S.exit && sel && S.stage !== 'scan' && S.stage !== 'pick';
             e.blue.visible = (pickStage && ok) || started; e.fill.visible = started;
             const col = (sel && S.stage === 'done' && st.res) ? (st.res.inside ? 0x3ddc97 : 0xff5d6c) : 0x2f8cff; e.blueMat.color.setHex(col); e.fillMat.color.setHex(col);
           });
@@ -16929,19 +17016,26 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           } else if (st.free) {
             cam.position.set(cx + Math.cos(st.ang) * DD, st.hgt, cy + Math.sin(st.ang) * DD); cam.lookAt(cx, 0.7, cy);
           } else {
-            cam.position.set(cx - Math.cos(st.h) * DD, HH, cy - Math.sin(st.h) * DD); cam.lookAt(cx + Math.cos(st.h) * 2.2, 0.6, cy + Math.sin(st.h) * 2.2);
+            { if (st.oT && !st.od && now - st.oT > 4000) { st.oa *= 0.93; st.oh *= 0.93; if (Math.abs(st.oa) < 0.01 && Math.abs(st.oh) < 0.03) { st.oa = 0; st.oh = 0; st.oT = 0; } }   // スワイプで見回したあと、数秒でもとの位置にもどる
+              const oa = st.oa || 0, oh = st.oh || 0;
+              // コーナリングビュー中は車体の左側へ約29度回り込み、参考画像に近い斜め視点にする
+              const viewSteer = (MAN && MAN.gear === 'R') ? -MAN.wh : (MAN ? MAN.wh : 0); const leftView = (MAN && MAN.on && MAN.corn) ? (viewSteer < 0 ? 0.5 : -0.5) : 0;
+              const ang = st.h + PI + oa + leftView, w = Math.min(1, Math.abs(oa) / 0.9);
+              cam.position.set(cx + Math.cos(ang) * DD, HH + oh, cy + Math.sin(ang) * DD); cam.lookAt(cx + Math.cos(st.h) * 2.2 * (1 - w), 0.6 + 0.1 * w, cy + Math.sin(st.h) * 2.2 * (1 - w)); }
           }
+          if (S.exit && S.tf && typeof THREE !== 'undefined') { try { if (!d.tfCar) { d.tfCar = simpleCar(new THREE.Color('#f59e0b')); d.sc.add(d.tfCar); } d.tfCar.visible = true; d.tfCar.position.set(S.tf.x, 0, S.tf.y); d.tfCar.rotation.y = -S.tf.phi; } catch (e) { /* 無視 */ } } else if (d.tfCar) d.tfCar.visible = false;
+          try { manFrame(d, dt, cam); } catch (e) { /* 無視 */ }
           d.rd.render(d.sc, cam);
           if (d.avm.width > 10) drawAvmTo(d.avm);
           // 文字・ギア・ボタン
           const active = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0;
-          const gear = S.stage === 'done' ? 'P' : (!active ? 'P' : ((rev && S.stage !== 'A') ? 'R' : 'D'));
+          const gear = (MAN && MAN.on) ? MAN.gear : S.exit ? ((S.stage === 'done' || !active) ? 'P' : (dirSign < 0 ? 'R' : 'D')) : (S.stage === 'done' ? 'P' : (!active ? 'P' : ((rev && S.stage !== 'A') ? 'R' : 'D')));
           { const want = gear === 'R' && S.running; if (want !== !!d.revOn) { d.revOn = want; try { if (want) startReverseChime(); else stopReverseChime(); } catch (e) { /* 無視 */ } } }
           if (d.gearEl.textContent !== gear) { d.gearEl.textContent = gear; d.gearEl.style.color = gear === 'R' ? '#f87171' : gear === 'D' ? '#34d399' : '#fbbf24'; }
           let html = (S.notice ? S.notice + '<br>' : '') + guideText();
-          if (S.stage === 'done') html = (st.lap ? '駐車が完了しました。車のまわりを一周して確認します。' : '駐車が完了しました。') + (st.res ? '<br>' + st.res.html : '') + (st.free ? '<br><span style="opacity:.7;font-weight:400">指で動かすと自由に回せます。</span>' : '');
+          if (S.stage === 'done' && !S.exit) html = (st.lap ? '駐車が完了しました。車のまわりを一周して確認します。' : '駐車が完了しました。') + (st.res ? '<br>' + st.res.html : '') + '<br><span style="color:#7dd3fc">出庫するときは「出庫」ボタンを押してください。</span>' + (st.free ? '<br><span style="opacity:.7;font-weight:400">指で動かすと自由に回せます。</span>' : '');
           if (d.msgHtml !== html) { d.msgHtml = html; d.msg.innerHTML = html; }
-          d.pairs.forEach((pr) => { const o = pr[0], c = pr[1]; c.disabled = o.disabled; c.style.opacity = o.style.opacity; c.style.background = o.style.background; c.style.outline = o.style.outline; c.style.color = o.style.color; if (c.className !== o.className) c.className = o.className; if (pr[2] && c.textContent !== o.textContent) c.textContent = o.textContent; });
+          d.pairs.forEach((pr) => { const o = pr[0], c = pr[1]; c.disabled = o.disabled; c.style.opacity = o.style.opacity; c.style.background = o.style.background; c.style.outline = o.style.outline; c.style.color = o.style.color; if (c.className !== o.className) c.className = o.className; if (pr[2] && c.textContent !== o.textContent) c.textContent = o.textContent; if (c.style.display !== o.style.display) c.style.display = o.style.display; if (c.style.width !== o.style.width) c.style.width = o.style.width; if (o.dataset && o.dataset.x && c.innerHTML !== o.innerHTML) c.innerHTML = o.innerHTML; });
           d.raf = requestAnimationFrame((t) => d3Frame(d, t));
         } catch (e) { closeD3(); d3Err((e && e.message) || e); }
       }
@@ -16952,7 +17046,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         const el = document.createElement('div'); el.id = 'd3Root';
         el.style.cssText = 'position:fixed;inset:0;z-index:99000;background:#0b1220;color:#eef2f8;display:flex;touch-action:none;overflow:hidden';
         el.innerHTML = '<div id="d3Main" style="position:relative;flex:1.9 1 0;min-width:0;min-height:0;overflow:hidden"><div id="d3Ldg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;z-index:1">3Dの車を準備しています…</div>'
-          + '<div style="position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none"><span style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;color:#34d399;white-space:nowrap">オートパーキング(3D)<span id="d3Gear" style="min-width:26px;text-align:center;background:rgba(0,0,0,.55);border:1px solid #475569;border-radius:8px;padding:1px 6px;font-size:14px;color:#fbbf24">P</span></span>'
+          + '<div style="position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none"><span style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;color:#34d399;white-space:nowrap">Aegis Parking<span id="d3Gear" style="pointer-events:auto;cursor:pointer;min-width:26px;text-align:center;background:rgba(0,0,0,.55);border:1px solid #475569;border-radius:8px;padding:1px 6px;font-size:14px;color:#fbbf24">P</span></span>'
           + '<span style="display:flex;gap:6px;pointer-events:auto"><button type="button" id="d3Snd" data-apd-label="1" style="background:rgba(30,41,59,.9);border:1px solid #475569;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;color:#cbd5e1">完了音①</button><button type="button" id="d3Reset" style="background:rgba(30,41,59,.9);border:1px solid #475569;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;color:#cbd5e1">別の駐車場</button><button type="button" id="d3X" style="background:rgba(30,41,59,.9);border:1px solid #475569;border-radius:10px;padding:6px 12px;font-size:11px;font-weight:700;color:#e2e8f0">閉じる</button></span></div>'
           + '<div id="d3Msg" style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 50px);z-index:3;max-width:560px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.62);font-size:13px;font-weight:800;line-height:1.5;pointer-events:none"></div></div>'
           + '<div id="d3Side" style="position:relative;flex:1 1 0;min-width:0;min-height:0;background:#101418"><canvas id="d3Avm" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div style="position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 6px);background:rgba(0,0,0,.55);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700;color:#94a3b8;pointer-events:none">上から見た図</div></div>';
@@ -16962,11 +17056,15 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         el.querySelector('#d3X').onclick = () => closeD3();
         el.querySelector('#d3Snd').onclick = () => window.apDoneSet(doneSel() % 3 + 1); apDoneUI();
         el.querySelector('#d3Reset').onclick = () => { if (S && S.running) S.running = false; newGame(); };
+        { const rb = document.createElement('button'); rb.type = 'button'; rb.id = 'd3CamReset'; rb.innerHTML = '<i class="fa-solid fa-camera-rotate"></i> カメラリセット';
+          rb.style.cssText = 'position:static;z-index:4;background:rgba(30,41,59,.9);border:1px solid #38bdf8;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:800;color:#7dd3fc;white-space:nowrap';
+          rb.onclick = (e) => { e.stopPropagation(); const s = d.st; s.oa = 0; s.oh = 0; s.oT = 0; s.od = null; s.drag = null; s.free = false; s.lap = 0; };
+          d.gearEl.parentElement.appendChild(rb); }
         d.onResize = () => { d.mw = 0; }; window.addEventListener('resize', d.onResize);
         d.avm.onclick = (e) => { if (!S) return; const cv = d.avm, r = cv.getBoundingClientRect(), w0 = AVM_W, h0 = AVM_H; AVM_W = cv.width; AVM_H = cv.height; const o = overviewCam(); AVM_W = w0; AVM_H = h0; pickSlot(((e.clientX - r.left) / r.width * cv.width - cv.width / 2) / o.sc + o.cx, ((e.clientY - r.top) / r.height * cv.height - cv.height / 2) / o.sc + o.cy); };
         const cvs = d.main;
-        cvs.addEventListener('pointerdown', (e) => { if (!d.st.free || e.target.closest('button')) return; d.st.drag = { x: e.clientX, y: e.clientY }; });
-        cvs.addEventListener('pointermove', (e) => { const g = d.st.drag; if (!g) return; d.st.ang -= (e.clientX - g.x) * 0.008; d.st.hgt = Math.max(1.2, Math.min(10, d.st.hgt + (e.clientY - g.y) * 0.02)); d.st.drag = { x: e.clientX, y: e.clientY }; });
+        cvs.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; if (!d.st.free) { if (!d.st.lap) d.st.od = { x: e.clientX, y: e.clientY }; return; } d.st.drag = { x: e.clientX, y: e.clientY }; });
+        cvs.addEventListener('pointermove', (e) => { const o = d.st.od; if (o) { d.st.oa = Math.max(-PI, Math.min(PI, (d.st.oa || 0) - (e.clientX - o.x) * 0.008)); d.st.oh = Math.max(-1.8, Math.min(6, (d.st.oh || 0) + (e.clientY - o.y) * 0.02)); d.st.oT = performance.now(); d.st.od = { x: e.clientX, y: e.clientY }; return; } const g = d.st.drag; if (!g) return; d.st.ang -= (e.clientX - g.x) * 0.008; d.st.hgt = Math.max(1.2, Math.min(10, d.st.hgt + (e.clientY - g.y) * 0.02)); d.st.drag = { x: e.clientX, y: e.clientY }; });
         let tap = null;                                                       // 3D画面(左)をタッチして駐車枠を選ぶ
         cvs.addEventListener('pointerdown', (e) => { if (e.target.closest('button') || (d.tb && d.tb.contains(e.target))) { tap = null; return; } tap = { x: e.clientX, y: e.clientY, t: performance.now() }; });
         cvs.addEventListener('pointerup', (e) => {
@@ -16978,7 +17076,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           const o = rc.ray.origin, v = rc.ray.direction; if (v.y > -1e-4) return;
           const t = -o.y / v.y; pickSlot(o.x + v.x * t, o.z + v.z * t);           // 地面(高さ0)とぶつかった場所 → 駐車枠
         });
-        const endDrag = () => { d.st.drag = null; }; cvs.addEventListener('pointerup', endDrag); cvs.addEventListener('pointercancel', endDrag);
+        const endDrag = () => { d.st.drag = null; if (d.st.od) { d.st.od = null; d.st.oT = performance.now(); } }; cvs.addEventListener('pointerup', endDrag); cvs.addEventListener('pointercancel', endDrag);
         setTimeout(() => {
           if (D3 !== d) return;
           try {
@@ -16989,7 +17087,9 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
             const out = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x2b3038 })); out.rotation.x = -PI / 2; out.position.set(W_M / 2, -0.02, H_M / 2); sc.add(out);
             let mine; try { const van = VanCar.build(true); van.group.scale.setScalar(1.1); van.group.position.x = -0.045 * 1.1; mine = new THREE.Group(); mine.add(van.group); d.mineSteer = van.steer; d.mineSpin = van.spin; } catch (e) { mine = simpleCar(0xf8fafc); }
             sc.add(mine); const world = new THREE.Group(); sc.add(world);
+            try { d.sens = buildSens3D(mine); d.hud = buildSensHud(d.main); } catch (e) { /* 無視 */ }
             d.gEnd = ghostCar(0.2); d.gMove = ghostCar(0.4); sc.add(d.gEnd); sc.add(d.gMove);
+            try { manSetup(d, sc, mine); } catch (e) { /* 無視 */ }
             d.rd = rd; d.sc = sc; d.mine = mine; d.world = world; d.cam = new THREE.PerspectiveCamera(55, 1, 0.1, 600);
             // 下のボタン(方向・スタート)は、2D画面のボタンと同じものを写して使う
             const src = $('apToolbar'), tb = src.cloneNode(true), ids = Array.prototype.map.call(src.querySelectorAll('[id]'), (x) => x.id), cl = Array.prototype.slice.call(tb.querySelectorAll('[id]'));
@@ -17003,22 +17103,620 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
       window.apOrbit = function () { openD3(); };
 
-      window.openAutoPark = function () {
+      /* ============ Aegis OUT / Aegis Corner / 床下透過 / 地面の警告 (追加) ============
+         ・3D画面の「P」「D」のシフトボタンを押すと、止まっていればドライブ(D)になり、手動出庫になる。
+         ・下のメニューは、左にハンドル・右にアクセルとブレーキ。
+         ・ハンドルを約90°以上切ると、進む予想線(コーナリングビュー)を3Dと上から見た図に出す。
+         ・「右から車が来ています」は、画面の端ではなく3Dの地面に直接書く。
+         ・床下透過: 車体をうすくして、タイヤ・車軸・路面を見せる。 */
+      const MAN_VMAX_D = 3.0, MAN_VMAX_R = 2.0, MAN_CREEP = 0.8, MAN_FMAX = 36 * PI / 180, MAN_RATIO = 15, MAN_WMAX = 540;
+      const manPtr = { acc: false, brk: false };
+      function curQ() {                                                       // いまの車の位置(手動のときは手動の位置)
+        if (MAN && MAN.on) return { x: MAN.x, y: MAN.y, phi: MAN.phi, dir: MAN.gear === 'R' ? -1 : 1 };
+        const P = S.plan; return P ? poseAt(P, S.s) : p0();
+      }
+      function manDelta() { return MAN ? Math.max(-MAN_FMAX, Math.min(MAN_FMAX, MAN.wh / MAN_RATIO * PI / 180)) : 0; }   // 前輪の切れ角(右=プラス)
+      function manHit(x, y, phi) {
+        const poly = carPoly({ x: x, y: y, phi: phi }, 0);
+        for (const p of poly) if (p[0] < 0.15 || p[0] > W_M - 0.15 || p[1] < 0.15 || p[1] > H_M - 0.15) return true;
+        for (const pk of S.parked) if (polyHit(poly, pk)) return true;
+        if (S.tf && polyHit(poly, rectPoly(S.tf.x, S.tf.y, S.tf.phi, CAR_LEN / 2, CAR_W / 2))) return true;
+        return false;
+      }
+      /* ---- 全方向センサー + 自動ストップ(トヨタのパーキングサポートブレーキのように): こすりそうなら、ブレーキを踏まなくても止まる ----
+         いまのハンドルのまま進む道(車体ぜんぶ・左右も)に、まわりの車や横から来る車が MAN_MARGIN(約20cm)まで近づくなら、その手前で止める。
+         止まったあとは、ハンドルを切り直す / シフトを切り替えると動ける。 */
+      const MAN_MARGIN = 0.2;
+      function manHitM(x, y, phi, m) {
+        if (manHit(x, y, phi)) return true;
+        const poly = carPoly({ x: x, y: y, phi: phi }, m);
+        for (const pk of S.parked) if (polyHit(poly, pk)) return true;
+        if (S.tf && polyHit(poly, rectPoly(S.tf.x, S.tf.y, S.tf.phi, CAR_LEN / 2 + m, CAR_W / 2 + m))) return true;
+        return false;
+      }
+      function manFree(M, m, maxL) {                                          // いまのハンドルで進んだとき、ぶつかる(余白mに入る)までの道のり(m)
+        const dir = M.gear === 'D' ? 1 : M.gear === 'R' ? -1 : 0; if (!dir) return 99;
+        const k = Math.tan(manDelta()) / CAR_L, st = 0.08;
+        let x = M.x, y = M.y, ph = M.phi, mm = m;
+        if (manHitM(x, y, ph, mm)) mm = 0.03;                                  // すでに余白の中にいるときは、ぶつかる直前まで動ける(抜け出せなくならないように)
+        for (let d = st; d <= maxL; d += st) {
+          const ds = dir * st, np = ph + ds * k, mid = (ph + np) / 2, nx = x + ds * Math.cos(mid), ny = y + ds * Math.sin(mid);
+          if (manHitM(nx, ny, np, mm)) return d - st;
+          x = nx; y = ny; ph = np;
+        }
+        return 99;
+      }
+      function manText() {
+        const M = MAN;
+        if (S.tf) return S.tf.side + 'から車が来ています。ブレーキを踏んだまま、通過するまで待ってください。';
+        if (M.done) return '出庫が完了しました。まわりの安全を確認して、発進してください。';
+        if (M.gear === 'R') return 'リバースです。後ろを直接確認してください。';
+        if (M.gear === 'D') return 'ドライブです。ハンドルとペダルで出庫してください。';
+        return M.gear === 'P' ? 'パーキングです。シフトボタンを押すとドライブになります。' : 'ニュートラルです。';
+      }
+      function manStart() {
+        if (!S) return false;
+        if (!S.exit) {
+          if (S.stage === 'done' && REC) { if (!exitBegin()) return false; }
+          else { S.notice = '駐車したあとの「出庫サポート」で、手動出庫が使えます'; S.noticeT = 3; return false; }
+        }
+        if (S.running) { S.notice = '自動で動いています。一時停止してからシフトを切り替えてください'; S.noticeT = 3; return false; }
+        if (S.stage === 'done') return false;
+        const q = curQ();
+        MAN = { on: true, x: q.x, y: q.y, phi: q.phi, v: 0, wh: 0, gear: 'D', thr: 0, brk: 0, drag: false, done: false, tfCount: 0, tfT: 0, tfArmed: false, pred: null, corn: false };
+        S.plan = null; S.stage = 'man'; S.hold = false; S.sw = 0; S.s = 0; S.tf = null; S.tfPassed = false; S.blend = 1; S.running = false; S.wh = 0; XMENU = false;
+        try { xUi(); } catch (e) { /* 無視 */ }
+        chime('navChime'); spoken = ''; say(manText());
+        return true;
+      }
+      function manShift(long) {
+        if (!MAN || !MAN.on) { manStart(); return; }
+        if (Math.abs(MAN.v) > 0.3) { S.notice = '止まってからシフトを切り替えてください'; S.noticeT = 2; return; }
+        if (long) MAN.gear = 'P'; else MAN.gear = MAN.gear === 'D' ? 'R' : 'D';
+        MAN.blk = false;
+        chime('navChime'); spoken = ''; say(manText());
+      }
+      function manTf() {                                                        // 手動のとき、通路の左右どちらかから車が来る
+        const sl = SLOTS[S.sel], n = outN(sl), a = [-n[1], n[0]], sg = Math.random() < 0.5 ? 1 : -1, v = [a[0] * sg, a[1] * sg], c = { x: sl.mx + n[0] * 2.6, y: sl.my + n[1] * 2.6 }, L = 12;
+        const hd = MAN.phi + (MAN.gear === 'R' ? PI : 0), rx = -Math.sin(hd), ry = Math.cos(hd), fromRight = (-v[0]) * rx + (-v[1]) * ry > 0;
+        S.tf = { c: c, v: v, t: -L, L: L, speed: 4.5, bt: 0, x: c.x - v[0] * L, y: c.y - v[1] * L, phi: Math.atan2(v[1], v[0]), side: fromRight ? '右' : '左', fromRight: fromRight };
+        S.tfPassed = false; MAN.tfCount++; spoken = ''; say(manText());
+      }
+      function manStep(dt) {
+        const M = MAN;
+        if (S.noticeT > 0) { S.noticeT -= dt; if (S.noticeT <= 0) S.notice = ''; }
+        tfStep(dt);
+        M.thr += ((manPtr.acc ? 1 : 0) - M.thr) * Math.min(1, dt * 7); M.brk += ((manPtr.brk ? 1 : 0) - M.brk) * Math.min(1, dt * 14);
+        const dir = M.gear === 'D' ? 1 : M.gear === 'R' ? -1 : 0;
+        if (dir === 0) { M.v *= Math.max(0, 1 - (M.gear === 'P' ? 7 : 0.8) * dt); if (Math.abs(M.v) < 0.02) M.v = 0; }
+        else {
+          let s = Math.max(0, M.v * dir); const vm = dir > 0 ? MAN_VMAX_D : MAN_VMAX_R;
+          if (M.brk > 0.05) s = Math.max(0, s - (2 + 7 * M.brk) * dt);
+          else if (M.thr > 0.05) { const tg = Math.max(MAN_CREEP, vm * M.thr); s = s < tg ? Math.min(tg, s + (0.7 + 2 * M.thr) * dt) : Math.max(tg, s - 1.2 * dt); }
+          else s = s < MAN_CREEP ? Math.min(MAN_CREEP, s + 0.6 * dt) : Math.max(MAN_CREEP, s - 0.9 * dt);
+          {   // 自動ストップ
+            const sd = s * s / 10, fr = manFree(M, MAN_MARGIN, sd + 0.9);
+            if (!M.blk && fr < sd + 0.05) {
+              M.blk = true;
+              if (Math.abs(M.v) > 0.15 || manPtr.acc) { S.notice = '接触しそうなので、自動で止まりました。ハンドルを切り直すか、シフトを切り替えてください'; S.noticeT = 3; try { playBeepSound('navChime'); } catch (e) { /* 無視 */ } }
+            } else if (M.blk && fr > 0.45) M.blk = false;
+            if (M.blk) { s = Math.max(0, s - 8 * dt); if (manPtr.acc && !(S.noticeT > 0)) { S.notice = 'この向きには進めません。ハンドルを切り直すか、シフトを切り替えてください'; S.noticeT = 2; } }
+          }
+          M.v = s * dir;
+        }
+        if (!M.drag && Math.abs(M.v) > 0.3 && M.wh !== 0) { const r = Math.min(Math.abs(M.wh), (40 + 50 * Math.abs(M.v)) * dt); M.wh -= Math.sign(M.wh) * r; }   // 走っているときは、ハンドルが少しもどる
+        S.wh = M.wh;
+        const k = Math.tan(manDelta()) / CAR_L, ds = M.v * dt;
+        if (ds !== 0) {
+          const nphi = M.phi + ds * k, mid = (M.phi + nphi) / 2, nx = M.x + ds * Math.cos(mid), ny = M.y + ds * Math.sin(mid);
+          if (manHit(nx, ny, nphi)) { if (Math.abs(M.v) > 0.25) { S.notice = '接触しそうなので止まりました。ハンドルを切り直してください'; S.noticeT = 2.5; try { playBeepSound('navChime'); } catch (e) { /* 無視 */ } } M.v = 0; }
+          else { M.x = nx; M.y = ny; M.phi = nphi; }
+        }
+        S.running = Math.abs(M.v) > 0.05;
+        // 出口が近づいたら、横から車が来る / 完全に出たら完了
+        const sl = SLOTS[S.sel], outs = carPoly({ x: M.x, y: M.y, phi: M.phi }, 0).map((p) => outD(sl, p[0], p[1])), mx = Math.max.apply(null, outs), mn = Math.min.apply(null, outs);
+        if (!M.tfArmed && mx > -0.6 && Math.abs(M.v) > 0.01) { M.tfArmed = true; manTf(); M.tfT = 14; }
+        else if (M.tfArmed && !S.tf && mn < 0.4 && M.tfCount < 3) { M.tfT -= dt; if (M.tfT <= 0) { manTf(); M.tfT = 14; } }
+        if (!M.done && mn > 0.15) { M.done = true; REC = null; recSave(); try { playDone(doneSel()); apExitUI(); } catch (e) { /* 無視 */ } spoken = ''; say(manText()); }
+      }
+      function manPredict() {                                                   // いまのハンドルのまま進む・下がるとき、車の角が通る線
+        const dir = (MAN.gear === 'R') ? -1 : 1, k = Math.tan(manDelta()) / CAR_L, ds = 0.25 * dir, poses = [[MAN.x, MAN.y, MAN.phi]];
+        let x = MAN.x, y = MAN.y, ph = MAN.phi;
+        for (let i = 0; i < 28; i++) { const np = ph + ds * k, m = (ph + np) / 2; x += ds * Math.cos(m); y += ds * Math.sin(m); ph = np; poses.push([x, y, ph]); }
+        const corner = (a, lat) => poses.map((p) => [p[0] + Math.cos(p[2]) * a - Math.sin(p[2]) * lat, p[1] + Math.sin(p[2]) * a + Math.cos(p[2]) * lat]);
+        const hw = CAR_W / 2 + 0.02, af = CAR_L + FRONT_OH, ar = -REAR_OH;
+        const lead = dir > 0 ? [corner(af, hw), corner(af, -hw)] : [corner(ar, hw), corner(ar, -hw)];
+        let swing;
+        if (dir > 0) {   // ドライブ: ハンドルを切った側の後ろから(右に切れば右の後ろ、左に切れば左の後ろ)、曲がる向きへ伸びるオレンジ線。後ろから出ているのが見えるよう、少しだけ後ろから始める
+          swing = corner(ar, (k < 0 ? -1 : 1) * (hw + 0.05));
+          swing[0] = [swing[0][0] - Math.cos(poses[0][2]) * 0.45, swing[0][1] - Math.sin(poses[0][2]) * 0.45];
+        } else swing = corner(af, -Math.sign(k) * hw);   // リバース: これまでどおり
+        return { lead: lead, swing: swing };
+      }
+      function manMarks(g) {                                                    // 上から見た図: コーナリングビューの線
+        if (!MAN || !MAN.on || !MAN.corn || !MAN.pred) return;
+        const st = (pts, col) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.strokeStyle = col; g.lineWidth = 0.14; g.lineCap = 'round'; g.setLineDash([]); g.stroke(); };
+        g.save(); st(MAN.pred.lead[0], '#ffd400'); st(MAN.pred.lead[1], '#ffd400'); st(MAN.pred.swing, '#ff7a00'); g.restore();
+      }
+      function drawCarIcon2(g, q) {                                             // 床下透過のときは、車をうすくして、タイヤ・車軸・枠線を見せる
+        const cz = !!(MAN && MAN.on && MAN.corn);   // コーナリングビュー: アラウンドビューは、車ぜんぶを透かす(はっきり残す部分はなし)
+        if (!UF && !cz) { drawCarIcon(g, q); return; }
+        g.save(); g.globalAlpha = cz ? 0.16 : 0.32; drawCarIcon(g, q); g.restore();
+        const sa = (((MAN && MAN.on) ? MAN.wh : (S.wh || 0)) / MAN_WMAX) * MAN_FMAX;
+        g.save(); g.translate(q.x, q.y); g.rotate(q.phi); g.lineWidth = 0.07; g.strokeStyle = 'rgba(111,227,255,.95)';
+        g.setLineDash([0.25, 0.18]); g.strokeRect(-REAR_OH + 0.1, -CAR_W / 2 + 0.05, CAR_LEN - 0.2, CAR_W - 0.1); g.setLineDash([]);
+        [0, CAR_L].forEach((ax) => { g.beginPath(); g.moveTo(ax, -CAR_W / 2 + 0.22); g.lineTo(ax, CAR_W / 2 - 0.22); g.stroke(); });
+        [[0, -1], [0, 1], [CAR_L, -1], [CAR_L, 1]].forEach((t) => {
+          g.save(); g.translate(t[0], t[1] * (CAR_W / 2 - 0.17)); if (t[0] > 0) g.rotate(sa);
+          g.fillStyle = '#0b0f14'; g.fillRect(-0.32, -0.12, 0.64, 0.24); g.strokeStyle = '#6fe3ff'; g.strokeRect(-0.32, -0.12, 0.64, 0.24); g.restore();
+        });
+        g.restore();
+      }
+
+      /* ---- 3D側: 地面の警告 / 予想線 / 床下 / 下のバー ---- */
+      function mkRibbon(sc, color) {
+        const max = 29, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(max * 6), 3));
+        const idx = []; for (let i = 0; i < max - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx);
+        const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }));
+        m.frustumCulled = false; m.renderOrder = 8; m.visible = false; m.userData.max = max; sc.add(m); return m;
+      }
+      function setRibbon(m, pts, w) {
+        const max = m.userData.max, p = m.geometry.attributes.position.array, n = pts.length;
+        for (let i = 0; i < max; i++) {
+          const kk = Math.min(i, n - 1), q = pts[kk], q0 = pts[Math.max(0, kk - 1)], q1 = pts[Math.min(n - 1, kk + 1)];
+          let tx = q1[0] - q0[0], tz = q1[1] - q0[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; const nx = -tz * w / 2, nz = tx * w / 2;
+          p[i * 6] = q[0] + nx; p[i * 6 + 1] = 0.07; p[i * 6 + 2] = q[1] + nz; p[i * 6 + 3] = q[0] - nx; p[i * 6 + 4] = 0.07; p[i * 6 + 5] = q[1] - nz;
+        }
+        m.geometry.attributes.position.needsUpdate = true; m.visible = true;
+      }
+      function tfTextTex(cv, txt) {
+        const c = cv.getContext('2d'), w = cv.width, h = cv.height, r = 40; c.clearRect(0, 0, w, h);
+        c.fillStyle = 'rgba(176,28,28,.94)'; c.beginPath(); c.moveTo(r, 0); c.arcTo(w, 0, w, h, r); c.arcTo(w, h, 0, h, r); c.arcTo(0, h, 0, 0, r); c.arcTo(0, 0, w, 0, r); c.closePath(); c.fill();
+        c.lineWidth = 10; c.strokeStyle = '#fecaca'; c.stroke(); c.fillStyle = '#fff'; c.font = '900 100px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, w / 2, h / 2 + 6);
+      }
+      function isTirePart(o) { const g = o.geometry, p = g && g.parameters; return !!(g && p && ((g.type === 'CylinderGeometry' && p.radiusTop > 0.24 && p.radiusTop < 0.33) || (g.type === 'CircleGeometry' && p.radius > 0.25 && p.radius < 0.27))); }
+      /* コーナリングビューのときの車の見せ方: ハンドルを切った側と後ろは、ふつうの色のまま(はっきり) / ほかはぼんやり(うすく残す)。
+         車の部品の大きさに関係なく、車の上の位置(車のまんなかから見て、切った側か・後ろか)で、点ごとに濃さを決める。 */
+      function ufPatch(d, m) {
+        if (!m || m.userData.__cornP) return; m.userData.__cornP = 1;
+        const U = d.cornU || (d.cornU = { uCornK: { value: 0 }, uCornSide: { value: 1 }, uCornGhost: { value: 1 }, uCornInv: { value: new THREE.Matrix4() } });
+        const prev = m.onBeforeCompile;
+        m.onBeforeCompile = function (sh, r) {
+          if (prev) prev.call(this, sh, r);
+          if (sh.vertexShader.indexOf('#include <begin_vertex>') < 0 || sh.fragmentShader.indexOf('#include <dithering_fragment>') < 0) return;   // 当てはまらない材質は、いままでどおり(全体を薄く)
+          Object.assign(sh.uniforms, U);
+          sh.vertexShader = 'varying vec3 vCornP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCornP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+          sh.fragmentShader = 'uniform float uCornK; uniform float uCornSide; uniform float uCornGhost; uniform mat4 uCornInv; varying vec3 vCornP;\n'
+            + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n { vec3 lp = (uCornInv * vec4(vCornP, 1.0)).xyz; float zone = max(smoothstep(0.08, 0.5, lp.z * uCornSide), 1.0 - smoothstep(-1.25, -0.25, lp.x)); gl_FragColor.a *= mix(uCornGhost, 1.0, zone * uCornK); }');
+          m.userData.__cornOK = true;
+        };
+        m.needsUpdate = true;
+      }
+      function ufApply(d, on) {
+        d.ufTarget = on ? 1 : 0;
+        if (d.ufMix == null) d.ufMix = 0;
+        if (d.under && on) d.under.visible = true;
+        d.mine.traverse((o) => {
+          if (!o.isMesh) return;
+          let pp = o, underPart = false;
+          while (pp) { if (pp === d.under) { underPart = true; break; } pp = pp.parent; }
+          if (underPart) return;
+          const tire = isTirePart(o), mats = Array.isArray(o.material) ? o.material : [o.material];
+          if (tire && !o.userData.__ufC) {
+            o.userData.__ufC = 1;
+            o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+          }
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+            m.userData = m.userData || {};
+            if (!m.userData.__u0) m.userData.__u0 = { t: m.transparent, o: m.opacity == null ? 1 : m.opacity, w: m.depthWrite };
+            if (!tire) ufPatch(d, m);
+          });
+          if (tire) o.renderOrder = on ? 6 : 0;
+        });
+      }
+      function ufAnimate(d, dt) {
+        if (d.ufMix == null) d.ufMix = 0;
+        const target = d.ufTarget || 0;
+        d.ufMix += (target - d.ufMix) * (1 - Math.exp(-Math.max(0, dt) * 2.6));
+        if (Math.abs(target - d.ufMix) < 0.004) d.ufMix = target;
+        const mix = d.ufMix;
+        if (d.cornU) {   // コーナリングビュー: 切った側と後ろだけはっきり、ほかはぼんやり
+          const on = !!(MAN && MAN.on && MAN.corn), U = d.cornU;
+          d.cornMix = (d.cornMix || 0) + ((on ? 1 : 0) - (d.cornMix || 0)) * (1 - Math.exp(-Math.max(0, dt) * 5));
+          if (on && Math.abs(MAN.wh) > 15) d.cornSide = MAN.wh > 0 ? 1 : -1;
+          U.uCornK.value = d.cornMix; U.uCornSide.value = d.cornSide || 1; U.uCornGhost.value = 1 - 0.88 * mix;
+          d.mine.updateMatrixWorld(true); U.uCornInv.value.copy(d.mine.matrixWorld).invert();
+        }
+        d.mine.traverse((o) => {
+          if (!o.isMesh) return;
+          let pp = o, underPart = false;
+          while (pp) { if (pp === d.under) { underPart = true; break; } pp = pp.parent; }
+          if (underPart) return;
+          const tire = isTirePart(o), mats = Array.isArray(o.material) ? o.material : [o.material];
+          (Array.isArray(mats) ? mats : [mats]).forEach((m) => {
+            const u0 = m && m.userData && m.userData.__u0;
+            if (!u0) return;
+            if (mix > 0.002 && !tire && u0.o > 0.001) {
+              m.transparent = true; m.opacity = m.userData.__cornOK ? u0.o : u0.o * (1 - 0.88 * mix); m.depthWrite = mix < 0.96 ? false : u0.w;
+            } else {
+              m.transparent = u0.t; m.opacity = u0.o; m.depthWrite = u0.w;
+            }
+            m.needsUpdate = true;
+          });
+        });
+        if (d.under) {
+          d.under.visible = mix > 0.005 || target > 0;
+          d.under.traverse((o) => {
+            if (!o.isMesh || !o.material) return;
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach((m) => { m.transparent = true; m.opacity = mix; m.depthWrite = false; });
+          });
+        }
+      }
+      function manSetup(d, sc, mine) {
+        // 地面に書く警告(流れる矢印 + 文字)
+        const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; { const c = cv.getContext('2d'); c.fillStyle = 'rgba(239,68,68,.95)'; for (let i = 0; i < 2; i++) { const x = i * 128 + 16; c.beginPath(); c.moveTo(x, 12); c.lineTo(x + 30, 12); c.lineTo(x + 100, 64); c.lineTo(x + 30, 116); c.lineTo(x, 116); c.lineTo(x + 70, 64); c.closePath(); c.fill(); } }
+        const ct = new THREE.CanvasTexture(cv); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(5, 1);
+        const strip = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.6), new THREE.MeshBasicMaterial({ map: ct, transparent: true, opacity: 0.6, depthWrite: false }));
+        strip.rotation.order = 'YXZ'; strip.rotation.x = -PI / 2; strip.renderOrder = 6; strip.visible = false; sc.add(strip);
+        const tcv = document.createElement('canvas'); tcv.width = 1024; tcv.height = 200; const tt = new THREE.CanvasTexture(tcv);
+        const txt = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 1.3), new THREE.MeshBasicMaterial({ map: tt, transparent: true, depthWrite: false }));
+        txt.rotation.order = 'YXZ'; txt.rotation.x = -PI / 2; txt.renderOrder = 7; txt.visible = false; sc.add(txt);
+        d.tfG = { strip: strip, ct: ct, txt: txt, tcv: tcv, tt: tt, last: '' };
+        d.rib = [mkRibbon(sc, 0xffd400), mkRibbon(sc, 0xffd400), mkRibbon(sc, 0xff7a00)];
+        // 床下パーツ(車の中)
+        const under = new THREE.Group(); under.visible = false; under.userData.__uf = 1;
+        { const fr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(CAR_LEN * 0.78, 0.1, CAR_W * 0.7)), new THREE.LineBasicMaterial({ color: 0x6fe3ff })); fr.position.y = 0.3; under.add(fr);
+          [1.39, -1.42].forEach((x) => { const ax = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, CAR_W * 0.8), new THREE.MeshBasicMaterial({ color: 0x4fb6d6 })); ax.position.set(x, 0.28, 0); under.add(ax); });
+          const gc = document.createElement('canvas'); gc.width = gc.height = 128; const c = gc.getContext('2d'); c.fillStyle = 'rgba(60,170,230,.3)'; c.fillRect(0, 0, 128, 128); c.strokeStyle = 'rgba(150,235,255,.75)'; c.lineWidth = 2;
+          for (let i = 0; i <= 128; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 128); c.moveTo(0, i); c.lineTo(128, i); c.stroke(); }
+          const patch = new THREE.Mesh(new THREE.PlaneGeometry(CAR_LEN, CAR_W), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false })); patch.rotation.x = -PI / 2; patch.position.y = 0.035; patch.renderOrder = 2; under.add(patch);
+          d.ufRings = [];
+          [[1.39, 0.66], [1.39, -0.66], [-1.42, 0.66], [-1.42, -0.66]].forEach((p) => { const gp = new THREE.Group(); gp.position.set(p[0], 0.04, p[1]); const r = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 24), new THREE.MeshBasicMaterial({ color: 0x6fe3ff, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })); r.rotation.x = -PI / 2; gp.add(r); under.add(gp); if (p[0] > 0) d.ufRings.push(gp); }); }
+        mine.add(under); d.under = under; d.mine = mine;
+        // 床下透過は自動制御。画面上のON/OFF表示・ボタンは設けない。
+        const chips = document.createElement('div'); chips.style.cssText = 'position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 134px);z-index:5;display:flex;flex-direction:column;gap:6px;max-width:70%;pointer-events:none;font:800 12px/1.4 sans-serif';
+        const c1 = document.createElement('div'), c2 = document.createElement('div');
+        c1.style.cssText = 'display:none;padding:6px 10px;border-radius:10px;background:rgba(113,63,18,.85);border:1px solid #facc15;color:#fde047';
+        c2.style.cssText = 'display:none;padding:6px 10px;border-radius:10px;background:rgba(8,47,73,.85);border:1px solid #67e8f9;color:#a5f3fc';
+        chips.appendChild(c1); chips.appendChild(c2); d.main.appendChild(chips); d.chip1 = c1; d.chip2 = c2; d.chips = chips;
+        // 手動の操作バー: 左にハンドル / 右にブレーキとアクセル
+        const bar = document.createElement('div');
+        bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:clamp(96px,26vh,140px);display:none;align-items:center;justify-content:space-between;gap:8px;z-index:5;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 6px);background:linear-gradient(rgba(15,23,42,.9),rgba(2,6,23,.96));border-top:1px solid rgba(148,163,184,.3);touch-action:none';
+        bar.innerHTML = '<div id="d3W" style="height:100%;aspect-ratio:1/1;touch-action:none"><svg id="d3Wsvg" viewBox="-100 -100 200 200" style="width:100%;height:100%"><circle r="84" fill="none" stroke="#2c303a" stroke-width="22"/><circle r="84" fill="none" stroke="#6b7283" stroke-width="3" stroke-dasharray="2 6"/><rect x="-80" y="-9" width="160" height="18" rx="8" fill="#3a3f4b"/><rect x="-9" y="0" width="18" height="76" rx="8" fill="#3a3f4b"/><circle r="24" fill="#4a5060" stroke="#8a93a8" stroke-width="2"/><rect x="-7" y="-95" width="14" height="22" rx="4" fill="#3b9cff"/></svg></div>'
+          + '<div style="flex:1;min-width:0;text-align:center;color:#cbd5e1;font:800 12px/1.4 sans-serif"><div id="d3Mg" style="font-size:30px;line-height:1;font-weight:900;color:#34d399">D</div><div id="d3Ms">0 km/h</div><div id="d3Mw" style="color:#94a3b8">ハンドル まっすぐ</div><button type="button" id="d3Mx" style="margin-top:4px;background:rgba(30,41,59,.9);border:1px solid #475569;border-radius:8px;padding:3px 8px;font-size:10px;font-weight:700;color:#cbd5e1">自動にもどす</button></div>'
+          + '<div style="display:flex;align-items:flex-end;gap:12px;height:100%;padding:2px 2px"><div id="d3Pb" style="touch-action:none;width:clamp(70px,16vh,120px);height:62%;border-radius:14px;border:1.5px solid #555c6b;background:linear-gradient(#3a3f4b,#262a33);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:800 10px sans-serif;color:#aeb7cb">ブレーキ</div><div id="d3Pa" style="touch-action:none;width:clamp(44px,10vh,72px);height:90%;border-radius:14px;border:1.5px solid #555c6b;background:linear-gradient(#3a3f4b,#262a33);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:800 10px sans-serif;color:#aeb7cb">アクセル</div></div>';
+        d.main.appendChild(bar);
+        d.man = { bar: bar, g: bar.querySelector('#d3Mg'), s: bar.querySelector('#d3Ms'), w: bar.querySelector('#d3Mw'), svg: bar.querySelector('#d3Wsvg') };
+        const press = (el, key, col) => {
+          el.addEventListener('pointerdown', (e) => { e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } manPtr[key] = true; el.style.transform = 'translateY(4px) scale(.97)'; el.style.borderColor = col; });
+          const up = () => { manPtr[key] = false; el.style.transform = ''; el.style.borderColor = '#555c6b'; };
+          el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+        };
+        press(bar.querySelector('#d3Pb'), 'brk', '#ef4444'); press(bar.querySelector('#d3Pa'), 'acc', '#34d399');
+        const wEl = bar.querySelector('#d3W'); let wLast = 0;
+        const wAng = (e) => { const r = wEl.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / PI; };
+        wEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); try { wEl.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } if (MAN) MAN.drag = true; wLast = wAng(e); });
+        wEl.addEventListener('pointermove', (e) => { if (!MAN || !MAN.drag) return; const a = wAng(e); let dd = a - wLast; if (dd > 180) dd -= 360; if (dd < -180) dd += 360; MAN.wh = Math.max(-MAN_WMAX, Math.min(MAN_WMAX, MAN.wh + dd)); wLast = a; });
+        const wUp = () => { if (MAN) MAN.drag = false; }; wEl.addEventListener('pointerup', wUp); wEl.addEventListener('pointercancel', wUp);
+        bar.addEventListener('pointerdown', (e) => e.stopPropagation());
+        bar.querySelector('#d3Mx').onclick = () => { MAN = null; manPtr.acc = manPtr.brk = false; S.running = false; if (REC) exitBegin(); else newGame(); };
+        // シフトボタン(P / D)
+        const ge = d.gearEl; let pt = 0, lg = false;
+        ge.addEventListener('pointerdown', (e) => { e.stopPropagation(); lg = false; pt = setTimeout(() => { lg = true; manShift(true); }, 650); });
+        ge.addEventListener('pointerup', (e) => { e.stopPropagation(); clearTimeout(pt); if (!lg) manShift(false); });
+        ge.addEventListener('pointerleave', () => clearTimeout(pt)); ge.addEventListener('pointercancel', () => clearTimeout(pt));
+        ge.title = 'タップで ドライブ/リバース、長押しでパーキング';
+        ge.style.border = '1px solid #38bdf8'; ge.style.boxShadow = '0 0 8px rgba(56,189,248,.45)';
+      }
+      const _v3 = () => new THREE.Vector3();
+      function manFrame(d, dt, cam) {
+        if (!d.tfG) return;
+        const on = !!(MAN && MAN.on), now = performance.now() / 1000;
+        // 下のバーと、いつものツールバーを切り替える
+        if (d.manOn !== on) {
+          d.manOn = on; if (d.tb && d.tbDisp == null) d.tbDisp = d.tb.style.display;
+          const bt = on ? 'calc(env(safe-area-inset-bottom,0px) + clamp(96px,26vh,140px) + 10px)' : 'calc(env(safe-area-inset-bottom,0px) + 88px)', cr = d.el.querySelector('#d3CamReset');
+          if (cr && cr.parentElement === d.main) cr.style.bottom = bt; d.chips.style.bottom = on ? 'calc(env(safe-area-inset-bottom,0px) + clamp(96px,26vh,140px) + 56px)' : 'calc(env(safe-area-inset-bottom,0px) + 134px)';
+          if (d.hud) d.hud.el.style.top = on ? 'calc(50% - 44px)' : '50%';
+          d.man.bar.style.display = on ? 'flex' : 'none'; if (d.tb) d.tb.style.display = on ? 'none' : (d.tbDisp || '');
+          if (!on) { manPtr.acc = manPtr.brk = false; }
+        }
+        // 床下透過は速度連動: 完全停止中はOFF、走行中だけON
+        const autoSpeed = (!on && S && dt > 0.001) ? Math.abs((S.s || 0) - (d.ufPrevS == null ? (S.s || 0) : d.ufPrevS)) / dt : 0;
+        if (!on && S) d.ufPrevS = S.s || 0;
+        const movingSpeed = on ? Math.abs(MAN.v) : autoSpeed;
+        UF = movingSpeed > 0.05;
+        if (d.ufOn !== UF) { d.ufOn = UF; ufApply(d, UF); }
+        ufAnimate(d, dt);
+        if (UF) { const sa = ((on ? MAN.wh : (S.wh || 0)) / MAN_WMAX) * MAN_FMAX; (d.ufRings || []).forEach((g) => { g.rotation.y = -sa; }); }
+        // 下のバーの文字・ハンドル
+        if (on) {
+          const M = MAN, gr = M.gear;
+          if (d.man.g.textContent !== gr) { d.man.g.textContent = gr; d.man.g.style.color = gr === 'R' ? '#f87171' : gr === 'D' ? '#34d399' : gr === 'P' ? '#fbbf24' : '#94a3b8'; }
+          d.man.s.textContent = Math.round(Math.abs(M.v) * 3.6) + ' km/h';
+          const sa = Math.round(Math.abs(M.wh)); d.man.w.textContent = 'ハンドル ' + (sa < 4 ? 'まっすぐ' : (M.wh > 0 ? '右 ' : '左 ') + sa + '°');
+          d.man.svg.style.transform = 'rotate(' + M.wh + 'deg)';
+          // コーナリングビュー
+          const h = Math.abs(M.wh); if (!M.corn && h >= 90) M.corn = true; else if (M.corn && h < 70) M.corn = false;
+          if (M.corn) {
+            M.pred = manPredict(); setRibbon(d.rib[0], M.pred.lead[0], 0.14); setRibbon(d.rib[1], M.pred.lead[1], 0.14); setRibbon(d.rib[2], M.pred.swing, 0.12);
+            const t = Math.max(0.01, Math.abs(Math.tan(manDelta()))), Rr = CAR_L / t, Ro = Math.hypot(Rr + CAR_W / 2, CAR_L + FRONT_OH);
+            d.chip1.style.display = 'none';
+          } else { d.rib.forEach((r) => { r.visible = false; }); d.chip1.style.display = 'none'; }
+        } else { d.rib.forEach((r) => { r.visible = false; }); d.chip1.style.display = 'none'; }
+        d.chip2.style.display = 'none';
+        // 「右から車が来ています」を3Dの地面に直接書く
+        const f = S.exit ? S.tf : null, G = d.tfG;
+        if (f) {
+          const vx = f.v[0], vz = f.v[1], dv = cam.getWorldDirection(_v3()), yaw = Math.atan2(-dv.x, -dv.z), pulse = 0.5 + 0.5 * Math.sin(now * 7);
+          G.strip.visible = G.txt.visible = true;
+          G.strip.position.set(f.c.x - vx * 2.5, 0.045, f.c.y - vz * 2.5); G.strip.rotation.y = Math.atan2(-vz, vx); G.ct.offset.x -= dt * 1.1; G.strip.material.opacity = 0.4 + 0.25 * pulse;
+          const label = f.fromRight ? '◀ 右から車が来ています ◀' : '▶ 左から車が来ています ▶';
+          if (G.last !== label) { G.last = label; tfTextTex(G.tcv, label); G.tt.needsUpdate = true; }
+          G.txt.position.set(f.c.x - vx * 3.5, 0.07, f.c.y - vz * 3.5); G.txt.rotation.y = yaw; G.txt.material.opacity = 0.78 + 0.22 * pulse;
+          d.msg.style.background = 'rgba(127,29,29,.88)';
+        } else { G.strip.visible = G.txt.visible = false; d.msg.style.background = 'rgba(0,0,0,.62)'; }
+      }
+
+      /* ============ 出庫サポート ============
+         ・デモで駐車が終わると、その駐車場と車の位置を記録する(REC)。出庫サポートは、記録があるときだけ使える。
+         ・出庫ボタン → 出庫サポート → 出る方向を選ぶ → スタート。
+         ・ちょっと走って「前輪(バックで出るときは後輪)がもうすぐ駐車枠から出る」所で止まる →
+           ブレーキを踏んで周りを確認 → 「再スタート」を押すと、出口の位置まで進んで出庫完了。
+         ・ふつうの駐車(バック・前向き)も、縦列駐車も対応。 */
+      let REC = null, XMENU = false, xKey = '';
+      try { const j = JSON.parse(localStorage.getItem('apParkRec') || 'null'); if (j && (j.lot === 'perp' || j.lot === 'para') && Array.isArray(j.occ) && j.occ.length === (j.lot === 'para' ? PARA_SLOTS.length : PERP_SLOTS.length) && Array.isArray(j.cols) && j.fin && typeof j.fin.x === 'number' && typeof j.sel === 'number') REC = j; } catch (e) { /* 無視 */ }
+      const DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }, DIR_JP = { left: '左', right: '右', up: '上', down: '下' }, DIR_ARW = { left: '←', right: '→', up: '↑', down: '↓' };
+      const angN = (a) => { a = mod2pi(a); return a > PI ? a - TWO : a; };
+      const outN = (sl) => [-sl.din[0], -sl.din[1]];                                   // 駐車枠の出口がある向き
+      const exitDirs = (sl) => (Math.abs(outN(sl)[0]) > Math.abs(outN(sl)[1]) ? ['up', 'down'] : ['left', 'right']);
+      const outD = (sl, x, y) => { const n = outN(sl); return (x - sl.mx) * n[0] + (y - sl.my) * n[1]; };   // 出口の線から、外へ何m出ているか(中なら マイナス)
+      function recSave() { try { if (REC) localStorage.setItem('apParkRec', JSON.stringify(REC)); else localStorage.removeItem('apParkRec'); } catch (e) { /* 無視 */ } apExitUI(); }
+      function recordPark() {                                                          // 駐車が終わったら、その駐車場と場所を記録
+        if (!S || S.exit || !S.plan || S.sel < 0) return;
+        const fin = poseAt(S.plan, S.plan.total);
+        REC = { lot: LOT, occ: S.occ.slice(), cols: S.cols.slice(), sel: S.sel, id: SLOTS[S.sel].id, method: S.plan.kind === 'para' ? 'para' : S.plan.method, fin: { x: fin.x, y: fin.y, phi: fin.phi }, t: Date.now() };
+        recSave(); S.notice = '駐車した場所を記録しました'; S.noticeT = 4;
+      }
+      function exitStop(path, sl, rev) {                                               // 止まる場所: 前輪(バックのときは後輪)がもうすぐ枠から出る所
+        let cp = -1;
+        for (let s = 0; s <= path.total + 1e-9; s += 0.04) {
+          const q = poseAt(path, s), x = rev ? q.x : q.x + Math.cos(q.phi) * CAR_L, y = rev ? q.y : q.y + Math.sin(q.phi) * CAR_L;
+          if (outD(sl, x, y) >= -0.3) { cp = s; break; }
+        }
+        if (cp < 0.2 || cp > path.total - 0.6) return null;
+        path.exit = true; path.kind = 'exit'; path.method = rev ? 'back' : 'front'; path.slot = sl; path.f = 1; path.steer = '';
+        path.LA = cp; path.LB = path.total - cp; path.cpRear = rev;
+        return path;
+      }
+      function exitPlanPerp(sl, dk, fin, parked) {                                     // ふつうの駐車枠から。車の向きに合わせて、前進(バックで入れた車)か後退(前向きに入れた車)で出る
+        const n = outN(sl), fwd = Math.cos(fin.phi) * n[0] + Math.sin(fin.phi) * n[1] > 0, dir = fwd ? 1 : -1;
+        const tgt = Math.atan2(DIRS[dk][1], DIRS[dk][0]);
+        const ax = fwd ? fin.x + Math.cos(fin.phi) * CAR_L : fin.x, ay = fwd ? fin.y + Math.sin(fin.phi) * CAR_L : fin.y;
+        const s0min = Math.max(0.3, -0.3 - outD(sl, ax, ay));                          // まず、前輪(後輪)が枠の出口の手前まで、まっすぐ
+        for (const k of [1 / R, -1 / R]) {
+          if (Math.abs(angN(fin.phi + dir * k * (R * PI / 2) - tgt)) > 0.02) continue;   // この切り方で、目指す向きになるか
+          for (let s0 = s0min; s0 <= s0min + 5; s0 += 0.1) {
+            const prims = [{ len: s0, k: 0, dir: dir }, { len: R * PI / 2, k: k, dir: dir }];
+            if (fwd) prims.push({ len: 1.2, k: 0, dir: 1 });
+            const path = buildPath({ x: fin.x, y: fin.y, phi: fin.phi }, prims);
+            if (hitsAny(path, parked)) continue;
+            const ok = exitStop(path, sl, !fwd); if (ok) return ok;
+          }
+        }
+        return null;
+      }
+      function exitPlanPara(sl, dk, fin, parked) {                                     // 縦列駐車から: 右に切って前へ → 左に切り返して道に戻る(前がふさがっていたら、先に少しバック)
+        if (Math.abs(angN(Math.atan2(DIRS[dk][1], DIRS[dk][0]) - fin.phi)) > 0.02) return null;   // この道は、車が向いている向きにだけ出られる
+        const d = fin.y - Y_LANE, ct = 1 - d / (2 * R); if (ct < -1 || ct > 1) return null;
+        const th = Math.acos(ct);
+        for (let b = 0; b <= 4.01; b += 0.2) {
+          const prims = []; if (b > 1e-6) prims.push({ len: b, k: 0, dir: -1 });
+          prims.push({ len: R * th, k: 1 / R, dir: 1 }, { len: R * th, k: -1 / R, dir: 1 }, { len: 1.5, k: 0, dir: 1 });
+          const path = buildPath({ x: fin.x, y: fin.y, phi: fin.phi }, prims);
+          if (hitsAny(path, parked)) continue;
+          const ok = exitStop(path, sl, false); if (ok) return ok;
+        }
+        return null;
+      }
+      function exitPlans(sl, fin, parked) {
+        const o = {}; exitDirs(sl).forEach((dk) => { o[dk] = (LOT === 'para' ? exitPlanPara : exitPlanPerp)(sl, dk, fin, parked); }); return o;
+      }
+      function exitBegin() {                                                           // 記録した駐車場を作り直して、出庫サポートを始める
+        const r = REC; if (!r) return false;
+        if (r.occ.length !== (r.lot === 'para' ? PARA_SLOTS.length : PERP_SLOTS.length) || r.cols.length !== r.occ.length || r.sel < 0 || r.sel >= r.occ.length) { REC = null; recSave(); return false; }
+        let ok = false;
+        try { window.__apForce = { occ: r.occ.slice(), cols: r.cols.slice() }; S = makeScenario(r.lot); ok = true; } catch (e) { ok = false; } finally { window.__apForce = null; }
+        if (!ok) return false;
+        S.exit = true; S.sel = r.sel; S.x0 = { x: r.fin.x, y: r.fin.y, phi: r.fin.phi, dir: 1 }; S.parkMethod = r.method; S.hold = false; S.sw = 0; S.dirKey = ''; S.plan = null; S.s = 0; S.running = false;
+        S.exitPlans = exitPlans(SLOTS[S.sel], S.x0, S.parked);
+        S.stage = 'xdir'; XMENU = false; spoken = ''; last = 0; buildWorld();
+        if (!Object.keys(S.exitPlans).some((k) => S.exitPlans[k])) { S.notice = 'まわりに車があって、出られる方向がありません'; S.noticeT = 4; }
+        say(guideText()); xUi();
+        return true;
+      }
+
+      /* ---------- 出庫サポートだけ: 横から車が近づく(ポポポポ音と矢印) ---------- */
+      function tfSpawn() {                                                              // 一度止まったときに、通路の左右どちらかから車が来る
+        const sl = SLOTS[S.sel], n = outN(sl), a = [-n[1], n[0]], sg = Math.random() < 0.5 ? 1 : -1, v = [a[0] * sg, a[1] * sg], c = { x: sl.mx + n[0] * 2.6, y: sl.my + n[1] * 2.6 }, L = 12;
+        const P = S.plan, q = poseAt(P, S.s), nd = poseAt(P, Math.min(P.total, S.s + 0.02)).dir, hd = q.phi + (nd < 0 ? PI : 0);
+        const rx = -Math.sin(hd), ry = Math.cos(hd), fromRight = (-v[0]) * rx + (-v[1]) * ry > 0;     // 運転席から見て、右から来る?
+        S.tf = { c: c, v: v, t: -L, L: L, speed: 4.5, bt: 0, x: c.x - v[0] * L, y: c.y - v[1] * L, phi: Math.atan2(v[1], v[0]), side: fromRight ? '右' : '左', fromRight: fromRight };
+        S.tfPassed = false;
+      }
+      function playPo(f) {                                                              // 「ポ」
+        try {
+          initAudio(); if (!audioCtx) return; const t = audioCtx.currentTime + 0.01, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.1);
+        } catch (e) { /* 無視 */ }
+      }
+      function tfStep(dt) {
+        const f = S.tf; if (!f) return;
+        f.t += f.speed * dt; f.x = f.c.x + f.v[0] * f.t; f.y = f.c.y + f.v[1] * f.t;
+        f.bt -= dt; if (f.bt <= 0) { playPo(1250 - Math.min(1, Math.abs(f.t) / f.L) * 300); f.bt = 0.11 + Math.min(1, Math.abs(f.t) / f.L) * 0.34; }   // 近いほど、ポポポポが速い
+        if (f.t > f.L) { S.tf = null; S.tfPassed = true; spoken = ''; if (S.stage === 'pA' && S.hold) say(guideText()); }
+      }
+      function tfUi(forceHide) {                                                        // 画面の「来てるよ」矢印
+        let w = document.getElementById('apTfWarn');
+        if (!w) {
+          w = document.createElement('div'); w.id = 'apTfWarn'; w.style.cssText = 'display:none;position:fixed;inset:0;z-index:99600;pointer-events:none';
+          w.innerHTML = '<div id="apTfBar" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);padding:8px 16px;border-radius:14px;background:rgba(185,28,28,.92);color:#fff;font-weight:900;font-size:17px;white-space:nowrap;border:2px solid #fecaca"></div>'
+            + '<div id="apTfArw" style="position:absolute;top:50%;transform:translateY(-50%);font-size:64px;font-weight:900;color:#ef4444;text-shadow:0 0 12px rgba(0,0,0,.8);letter-spacing:-8px"></div>';
+          document.body.appendChild(w);
+        }
+        const f = (!forceHide && !D3 && S && S.exit) ? S.tf : null;
+        if (!f) { if (w.style.display !== 'none') w.style.display = 'none'; return; }
+        w.style.display = 'block';
+        const bar = document.getElementById('apTfBar'), arw = document.getElementById('apTfArw'), blink = Math.sin(performance.now() / 110) > 0;
+        const txt = f.fromRight ? '◀ ' + f.side + 'から車が来ています ◀' : '▶ ' + f.side + 'から車が来ています ▶';
+        if (bar.textContent !== txt) bar.textContent = txt;
+        arw.style.left = f.fromRight ? '' : '8px'; arw.style.right = f.fromRight ? '8px' : ''; arw.textContent = f.fromRight ? '◀◀' : '▶▶'; arw.style.opacity = blink ? '1' : '0.25';
+      }
+      function tfMark(g) {                                                              // 上から見た図に、来ている車と矢印
+        const f = S.tf; if (!f) return;
+        g.save(); g.translate(f.x, f.y); g.rotate(f.phi);
+        g.fillStyle = '#f59e0b'; g.beginPath(); g.roundRect(-CAR_LEN / 2, -CAR_W / 2, CAR_LEN, CAR_W, 0.3); g.fill();
+        g.fillStyle = 'rgba(15,23,42,.65)'; g.fillRect(0.2, -CAR_W / 2 + 0.15, 0.7, CAR_W - 0.3);
+        g.fillStyle = '#ef4444'; const k = (performance.now() / 160) % 3;
+        for (let i = 0; i < 3; i++) { g.globalAlpha = i === (k | 0) ? 1 : 0.35; g.beginPath(); const x = CAR_LEN / 2 + 0.5 + i * 0.9; g.moveTo(x + 0.6, 0); g.lineTo(x, -0.55); g.lineTo(x, 0.55); g.closePath(); g.fill(); }
+        g.restore();
+      }
+      function exitText() {
+        if (MAN && MAN.on) return manText();
+        const P = S.plan, dn = S.dirKey ? DIR_JP[S.dirKey] : '';
+        switch (S.stage) {
+          case 'xdir': return '出庫サポートです。出庫する方向を選んでください。' + (S.parkMethod === 'front' ? '前向きに駐車しているので、バックで出庫します。' : S.parkMethod === 'para' ? '縦列駐車から出庫します。' : '前進で出庫します。');
+          case 'xready': return dn + 'の方向へ出庫します。スタートを押してください。';
+          case 'A': { const dd = P ? poseAt(P, Math.min(P.total, S.s + 0.02)).dir : 1; return dd < 0 ? 'リバースです。ゆっくり後退します。後ろを直接確認してください。' : 'ドライブです。ゆっくり前進します。'; }
+          case 'pA': if (S.hold && S.tf) return S.tf.side + 'から車が来ています。ブレーキを踏んだまま、通過するまで待ってください。'; return S.hold ? (S.tfPassed ? '車が通過しました。' : '') + ((P && P.cpRear) ? 'もうすぐ後輪が駐車場から出ます。' : 'もうすぐ前輪が駐車場から出ます。') + '一度ブレーキを踏んで、周囲の安全を確認してください。確認できたら「再スタート」を押してください。' : 'ギアを入れ替えています。';
+          case 'B': return '出庫します。まわりに注意してください。';
+          default: return '出庫が完了しました。まわりの安全を確認して、発進してください。';
+        }
+      }
+      function stepExit(dt) {                                                          // 出庫サポートの動き: 止まる場所まで → 待つ → 出口まで
+        const P = S.plan; if (!P) { S.running = false; return; }
+        if (S.blend < 1) S.blend = Math.min(1, S.blend + dt / 1.4);
+        const q = poseAt(P, S.s), pr = P.prims[q.idx], tg = pr ? pr.k * R * 540 : 0;
+        S.wh = (S.wh || 0) + (tg - (S.wh || 0)) * Math.min(1, dt * 2.2);
+        if (S.sw > 0) { S.sw -= dt; return; }                                          // ギアを入れ替えているあいだ
+        const lim = S.stage === 'A' ? P.LA : P.total;
+        S.s = Math.min(lim, S.s + (q.dir < 0 ? V_R : 1.6) * dt);
+        const q2 = poseAt(P, S.s);
+        if (S.s < lim - 1e-6 && q2.dir !== q.dir) { S.sw = 1.3; autoGear(q2.dir < 0 ? 'R' : 'D'); chime('navChime'); return; }
+        if (S.s >= lim - 1e-6) {
+          S.s = lim; S.running = false; try { stopReverseChime(); } catch (e) { /* 無視 */ }
+          if (S.stage === 'A') { S.hold = true; tfSpawn(); setStage('pA', 'navChime'); }          // 一度止まる: ブレーキを踏んで、安全確認
+          else { REC = null; recSave(); playDone(doneSel()); setStage('done'); setTimeout(() => autoGear('P'), 2500); setTimeout(() => APB.stop(true), 5500); }
+        }
+      }
+      function exitMain() {                                                            // スタート / 再スタート / 一時停止
+        const P = S.plan;
+        if (S.stage === 'xready' && P) {
+          S.s = 0; S.running = true; S.hold = false; S.sw = 0; S.blend = 0.0001; setStage('A', 'navChime');
+          if (!openD3()) APB.start();
+          autoGear(P.prims[0].dir < 0 ? 'R' : 'D');
+        } else if (S.stage === 'pA' && S.hold && P) {
+          if (S.tf) { S.notice = '車が来ています。通過するまで待ってください'; S.noticeT = 2; return; }
+          S.hold = false; S.running = true; autoGear(poseAt(P, Math.min(P.total, S.s + 0.02)).dir < 0 ? 'R' : 'D'); setStage('B', 'navChime');
+        } else if (S.stage === 'done') { newGame(); }
+        else if (S.stage === 'A' || S.stage === 'B') { S.running = !S.running; if (!S.running) { try { speechSynthesis.cancel(); } catch (e) { /* 無視 */ } } }
+      }
+      function exitPick(dk) {                                                          // 出る方向を選ぶ
+        if (!S || !S.exit || (S.stage !== 'xdir' && S.stage !== 'xready')) return;
+        const P = S.exitPlans && S.exitPlans[dk];
+        if (!P) { S.notice = DIR_JP[dk] + 'へは、まわりの車や壁があって出られません'; S.noticeT = 2.6; if (window.uiFeedback) window.uiFeedback.denied(); return; }
+        S.dirKey = dk; S.plan = P; S.s = 0; S.blend = 0; S.hold = false; S.running = false; setStage('xready');
+        if (window.uiFeedback) window.uiFeedback.ok();
+      }
+      function exitMarks(g) {                                                          // 上から見た図: 出る方向の矢印 / 止まる線
+        if (!S || !S.exit || S.sel < 0) return;
+        const sl = SLOTS[S.sel], P = S.plan, n = outN(sl), now = performance.now();
+        tfMark(g);
+        if (S.stage === 'xdir' && S.exitPlans) {
+          exitDirs(sl).forEach((k) => {
+            const ok = !!S.exitPlans[k], v = DIRS[k], x0 = sl.mx + n[0] * 2.4 + v[0] * 0.7, y0 = sl.my + n[1] * 2.4 + v[1] * 0.7, x1 = x0 + v[0] * 2.2, y1 = y0 + v[1] * 2.2;
+            g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = ok ? '#38bdf8' : 'rgba(148,163,184,.65)'; g.fillStyle = g.strokeStyle; g.lineWidth = 0.22; g.globalAlpha = ok ? 0.8 + 0.2 * Math.sin(now / 250) : 0.7;
+            g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+            g.beginPath(); g.moveTo(x1 + v[0] * 0.55, y1 + v[1] * 0.55); g.lineTo(x1 - v[1] * 0.5, y1 + v[0] * 0.5); g.lineTo(x1 + v[1] * 0.5, y1 - v[0] * 0.5); g.closePath(); g.fill();
+            g.font = 'bold 0.95px sans-serif'; g.textAlign = 'center'; g.fillText(DIR_JP[k] + (ok ? '' : '×'), (x0 + x1) / 2 + n[0] * 1.0, (y0 + y1) / 2 + n[1] * 1.0 + 0.32);
+            g.restore();
+          });
+        }
+        if (P && P.exit && (S.stage === 'xready' || S.stage === 'A' || S.stage === 'pA')) {   // 止まる線(前輪がここまで来たら、一度止まる)
+          g.save(); g.strokeStyle = '#fbbf24'; g.lineWidth = 0.16; g.setLineDash([0.4, 0.28]); g.beginPath();
+          if (Math.abs(n[1]) > Math.abs(n[0])) { const y = sl.my - n[1] * 0.3; g.moveTo(sl.x0, y); g.lineTo(sl.x1, y); } else { const x = sl.mx - n[0] * 0.3; g.moveTo(x, sl.y0); g.lineTo(x, sl.y1); }
+          g.stroke(); g.restore();
+        }
+      }
+      /* ---------- 出庫ボタンを押すと、下のツールバーの選ぶボタンが、出庫用のボタンに変わる ---------- */
+      function xUi(forceHide) {
+        const bx = $('apT_exit');
+        if (bx && S) { const act = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0, ok = !!REC && !S.exit && !act; bx.disabled = !ok; bx.style.opacity = ok ? '1' : '.35'; bx.style.background = XMENU ? 'rgba(var(--ac-rgb,34,211,238),.3)' : 'transparent'; bx.style.outline = XMENU ? '2px solid var(--ac,#22d3ee)' : 'none'; }
+        const dm = !forceHide && S && S.exit && S.sel >= 0 && (S.stage === 'xdir' || S.stage === 'xready'), mode = (!forceHide && S && XMENU) ? 'm' : dm ? 'd' : '';
+        const keys = dm ? exitDirs(SLOTS[S.sel]) : [];
+        const key = mode === 'm' ? 'm' : mode === 'd' ? 'd|' + S.stage + '|' + (S.dirKey || '') + '|' + keys.map((k) => (S.exitPlans && S.exitPlans[k] ? 1 : 0)).join('') : '';
+        if (key === xKey) return;
+        xKey = key;
+        ['apT_back', 'apT_front', 'apT_usual', 'apT_para', 'apT_exit'].forEach((id) => { const e = $(id); if (e) e.style.display = mode ? 'none' : ''; });
+        const xs = [1, 2, 3].map((i) => $('apX_' + i));
+        xs.forEach((e) => { if (e) e.style.display = 'none'; });
+        if (!mode || !xs[0]) return;
+        const col = (e, html, w, o) => { e.style.display = 'flex'; e.style.width = w + 'px'; e.innerHTML = html; e.dataset.x = '1'; e.style.opacity = o.o == null ? '1' : String(o.o); e.style.outline = o.sel ? '2px solid #fde047' : 'none'; e.style.background = o.sel ? 'rgba(250,204,21,.18)' : 'rgba(14,116,144,.35)'; e.style.color = '#f1f5f9'; };
+        const two = (a, b) => '<span style="font-size:22px;line-height:1;font-weight:900">' + a + '</span><span style="font-size:11px;font-weight:900;line-height:1">' + b + '</span>';
+        if (mode === 'm') { col(xs[0], two('<i class="fa-solid fa-right-from-bracket"></i>', '出庫サポート'), 120, {}); col(xs[1], two('<i class="fa-solid fa-xmark"></i>', 'キャンセル'), 92, { o: 0.85 }); }
+        else {
+          keys.forEach((k, i) => col(xs[i], two(DIR_ARW[k], DIR_JP[k] + 'へ出る'), 100, { o: (S.exitPlans && S.exitPlans[k]) ? 1 : 0.35, sel: S.dirKey === k }));
+          col(xs[2], two('<i class="fa-solid fa-xmark"></i>', 'やめる'), 76, { o: 0.85 });
+        }
+      }
+      window.apXBtn = function (i) {                                                   // 切り替わった下のボタン
+        if (!S) return;
+        if (XMENU) { if (i === 1) window.apExitGo(); else window.apExitCancel(); return; }
+        if (!S.exit) return;
+        const keys = exitDirs(SLOTS[S.sel]);
+        if (i === 3) window.apExitCancel(); else exitPick(keys[i - 1]);
+      };
+      function apExitUI() {                                                            // メンテナンスモードの「出庫サポート」ボタンの表示
+        const b = document.getElementById('maintExitBtn'), st = document.getElementById('maintExitState'), sub = document.getElementById('maintExitSub'); if (!b) return;
+        b.style.opacity = REC ? '1' : '.5';
+        if (st) st.textContent = REC ? '(使えます)' : '(駐車したあとだけ)';
+        if (sub) { sub.style.color = ''; sub.textContent = REC ? REC.id + '番に' + (REC.method === 'para' ? '縦列駐車' : REC.method === 'front' ? '前向き駐車' : 'バック駐車') + 'で駐車中 ／ タップで出庫サポート' : 'Aegis Parkingで駐車したあとだけ使えます'; }
+      }
+      window.apExitUI = apExitUI; setTimeout(apExitUI, 700);
+      window.apExitMenu = function () {
+        initAudio();
+        if (!REC) {
+          const sub = document.getElementById('maintExitSub'); if (sub) { sub.style.color = '#f87171'; sub.textContent = '先に「Aegis Parking」で駐車してください'; setTimeout(apExitUI, 3000); }
+          try { speak('先にAegis Parkingで駐車してください。'); } catch (e) { /* 無視 */ } if (window.uiFeedback) window.uiFeedback.denied(); return;
+        }
+        openAutoPark('exit');
+      };
+      window.apExit = function () { if (!S || !REC || S.exit) return; XMENU = true; xUi(); };
+      window.apExitGo = function () { XMENU = false; exitBegin(); xUi(); };
+      window.apExitPick = exitPick;
+      window.apExitCancel = function () { XMENU = false; if (S && S.exit) { try { speechSynthesis.cancel(); } catch (e) { /* 無視 */ } S.running = false; newGame(); } xUi(); };
+      window.__apExitCtl = { set: (r) => { REC = r; recSave(); }, rec: () => REC, begin: exitBegin, pick: exitPick, main: exitMain, state: () => S, clear: () => { REC = null; recSave(); } };
+
+
+      window.openAutoPark = function (mode) {
         initAudio();
         if (!lotImg) { lotImg = new Image(); lotImg.onload = function () { if (S) buildWorld(); }; lotImg.src = LOT_IMG; }
-        newGame();
+        if (mode === 'exit' && REC && exitBegin()) { /* 出庫サポート */ } else newGame();
         try { const ci = $('avmCarImg'); document.querySelectorAll('.apCarIco').forEach((im) => { if (ci && ci.src) im.src = ci.src; }); } catch (e) { /* 無視 */ }
         $('autoParkOverlay').classList.remove('hidden');
         cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
       };
       window.apClose = function () {
+        XMENU = false; try { xUi(true); tfUi(true); } catch (e) { /* 無視 */ }
         closeD3(); cancelAnimationFrame(raf); raf = 0;
         try { speechSynthesis.cancel(); } catch (e) { /* 無視 */ }
         $('autoParkOverlay').classList.add('hidden');
       };
       window.apReset = function () { newGame(); };
       window.apMethod = function (m) {
-        if (!S) return;
+        if (!S || S.exit) return;
         if (m === 'parallel') {                                        // 縦列駐車の道に切り替える
           if (LOT !== 'para') { newGame('para'); S.notice = '縦列駐車の道です。駐車したい場所をタッチしてください'; S.noticeT = 3; } return;
         }
@@ -17031,6 +17729,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       };
       window.apMain = function () {
         if (!S) return;
+        if (S.exit) { exitMain(); return; }
         if (S.stage === 'ready') { try { localStorage.setItem('apUsual', S.method); } catch (e) { /* 無視 */ } S.s = 0; S.running = true; S.blend = 0.0001; setStage('A', 'navChime'); if (!openD3()) APB.start(); }
         else if (S.stage === 'done') { newGame(); }
         else if (S.stage !== 'scan' && S.stage !== 'pick' && S.stage !== 'method') { S.running = !S.running; if (!S.running) { try { speechSynthesis.cancel(); } catch (e) { /* 無視 */ } } }
@@ -17103,7 +17802,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }, 1000);
     })();
 
-    // ③ オートパーキング: マーク=デモ / 文字=実際のカメラで白線を認識
+    // ③ Aegis Parking: マーク=デモ / 文字=実際のカメラで白線を認識
     function apMenuClick(e) {
       const r = e.currentTarget.getBoundingClientRect();
       if (e.clientX - r.left <= 46) openAutoPark(); else openAutoParkCam();
