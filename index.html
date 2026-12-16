@@ -323,7 +323,13 @@ const st=document.createElement('style');st.textContent=
 +'body.van-hud #threeContainer>div.absolute.top-3.left-3{left:104px;top:12px}body.van-hud #parkSwipeHint{left:104px}';
 document.head.appendChild(st);
 document.addEventListener('DOMContentLoaded',()=>{refresh();initSoundUI();miniFrame();setInterval(()=>{try{if(APSET.some(k=>!seq[k]&&moving(k)))tone(2200,0,.09,'square',.1)}catch(_e){}},320);setInterval(place,300);addEventListener('resize',place)});
-window.VanCar={build,state,toggle,togglePort(){toggle('port')},pinchMenu,pinchDemo,update,attach,refresh,testSound(k){play(k)},initSoundUI};
+/* AXION KEY用: 指定した部分を「開く/閉じる」に揃える(すでにその状態なら何もしない) */
+function setDoor(k,want){if(!(k in state))return{ok:false,reason:'その部分は操作できません'};want=want?1:0;
+ if(busy[k]||stopped[k]||seq[k]||moving(k))return{ok:false,reason:'ドアが動いています。止まってからもう一度操作してください'};
+ if((state[k]?1:0)===want)return{ok:true,already:true};
+ if(k==='sl'&&want&&state.port)return{ok:false,reason:'充電口が開いているため、左スライドドアは開きません'};
+ toggle(k);return{ok:true}}
+window.VanCar={build,state,toggle,setDoor,togglePort(){toggle('port')},pinchMenu,pinchDemo,update,attach,refresh,testSound(k){play(k)},initSoundUI};
 })();</script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -17055,9 +17061,18 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
               if (st.rs) { const ru = Math.min(1, (now - st.rs.t) / 1300), re = ru * ru * (3 - 2 * ru); ang = st.rs.a + angDiff(st.h + PI + leftView, st.rs.a) * re; chh = st.rs.h + (HH - st.rs.h) * re; w = st.rs.w * (1 - re); if (ru >= 1) st.rs = null; }
               cam.position.set(cx + Math.cos(ang) * DD, chh, cy + Math.sin(ang) * DD); cam.lookAt(cx + Math.cos(st.h) * 2.2 * (1 - w), 0.6 + 0.1 * w, cy + Math.sin(st.h) * 2.2 * (1 - w)); }
           }
+          { const tt = st.top ? 1 : 0, tb0 = st.tb || 0; st.tb = tb0 + Math.sign(tt - tb0) * Math.min(Math.abs(tt - tb0), dt / 1.1);
+            if (st.tb > 0) {                                                   // 真上ビュー: 車の頭が画面の上になるように、真上から見下ろす
+              const e = st.tb * st.tb * (3 - 2 * st.tb), dr = cam.getWorldDirection(new THREE.Vector3()), p0 = cam.position.clone();
+              const dn = new THREE.Vector3(dr.x * (1 - e), dr.y * (1 - e) - e, dr.z * (1 - e)).normalize();
+              cam.position.set(p0.x + (cx - p0.x) * e, p0.y + (6.5 - p0.y) * e, p0.z + (cy - p0.z) * e);
+              cam.up.set(Math.cos(q.phi) * e, 1 - e, Math.sin(q.phi) * e);
+              cam.lookAt(cam.position.x + dn.x * 10, cam.position.y + dn.y * 10, cam.position.z + dn.z * 10);
+            } else cam.up.set(0, 1, 0); }
           if (S.exit && S.tf && typeof THREE !== 'undefined') { try { if (!d.tfCar) { d.tfCar = simpleCar(new THREE.Color('#f59e0b')); d.sc.add(d.tfCar); } d.tfCar.visible = true; d.tfCar.position.set(S.tf.x, 0, S.tf.y); d.tfCar.rotation.y = -S.tf.phi; } catch (e) { /* 無視 */ } } else if (d.tfCar) d.tfCar.visible = false;
           try { manFrame(d, dt, cam); } catch (e) { /* 無視 */ }
           d.rd.render(d.sc, cam);
+          if (d.snap) { d.snap = false; try { const a = document.createElement('a'); a.href = d.rd.domElement.toDataURL('image/png'); a.download = 'car-top-3d.png'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { /* 無視 */ } }
           if (d.avm.width > 10) drawAvmTo(d.avm);
           if (d.zb) d.zb.style.display = AVMZ ? 'block' : 'none';
           // 文字・ギア・ボタン
@@ -17092,8 +17107,18 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         { const ab = el.querySelector('#d3As'); if (ab) { ab.addEventListener('pointerdown', (e) => e.stopPropagation()); ab.onclick = (e) => { e.stopPropagation(); window.apAssist(); }; } }   // ギアの横の「アシスト」ボタン
         { const rb = document.createElement('button'); rb.type = 'button'; rb.id = 'd3CamReset'; rb.innerHTML = '<i class="fa-solid fa-camera-rotate"></i> カメラリセット';
           rb.style.cssText = 'position:static;pointer-events:auto;z-index:4;background:rgba(30,41,59,.9);border:1px solid #38bdf8;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:800;color:#7dd3fc;white-space:nowrap';
-          rb.addEventListener('pointerdown', (e) => e.stopPropagation()); rb.onclick = (e) => { e.stopPropagation(); const s = d.st; let a, hh, w0 = 1; if (s.lap && s.cAng != null) { a = s.cAng; hh = s.cH; } else if (s.free) { a = s.ang; hh = s.hgt; } else { a = (s.h || 0) + Math.PI + (s.oa || 0); hh = 3.6 + (s.oh || 0); w0 = Math.min(1, Math.abs(s.oa || 0) / 0.9); } s.rs = { a: a, h: hh, w: w0, t: performance.now() }; s.oa = 0; s.oh = 0; s.oT = 0; s.od = null; s.drag = null; s.free = false; s.lap = 0; s.pending = false; };
+          rb.addEventListener('pointerdown', (e) => e.stopPropagation()); rb.onclick = (e) => { e.stopPropagation(); const s = d.st; let a, hh, w0 = 1; if (s.lap && s.cAng != null) { a = s.cAng; hh = s.cH; } else if (s.free) { a = s.ang; hh = s.hgt; } else { a = (s.h || 0) + Math.PI + (s.oa || 0); hh = 3.6 + (s.oh || 0); w0 = Math.min(1, Math.abs(s.oa || 0) / 0.9); } s.rs = { a: a, h: hh, w: w0, t: performance.now() }; s.oa = 0; s.oh = 0; s.oT = 0; s.od = null; s.drag = null; s.free = false; s.lap = 0; s.pending = false; s.top = false; if (d.syncTop) d.syncTop(); };
           d.gearEl.parentElement.appendChild(rb); }
+        {                                                                     // 真上から見る(3D)ボタン + 画像で保存ボタン
+          const css = 'position:static;pointer-events:auto;z-index:4;background:rgba(30,41,59,.9);border:1px solid #38bdf8;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:800;color:#7dd3fc;white-space:nowrap';
+          const tbn = document.createElement('button'); tbn.type = 'button'; tbn.id = 'd3TopView'; tbn.style.cssText = css;
+          const sbn = document.createElement('button'); sbn.type = 'button'; sbn.id = 'd3TopSave'; sbn.style.cssText = css + ';display:none'; sbn.innerHTML = '<i class="fa-solid fa-camera"></i> 保存';
+          d.syncTop = () => { tbn.innerHTML = d.st.top ? '<i class="fa-solid fa-rotate-left"></i> 真上を戻す' : '<i class="fa-solid fa-arrows-up-to-line"></i> 真上'; sbn.style.display = d.st.top ? '' : 'none'; };
+          [tbn, sbn].forEach((b) => b.addEventListener('pointerdown', (e) => e.stopPropagation()));
+          tbn.onclick = (e) => { e.stopPropagation(); const s = d.st; s.top = !s.top; if (s.top) { s.lap = 0; s.pending = false; s.od = null; s.drag = null; } d.syncTop(); };
+          sbn.onclick = (e) => { e.stopPropagation(); d.snap = true; };     // 次のフレームを描いた直後に、PNGで保存する
+          d.syncTop(); d.gearEl.parentElement.appendChild(tbn); d.gearEl.parentElement.appendChild(sbn);
+        }
         d.onResize = () => { d.mw = 0; }; window.addEventListener('resize', d.onResize);
         d.avm.onclick = (e) => {                                              // タッチした場所: 駐車枠なら選ぶ + そのあたりをズーム
           if (!S || !AVM_LAST) return; const cv = d.avm, r = cv.getBoundingClientRect(), a = AVM_LAST;
@@ -24828,12 +24853,13 @@ window.SHOTOOLS={open:T.open,close:T.close,diag:diagRun,_PK:PK,_DG:DG,routeHtml:
     if(locked()!==want){try{orig()}catch(e){}}
     return locked()===want;
   }
-  function announce(){tx({t:'veh',locked:locked(),name:'AXION CORE'})}
+  function announce(){var o={t:'veh',locked:locked(),name:'AXION CORE'};try{if(window.__akDoors)o.doors=window.__akDoors()}catch(e){}tx(o)}
   function rx(m){
     if(!m||m.from!=='key'||seen[m.mid])return;seen[m.mid]=1;
     if(m.t==='hello'){announce();return}
     if(m.t==='cmd'&&m.action==='park'){if(window.__akPark)window.__akPark(m);else tx({t:'ack',cid:m.cid,ok:false,locked:locked(),reason:'この車は未対応です'});return}
     if(m.t==='cmd'&&m.action==='summon'){if(window.__akSummon)window.__akSummon(m);else tx({t:'ack',cid:m.cid,ok:false,locked:locked(),reason:'この車は未対応です'});return}
+    if(m.t==='cmd'&&m.action==='door'){if(window.__akDoor)window.__akDoor(m);else tx({t:'ack',cid:m.cid,ok:false,locked:locked(),reason:'この車は未対応です'});return}
     if(m.t==='cmd'&&m.action!=='lock'&&m.action!=='unlock'){tx({t:'ack',cid:m.cid,ok:false,locked:locked(),reason:'この操作には未対応です'});return}
     if(m.t==='cmd'){
       var want=m.action==='lock';
@@ -24849,6 +24875,32 @@ window.SHOTOOLS={open:T.open,close:T.close,diag:diagRun,_PK:PK,_DG:DG,routeHtml:
   if(orig){window.toggleVehicleLock=function(){var r=orig.apply(this,arguments);setTimeout(function(){tx({t:'state',locked:locked()})},0);return r}}
   window.__akTx=tx;window.__akRx=rx;window.__akNote=note;window.__akAnnounce=announce;
   announce();setInterval(announce,5000);
+})();
+</script>
+
+<script id="axionKeyDoors">
+/* AXION KEY のドア・トランク操作を受け取る追加分(既存の処理は変更していません) */
+(function(){
+  var PARTS=['fl','fr','sl','sr','tail'],NM={fl:'左前ドア',fr:'右前ドア',sl:'左うしろドア',sr:'右うしろドア',tail:'トランク'},last='';
+  function inPark(){try{return currentGear==='P'}catch(e){return true}}
+  function lockedNow(){try{return !!vehicleLocked}catch(e){return false}}
+  function snap(){var o={},s=(window.VanCar&&VanCar.state)||{};PARTS.forEach(function(k){o[k]=s[k]?1:0});return o}
+  function ack(m,ok,r){try{window.__akTx({t:'ack',cid:m.cid,ok:ok,locked:lockedNow(),reason:r||'',doors:snap()})}catch(e){}}
+  window.__akDoors=snap;
+  window.__akDoor=function(m){
+    var k=String(m.part||''),want=!!m.open;
+    if(PARTS.indexOf(k)<0){ack(m,false,'その部分は操作できません');return}
+    if(!window.VanCar||!VanCar.setDoor){ack(m,false,'この車は未対応です');return}
+    if(!inPark()){ack(m,false,'走行中はドアを操作できません（Pに入れてください）');return}
+    if(want&&lockedNow()){ack(m,false,'施錠中です。先に解錠してください');return}
+    var r=VanCar.setDoor(k,want);
+    if(!r.ok){ack(m,false,r.reason);return}
+    ack(m,true,'');
+    try{__akNote('AXION KEY：'+NM[k]+'を'+(want?'開けます':'閉めます'))}catch(e){}
+  };
+  /* 車の画面で開け閉めしたときも、キー側へ知らせる */
+  setInterval(function(){var j=JSON.stringify(snap());if(j===last)return;var first=(last==='');last=j;
+    if(!first){try{window.__akTx({t:'state',locked:lockedNow(),doors:JSON.parse(j)})}catch(e){}}},600);
 })();
 </script>
 
