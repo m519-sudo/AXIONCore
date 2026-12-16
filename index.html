@@ -16280,6 +16280,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       const V_F = 2.2, V_R = 1.2;                                         // 前進・バック(や慎重な動き)の速さ(m/秒)
       const START_PERP = { x: 188 / PXM, y: 198 / PXM, phi: -PI / 2 }; let START = START_PERP;         // 駐車場に入ってきた位置(右の通路の下・上向き)
       const WPS = [{ x: 150 / PXM, y: 88 / PXM, phi: PI }, { x: 104.5 / PXM, y: 100 / PXM, phi: PI / 2 }];   // 通り道の目印(上の通路を左へ・左の通路を下へ)
+      let AVMZ = null, AVM_D3 = false, AVM_LAST = null;                       // 3D画面の右側(上から見た図)のズーム: タッチした場所を拡大
       let AVM_W = 640, AVM_H = 459; const CAM_W = 256, CAM_H = 160;
       const WORLD_PX = 1280;                                              // 地面の絵の細かさ(横ピクセル)
       const K = WORLD_PX / W_M;
@@ -16343,9 +16344,9 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         q.dir = pr.dir; q.idx = i; return q;
       }
       const mod2pi = (a) => { a %= TWO; return a < 0 ? a + TWO : a; };
-      function dubins(s, e) {                                              // 前進だけで、いちばん短い「曲がる→まっすぐ→曲がる」
+      function dubins(s, e, RR) {                                              // 前進だけで、いちばん短い「曲がる→まっすぐ→曲がる」
         const x0 = s.x, y0 = -s.y, p0 = -s.phi, x1 = e.x, y1 = -e.y, p1 = -e.phi;   // 画面(下がプラス)→数学の向きに直す
-        const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) / R, th = mod2pi(Math.atan2(dy, dx));
+        const Rr = RR || R, dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) / Rr, th = mod2pi(Math.atan2(dy, dx));
         const a = mod2pi(p0 - th), b = mod2pi(p1 - th), sa = Math.sin(a), sb = Math.sin(b), ca = Math.cos(a), cb = Math.cos(b), cab = Math.cos(a - b);
         const c = []; let ps, t1, p;
         ps = 2 + d * d - 2 * cab + 2 * d * (sa - sb); if (ps >= 0) { t1 = Math.atan2(cb - ca, d + sa - sb); c.push({ w: 'LSL', t: mod2pi(-a + t1), p: Math.sqrt(ps), q: mod2pi(b - t1) }); }
@@ -16354,8 +16355,8 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         ps = -2 + d * d + 2 * cab - 2 * d * (sa + sb); if (ps >= 0) { p = Math.sqrt(ps); t1 = Math.atan2(ca + cb, d - sa - sb) - Math.atan2(2, p); c.push({ w: 'RSL', t: mod2pi(a - t1), p: p, q: mod2pi(b - t1) }); }
         if (!c.length) return null;
         c.sort((u, v) => (u.t + u.p + u.q) - (v.t + v.p + v.q));
-        const w = c[0], kk = (ch) => (ch === 'L' ? -1 : 1) / R;           // 数学のL(左回り)=画面では左折=k<0
-        const out = [{ len: w.t * R, k: kk(w.w[0]), dir: 1 }, { len: w.p * R, k: 0, dir: 1 }, { len: w.q * R, k: kk(w.w[2]), dir: 1 }];
+        const w = c[0], kk = (ch) => (ch === 'L' ? -1 : 1) / Rr;           // 数学のL(左回り)=画面では左折=k<0
+        const out = [{ len: w.t * Rr, k: kk(w.w[0]), dir: 1 }, { len: w.p * Rr, k: 0, dir: 1 }, { len: w.q * Rr, k: kk(w.w[2]), dir: 1 }];
         return out.filter((u) => u.len > 1e-6);
       }
 
@@ -16466,12 +16467,13 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       const methodName = (m) => (m === 'back' ? '後ろ向き駐車' : '前向き駐車');
       function guideText() {
         if (S.exit) return exitText();
+        if (MAN && MAN.on) return manText();
         const P = S.plan, rev = P && (P.method === 'back' || P.kind === 'para');
         switch (S.stage) {
           case 'scan': return 'カメラで駐車枠を認識しています…';
-          case 'pick': return '駐車したい場所をタッチしてください。青い枠が、駐車できる場所です。';
-          case 'method': return slotName() + 'に駐車します。駐車方法を選んでください。';
-          case 'ready': return slotName() + 'へ、' + (P && P.kind === 'para' ? '縦列駐車' : methodName(S.method)) + 'で駐車します。スタートを押してください。';
+          case 'pick': return '駐車したい場所をタッチしてください。青い枠が、駐車できる場所です。手動で駐車するときはシフトボタン(P/D/R)を押してください。案内つきで駐車するときは「アシスト」を押してください。';
+          case 'method': return slotName() + 'に駐車します。駐車方法を選んでください。「アシスト」(案内つき)や、シフトボタンでの手動でも駐車できます。';
+          case 'ready': return slotName() + 'へ、' + (P && P.kind === 'para' ? '縦列駐車' : methodName(S.method)) + 'で駐車します。スタートを押すと自動で駐車します。「アシスト」(案内つき)や、シフトボタンでの手動も選べます。';
           case 'A': return 'ドライブです。前進します。';
           case 'pA': case 'B': case 'pB': case 'C': return rev ? 'リバースに入ります。車両周辺を直接確認してください。' : 'ドライブです。前進します。';
           default: return '駐車が完了しました。出庫するときは「出庫」ボタンを押してください。';
@@ -16593,6 +16595,10 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           cam = { cx: o.cx + (f.cx - o.cx) * e, cy: o.cy + (f.cy - o.cy) * e, rot: o.rot + (f.rot - o.rot) * e, sc: o.sc + (f.sc - o.sc) * e };
           S.camRot = cam.rot;
         }
+        if (AVM_D3) {                                                           // タッチした場所へ、なめらかにズーム
+          if (AVMZ) { const ze = Math.min(1, (performance.now() - AVMZ.t0) / 260), e2 = 1 - Math.pow(1 - ze, 3), kz = (S.running || S.stage === 'done' || S.blend > 0) ? 1.7 : 2.4; cam = { cx: cam.cx + (AVMZ.x - cam.cx) * e2, cy: cam.cy + (AVMZ.y - cam.cy) * e2, rot: cam.rot, sc: cam.sc * (1 + (kz - 1) * e2) }; }
+          AVM_LAST = { cx: cam.cx, cy: cam.cy, rot: cam.rot, sc: cam.sc };
+        }
         g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#101418'; g.fillRect(0, 0, AVM_W, AVM_H);
         g.save(); g.translate(AVM_W / 2, AVM_H / 2); g.rotate(cam.rot); g.scale(cam.sc, cam.sc); g.translate(-cam.cx, -cam.cy);
         if (world) g.drawImage(world, 0, 0, W_M, H_M);
@@ -16610,12 +16616,13 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           const line = (a, b, col, dash) => { g.beginPath(); g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = 0.16; for (let s = a, first = true; s <= b + 1e-6; s += 0.15) { const u = poseAt(P, Math.min(s, b)); if (first) { g.moveTo(u.x, u.y); first = false; } else g.lineTo(u.x, u.y); } g.stroke(); g.setLineDash([]); };
           line(0, P.LA, 'rgba(226,232,240,.9)', [0.5, 0.35]); line(P.LA, P.LA + P.LB, 'var(--ac,#22d3ee)', []); line(P.LA + P.LB, P.total, '#34d399', []);
         }
-        exitMarks(g); try { manMarks(g); } catch (e) { /* 無視 */ }
+        exitMarks(g); try { manMarks(g); } catch (e) { /* 無視 */ } try { assistMarks(g); } catch (e) { /* 無視 */ }
         if (S.sel >= 0 && !(S.exit && !S.plan) && S.stage !== 'done' && S.stage !== 'scan') {      // 選んだ枠に、駐車したあとの車を透けて出す
           const o3 = S.opts[S.sel], gp = S.plan || (o3 && (o3.back || o3.front));
           if (gp) { const e = poseAt(gp, gp.total); g.save(); g.globalAlpha = S.running ? 0.3 : 0.55; drawCarIcon(g, e); g.restore(); }
         }
         drawCarIcon2(g, q);
+        try { assistFrontMarks(g); } catch (e) { /* 無視 */ }
         try { drawSensorsAvm(g, q); } catch (e) { /* 無視 */ }   // 駐車センサー
         g.restore();
         if (S.stage === 'scan') {                                       // 確認中のレーダー
@@ -16806,7 +16813,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       /* ---------- 画面の文字・ボタン ---------- */
       function ui() {
         $('apMsg').textContent = (S.notice ? S.notice + '\n' : '') + guideText();
-        const chip = { scan: 1, pick: 1, method: 2, ready: 2, A: 3, pA: 3, B: 3, pB: 3, C: 3, done: 4 }[S.stage];
+        const chip = { scan: 1, pick: 1, method: 2, ready: 2, A: 3, pA: 3, B: 3, pB: 3, C: 3, man: 3, done: 4 }[S.stage];
         for (let i = 1; i <= 4; i++) {
           const el = $('apStep' + i), on = i === chip, past = i < chip;
           el.className = 'flex-1 text-center text-[10px] font-bold py-1 rounded-lg border ' + (on ? 'bg-emerald-500 text-slate-950 border-emerald-300' : past ? 'bg-emerald-950 text-emerald-300 border-emerald-700' : 'bg-slate-900 text-slate-500 border-slate-700');
@@ -16819,6 +16826,8 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           b.disabled = !ok; b.style.opacity = ok ? '1' : '.35'; b.style.background = on ? 'rgba(var(--ac-rgb,34,211,238),.3)' : 'transparent'; b.style.outline = on ? '2px solid var(--ac,#22d3ee)' : 'none';
         });
         const bp = $('apT_para'); if (bp) { const on = inPara && S.methodBtn === 'parallel'; bp.disabled = !!S.exit; bp.style.opacity = S.exit ? '.35' : '1'; bp.style.background = on ? 'rgba(var(--ac-rgb,34,211,238),.3)' : 'transparent'; bp.style.outline = on ? '2px solid var(--ac,#22d3ee)' : 'none'; }
+        { const asOk = !S.exit && !!selOk, mnOk = !S.exit && (S.stage === 'pick' || S.stage === 'method' || S.stage === 'ready');
+          [['apT_assist', asOk], ['apT_manual', mnOk]].forEach(([id, ok]) => { const b = $(id); if (!b) return; b.disabled = !ok; b.style.opacity = ok ? '1' : '.35'; }); }
                 const b = $('apMain'), done = S.stage === 'done', go = S.stage === 'ready' || S.stage === 'xready', active = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0;
         b.textContent = done ? 'もう一度' : active ? (S.running ? '一時停止' : (S.hold ? '再スタート' : '再開')) : 'スタート';
         b.disabled = !(go || done || active);
@@ -16894,6 +16903,11 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
       const angDiff = (a, b) => { let d = a - b; while (d > PI) d -= TWO; while (d < -PI) d += TWO; return d; };
       function pickSlot(wx, wy) {                                           // 上から見た図をタッチして駐車枠を選ぶ
+        if (S && S.stage === 'man' && MAN && MAN.on && MAN.park && !MAN.as && !S.exit) {   // 手動の途中でも、アシスト用に枠を選べる
+          const j = SLOTS.findIndex((sl) => wx >= sl.x0 && wx <= sl.x1 && wy >= sl.y0 && wy <= sl.y1), o3 = j >= 0 ? S.opts[j] : null;
+          if (o3 && (o3.back || o3.front)) { S.sel = j; S.notice = SLOTS[j].id + '番を選びました。「アシスト」を押すと案内します'; S.noticeT = 3; if (window.uiFeedback) window.uiFeedback.ok(); }
+          return;
+        }
         if (!S || (S.stage !== 'pick' && S.stage !== 'method' && S.stage !== 'ready')) return;
         const i = SLOTS.findIndex((sl) => wx >= sl.x0 && wx <= sl.x1 && wy >= sl.y0 && wy <= sl.y1); if (i < 0) return;
         const o2 = S.opts[i];
@@ -16906,9 +16920,9 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           if (window.uiFeedback) window.uiFeedback.denied();
         }
       }
-      function drawAvmTo(cv) { const w0 = AVM_W, h0 = AVM_H; AVM_W = cv.width; AVM_H = cv.height; try { drawAvm(cv); } finally { AVM_W = w0; AVM_H = h0; } }
+      function drawAvmTo(cv) { const w0 = AVM_W, h0 = AVM_H; AVM_W = cv.width; AVM_H = cv.height; AVM_D3 = true; try { drawAvm(cv); } finally { AVM_W = w0; AVM_H = h0; AVM_D3 = false; } }
       function d3Result() {                                                 // 駐車した位置が白線の内側かどうか
-        const P = S.plan, fin = poseAt(P, P.total), sl = SLOTS[S.sel], body = carPoly(fin, 0);
+        const P = S.plan, fin = S.fin || poseAt(P, P.total), sl = SLOTS[S.sel], body = carPoly(fin, 0);
         const mn = (f) => Math.min.apply(null, body.map(f));
         const mL = mn((q) => q[0] - sl.x0), mR = mn((q) => sl.x1 - q[0]), mT = mn((q) => q[1] - sl.y0), mB = mn((q) => sl.y1 - q[1]);
         const alongX = Math.abs(Math.cos(fin.phi)) > Math.abs(Math.sin(fin.phi)), side = alongX ? [mT, mB] : [mL, mR], ends = alongX ? [mL, mR] : [mT, mB];
@@ -16941,6 +16955,8 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
       function d3Ghost(d, dt) {
         if (!d.gMove || !d.gEnd) return;
+        if (d.asFrame) d.asFrame.visible = false;
+        if (MAN && MAN.on && MAN.as && !MAN.as.dead && !MAN.as.done) { try { asGhost(d); } catch (e) { /* 無視 */ } return; }
         const O = (S.sel >= 0 && S.opts) ? S.opts[S.sel] : null, P = S.plan || (O ? (O.back || O.front) : null);
         const running = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0, prev = S.stage === 'method' || S.stage === 'ready' || S.stage === 'xready';
         if (!P || S.sel < 0 || !(running || prev)) { d.gMove.visible = false; d.gEnd.visible = false; d.gPlan = null; return; }
@@ -16956,12 +16972,14 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         if (d.gMove.visible && d.gMove.userData.spin) { const ds = d.gS - (d.gSp == null ? d.gS : d.gSp); d.gSp = d.gS; if (Math.abs(ds) < 3) d.gW = ((d.gW || 0) + ds * poseAt(P, d.gS).dir / 0.286) % (PI * 2); d.gMove.userData.spin(d.gW || 0); }
       }
       function closeD3() {
+        AVMZ = null;
         if (!D3) return; const d = D3; D3 = null; MAN = null; manPtr.acc = manPtr.brk = false;
         try { if (d.revOn) stopReverseChime(); } catch (e) { /* 無視 */ }
         cancelAnimationFrame(d.raf); window.removeEventListener('resize', d.onResize);
         try { if (d.sc) d.sc.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (d.rd) d.rd.dispose(); } catch (e) { /* 無視 */ }
         d.el.remove();
         if (S && S.running) S.running = false;
+        if (S && S.stage === 'man') { try { if (S.exit && REC) exitBegin(); else manRestart(); } catch (e) { /* 無視 */ } }   // 手動の途中で3Dを閉じたときは、最初にもどす
       }
       function d3Rebuild(d) {                                               // 駐車場が変わるたびに、地面・白線・とまっている車を作り直す
         const w = d.world;
@@ -17011,9 +17029,9 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           // 駐車が終わったら、少し待ってから一周
           if (S.stage === 'done' && st.prev !== 'done' && !S.exit) { try { st.res = d3Result(); } catch (e) { st.res = null; } st.pending = true; st.doneAt = now; }
           st.prev = S.stage;
-          if (st.pending && now - st.doneAt > 1400) { st.pending = false; st.lap = 1; st.t0 = now; st.a0 = st.h + PI; }
+          if (st.pending && now - st.doneAt > 1400) { st.pending = false; st.lap = 1; st.t0 = now; st.a0 = q.phi; st.sw = TWO; st.dur = 14000; }   // 一周して、最後は車の正面(まっすぐ前)で止まる
           // 枠の色
-          const pickStage = S.stage === 'pick' || S.stage === 'method' || S.stage === 'ready';
+          const pickStage = S.stage === 'pick' || S.stage === 'method' || S.stage === 'ready' || (S.stage === 'man' && !S.exit);
           SLOTS.forEach((sl, i) => {
             const e = d.slots[i], o2 = S.opts[i], ok = !!(o2 && (o2.back || o2.front)), sel = i === S.sel, started = !S.exit && sel && S.stage !== 'scan' && S.stage !== 'pick';
             e.blue.visible = (pickStage && ok) || started; e.fill.visible = started;
@@ -17022,10 +17040,10 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           // カメラ
           const cam = d.cam, DD = 7, HH = 3.6;
           if (st.lap) {
-            const u = Math.min(1, (now - st.t0) / 14000), e = u * u * (3 - 2 * u), wgt = Math.min(1, (now - st.t0) / 1500), ang = st.a0 + e * TWO;
+            const u = Math.min(1, (now - st.t0) / (st.dur || 14000)), e = u * u * (3 - 2 * u), ang = st.a0 + e * (st.sw || TWO);
             cam.position.set(cx + Math.cos(ang) * DD, HH + 1.6 * Math.sin(u * PI), cy + Math.sin(ang) * DD);
-            cam.lookAt(cx + Math.cos(st.h) * 2.2 * (1 - wgt), 0.6 + 0.1 * wgt, cy + Math.sin(st.h) * 2.2 * (1 - wgt));
-            if (u >= 1) { st.lap = 0; st.free = true; st.ang = st.a0 + TWO; st.hgt = HH; }
+            cam.lookAt(cx, 0.7, cy);
+            st.cAng = ang; st.cH = HH + 1.6 * Math.sin(u * PI); if (u >= 1) { st.lap = 0; st.free = true; st.ang = st.a0 + (st.sw || TWO); st.hgt = HH; }
           } else if (st.free) {
             cam.position.set(cx + Math.cos(st.ang) * DD, st.hgt, cy + Math.sin(st.ang) * DD); cam.lookAt(cx, 0.7, cy);
           } else {
@@ -17033,13 +17051,15 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
               const oa = st.oa || 0, oh = st.oh || 0;
               // コーナリングビュー中は車体の左側へ約29度回り込み、参考画像に近い斜め視点にする
               const CV = cvm(), viewSteer = (CV && CV.gear === 'R') ? -CV.wh : (CV ? CV.wh : 0); const leftView = (CV && CV.corn && !CV.auto && CV.gear !== 'R') ? (viewSteer < 0 ? 0.5 : -0.5) : 0;
-              const ang = st.h + PI + oa + leftView, w = Math.min(1, Math.abs(oa) / 0.9);
-              cam.position.set(cx + Math.cos(ang) * DD, HH + oh, cy + Math.sin(ang) * DD); cam.lookAt(cx + Math.cos(st.h) * 2.2 * (1 - w), 0.6 + 0.1 * w, cy + Math.sin(st.h) * 2.2 * (1 - w)); }
+              let ang = st.h + PI + oa + leftView, w = Math.min(1, Math.abs(oa) / 0.9), chh = HH + oh;
+              if (st.rs) { const ru = Math.min(1, (now - st.rs.t) / 1300), re = ru * ru * (3 - 2 * ru); ang = st.rs.a + angDiff(st.h + PI + leftView, st.rs.a) * re; chh = st.rs.h + (HH - st.rs.h) * re; w = st.rs.w * (1 - re); if (ru >= 1) st.rs = null; }
+              cam.position.set(cx + Math.cos(ang) * DD, chh, cy + Math.sin(ang) * DD); cam.lookAt(cx + Math.cos(st.h) * 2.2 * (1 - w), 0.6 + 0.1 * w, cy + Math.sin(st.h) * 2.2 * (1 - w)); }
           }
           if (S.exit && S.tf && typeof THREE !== 'undefined') { try { if (!d.tfCar) { d.tfCar = simpleCar(new THREE.Color('#f59e0b')); d.sc.add(d.tfCar); } d.tfCar.visible = true; d.tfCar.position.set(S.tf.x, 0, S.tf.y); d.tfCar.rotation.y = -S.tf.phi; } catch (e) { /* 無視 */ } } else if (d.tfCar) d.tfCar.visible = false;
           try { manFrame(d, dt, cam); } catch (e) { /* 無視 */ }
           d.rd.render(d.sc, cam);
           if (d.avm.width > 10) drawAvmTo(d.avm);
+          if (d.zb) d.zb.style.display = AVMZ ? 'block' : 'none';
           // 文字・ギア・ボタン
           const active = ['A', 'pA', 'B', 'pB', 'C'].indexOf(S.stage) >= 0;
           const gear = (MAN && MAN.on) ? MAN.gear : S.exit ? ((S.stage === 'done' || !active) ? 'P' : (dirSign < 0 ? 'R' : 'D')) : (S.stage === 'done' ? 'P' : (!active ? 'P' : ((rev && S.stage !== 'A') ? 'R' : 'D')));
@@ -17059,7 +17079,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         const el = document.createElement('div'); el.id = 'd3Root';
         el.style.cssText = 'position:fixed;inset:0;z-index:99000;background:#0b1220;color:#eef2f8;display:flex;touch-action:none;overflow:hidden';
         el.innerHTML = '<div id="d3Main" style="position:relative;flex:1.9 1 0;min-width:0;min-height:0;overflow:hidden"><div id="d3Ldg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;z-index:1">3Dの車を準備しています…</div>'
-          + '<div style="position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none"><span style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;color:#34d399;white-space:nowrap">Aegis Parking<span id="d3Gear" style="pointer-events:auto;cursor:pointer;min-width:26px;text-align:center;background:rgba(0,0,0,.55);border:1px solid #475569;border-radius:8px;padding:1px 6px;font-size:14px;color:#fbbf24">P</span></span>'
+          + '<div style="position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none"><span style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;color:#34d399;white-space:nowrap">Aegis Parking<span id="d3Gear" style="pointer-events:auto;cursor:pointer;min-width:26px;text-align:center;background:rgba(0,0,0,.55);border:1px solid #475569;border-radius:8px;padding:1px 6px;font-size:14px;color:#fbbf24">P</span><button type="button" id="d3As" aria-label="駐車アシスト" style="pointer-events:auto;display:flex;align-items:center;gap:4px;background:rgba(30,41,59,.9);border:1px solid #fde047;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900;color:#fde047;white-space:nowrap"><i class="fa-solid fa-wand-magic-sparkles"></i>アシスト</button></span>'
           + '<span style="display:flex;gap:6px;pointer-events:auto"><button type="button" id="d3Snd" data-apd-label="1" style="background:rgba(30,41,59,.9);border:1px solid #475569;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;color:#cbd5e1">完了音①</button><button type="button" id="d3Reset" style="background:rgba(30,41,59,.9);border:1px solid #475569;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;color:#cbd5e1">別の駐車場</button><button type="button" id="d3X" style="background:rgba(30,41,59,.9);border:1px solid #475569;border-radius:10px;padding:6px 12px;font-size:11px;font-weight:700;color:#e2e8f0">閉じる</button></span></div>'
           + '<div id="d3Msg" style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 50px);z-index:3;max-width:560px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.62);font-size:13px;font-weight:800;line-height:1.5;pointer-events:none"></div></div>'
           + '<div id="d3Side" style="position:relative;flex:1 1 0;min-width:0;min-height:0;background:#101418"><canvas id="d3Avm" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div style="position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 6px);background:rgba(0,0,0,.55);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700;color:#94a3b8;pointer-events:none">上から見た図</div></div>';
@@ -17069,12 +17089,21 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         el.querySelector('#d3X').onclick = () => closeD3();
         el.querySelector('#d3Snd').onclick = () => window.apDoneSet(doneSel() % 3 + 1); apDoneUI();
         el.querySelector('#d3Reset').onclick = () => { if (S && S.running) S.running = false; newGame(); };
+        { const ab = el.querySelector('#d3As'); if (ab) { ab.addEventListener('pointerdown', (e) => e.stopPropagation()); ab.onclick = (e) => { e.stopPropagation(); window.apAssist(); }; } }   // ギアの横の「アシスト」ボタン
         { const rb = document.createElement('button'); rb.type = 'button'; rb.id = 'd3CamReset'; rb.innerHTML = '<i class="fa-solid fa-camera-rotate"></i> カメラリセット';
-          rb.style.cssText = 'position:static;z-index:4;background:rgba(30,41,59,.9);border:1px solid #38bdf8;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:800;color:#7dd3fc;white-space:nowrap';
-          rb.onclick = (e) => { e.stopPropagation(); const s = d.st; s.oa = 0; s.oh = 0; s.oT = 0; s.od = null; s.drag = null; s.free = false; s.lap = 0; };
+          rb.style.cssText = 'position:static;pointer-events:auto;z-index:4;background:rgba(30,41,59,.9);border:1px solid #38bdf8;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:800;color:#7dd3fc;white-space:nowrap';
+          rb.addEventListener('pointerdown', (e) => e.stopPropagation()); rb.onclick = (e) => { e.stopPropagation(); const s = d.st; let a, hh, w0 = 1; if (s.lap && s.cAng != null) { a = s.cAng; hh = s.cH; } else if (s.free) { a = s.ang; hh = s.hgt; } else { a = (s.h || 0) + Math.PI + (s.oa || 0); hh = 3.6 + (s.oh || 0); w0 = Math.min(1, Math.abs(s.oa || 0) / 0.9); } s.rs = { a: a, h: hh, w: w0, t: performance.now() }; s.oa = 0; s.oh = 0; s.oT = 0; s.od = null; s.drag = null; s.free = false; s.lap = 0; s.pending = false; };
           d.gearEl.parentElement.appendChild(rb); }
         d.onResize = () => { d.mw = 0; }; window.addEventListener('resize', d.onResize);
-        d.avm.onclick = (e) => { if (!S) return; const cv = d.avm, r = cv.getBoundingClientRect(), w0 = AVM_W, h0 = AVM_H; AVM_W = cv.width; AVM_H = cv.height; const o = overviewCam(); AVM_W = w0; AVM_H = h0; pickSlot(((e.clientX - r.left) / r.width * cv.width - cv.width / 2) / o.sc + o.cx, ((e.clientY - r.top) / r.height * cv.height - cv.height / 2) / o.sc + o.cy); };
+        d.avm.onclick = (e) => {                                              // タッチした場所: 駐車枠なら選ぶ + そのあたりをズーム
+          if (!S || !AVM_LAST) return; const cv = d.avm, r = cv.getBoundingClientRect(), a = AVM_LAST;
+          const sx = ((e.clientX - r.left) / r.width * cv.width - cv.width / 2) / a.sc, sy = ((e.clientY - r.top) / r.height * cv.height - cv.height / 2) / a.sc, c = Math.cos(a.rot), s = Math.sin(a.rot);
+          const wx = a.cx + sx * c + sy * s, wy = a.cy - sx * s + sy * c;
+          pickSlot(wx, wy);
+          if (AVMZ) { AVMZ.x = wx; AVMZ.y = wy; } else AVMZ = { x: wx, y: wy, t0: performance.now() };
+        };
+        { const zb = document.createElement('button'); zb.type = 'button'; zb.textContent = '全体に戻す'; zb.style.cssText = 'position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);display:none;z-index:4;background:rgba(30,41,59,.92);border:1px solid #38bdf8;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:800;color:#7dd3fc';
+          zb.onclick = (e) => { e.stopPropagation(); AVMZ = null; }; zb.addEventListener('pointerdown', (e) => e.stopPropagation()); d.side.appendChild(zb); d.zb = zb; }
         const cvs = d.main;
         cvs.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; if (!d.st.free) { if (!d.st.lap) d.st.od = { x: e.clientX, y: e.clientY }; return; } d.st.drag = { x: e.clientX, y: e.clientY }; });
         cvs.addEventListener('pointermove', (e) => { const o = d.st.od; if (o) { d.st.oa = Math.max(-PI, Math.min(PI, (d.st.oa || 0) - (e.clientX - o.x) * 0.008)); d.st.oh = Math.max(-1.8, Math.min(6, (d.st.oh || 0) + (e.clientY - o.y) * 0.02)); d.st.oT = performance.now(); d.st.od = { x: e.clientX, y: e.clientY }; return; } const g = d.st.drag; if (!g) return; d.st.ang -= (e.clientX - g.x) * 0.008; d.st.hgt = Math.max(1.2, Math.min(10, d.st.hgt + (e.clientY - g.y) * 0.02)); d.st.drag = { x: e.clientX, y: e.clientY }; });
@@ -17126,6 +17155,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       const manPtr = { acc: false, brk: false };
       function curQ() {                                                       // いまの車の位置(手動のときは手動の位置)
         if (MAN && MAN.on) return { x: MAN.x, y: MAN.y, phi: MAN.phi, dir: MAN.gear === 'R' ? -1 : 1 };
+        if (S.fin && S.stage === 'done' && !S.plan) return S.fin;            // 手動で駐車した場所
         const P = S.plan; return P ? poseAt(P, S.s) : p0();
       }
       function manDelta() { return MAN ? Math.max(-MAN_FMAX, Math.min(MAN_FMAX, MAN.wh / MAN_RATIO * PI / 180)) : 0; }   // 前輪の切れ角(右=プラス)
@@ -17161,26 +17191,69 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
       function manText() {
         const M = MAN;
+        if (M.as) return assistText();
         if (S.tf) return S.tf.side + 'から車が来ています。ブレーキを踏んだまま、通過するまで待ってください。';
-        if (M.done) return '出庫が完了しました。まわりの安全を確認して、発進してください。';
+        if (M.done) return S.exit ? '出庫が完了しました。まわりの安全を確認して、発進してください。' : '駐車が完了しました。';
         if (M.gear === 'R') return 'リバースです。後ろを直接確認してください。';
-        if (M.gear === 'D') return 'ドライブです。ハンドルとペダルで出庫してください。';
-        return M.gear === 'P' ? 'パーキングです。シフトボタンを押すとドライブになります。' : 'ニュートラルです。';
+        if (M.gear === 'D') return S.exit ? 'ドライブです。ハンドルとペダルで出庫してください。' : 'ドライブです。ハンドルとペダルで、手動で駐車してください。';
+        return M.gear === 'P' ? (S.exit ? 'パーキングです。シフトボタンを押すとドライブになります。' : 'パーキングです。シフトボタンを押すとドライブになります。駐車枠に停めてからPに入れると、駐車が完了します。') : 'ニュートラルです。';
       }
       function manStart() {
         if (!S) return false;
+        let parking = false;                                                    // 駐車を手動でやる(出庫ではない)
         if (!S.exit) {
-          if (S.stage === 'done' && REC) { if (!exitBegin()) return false; }
-          else { S.notice = '駐車したあとの「出庫サポート」で、手動出庫が使えます'; S.noticeT = 3; return false; }
+          if (S.stage === 'done') {
+            if (REC) { if (!exitBegin()) return false; }
+            else { S.notice = '駐車が終わっています。出庫するときは「出庫」ボタンを押してください'; S.noticeT = 3; return false; }
+          } else if (S.stage === 'scan') { S.notice = '駐車枠を認識しています。少しお待ちください'; S.noticeT = 2.5; return false; }
+          else parking = true;
         }
-        if (S.running) { S.notice = '自動で動いています。一時停止してからシフトを切り替えてください'; S.noticeT = 3; return false; }
+        if (S.running) {
+          if (!parking) { S.notice = '自動で動いています。一時停止してからシフトを切り替えてください'; S.noticeT = 3; return false; }
+          S.running = false; try { stopReverseChime(); } catch (e) { /* 無視 */ }   // 自動駐車の途中でも、シフトを押せば止まって手動に切り替わる
+        }
         if (S.stage === 'done') return false;
         const q = curQ();
-        MAN = { on: true, x: q.x, y: q.y, phi: q.phi, v: 0, wh: 0, gear: 'D', thr: 0, brk: 0, drag: false, done: false, tfCount: 0, tfT: 0, tfArmed: false, pred: null, corn: false };
+        let g = 'D'; if (parking && S.plan) { const nq = poseAt(S.plan, Math.min(S.plan.total, S.s + 0.02)); if (nq.dir < 0) g = 'R'; }   // 自動の途中から切り替えたら、次に動く向きのギアから
+        MAN = { on: true, x: q.x, y: q.y, phi: q.phi, v: 0, wh: 0, gear: g, thr: 0, brk: 0, drag: false, done: false, tfCount: 0, tfT: 0, tfArmed: false, pred: null, corn: false, park: parking };
+        if (parking) S.fin = null;
         S.plan = null; S.stage = 'man'; S.hold = false; S.sw = 0; S.s = 0; S.tf = null; S.tfPassed = false; S.blend = 1; S.running = false; S.wh = 0; XMENU = false;
         try { xUi(); } catch (e) { /* 無視 */ }
         chime('navChime'); spoken = ''; say(manText());
         return true;
+      }
+      function manRestart() {                                                   // 手動をやめて、同じ駐車場(車の配置はそのまま)を最初からやり直す
+        const f = S ? { occ: S.occ.slice(), cols: S.cols.slice() } : null;
+        MAN = null; manPtr.acc = manPtr.brk = false;
+        try { if (f) window.__apForce = f; S = makeScenario(LOT); } finally { window.__apForce = null; }
+        spoken = ''; last = 0; buildWorld(); say(guideText());
+      }
+      function manParkDone(si) {                                                // 手動で駐車できた: 結果を出して、出庫サポート用に場所を記録
+        const M = MAN, sl = SLOTS[si];
+        S.sel = si; S.fin = { x: M.x, y: M.y, phi: M.phi, dir: 1 };
+        const axis = (sl.x1 - sl.x0) > (sl.y1 - sl.y0) ? 0 : PI / 2; let ph = M.phi;   // 出庫の計算のために、枠の向きに近いときだけ、向きを枠にそろえて記録する
+        [axis, axis + PI].forEach((a) => { if (Math.abs(angN(M.phi - a)) < 0.35) ph = angN(a); });
+        const n = outN(sl), fwd = Math.cos(ph) * n[0] + Math.sin(ph) * n[1] > 0;      // 車の頭が出口を向いていたら「バックで入れた」
+        REC = { lot: LOT, occ: S.occ.slice(), cols: S.cols.slice(), sel: si, id: sl.id, method: LOT === 'para' ? 'para' : (fwd ? 'back' : 'front'), fin: { x: M.x, y: M.y, phi: ph }, t: Date.now() };
+        recSave();
+        MAN = null; manPtr.acc = manPtr.brk = false; S.running = false; S.plan = null; S.tf = null; S.stage = 'done';
+        try { stopReverseChime(); } catch (e) { /* 無視 */ }
+        try { playDone(doneSel()); } catch (e) { /* 無視 */ }
+        S.notice = '駐車した場所を記録しました'; S.noticeT = 4; spoken = ''; say(guideText());
+        setTimeout(() => autoGear('P'), 2500); setTimeout(() => APB.stop(true), 5500);
+      }
+      function manParkStep() {                                                  // 手動駐車: 枠の中に停めて、Pに入れたら完了
+        const M = MAN; if (!M || M.done) return;
+        const cc = CAR_LEN / 2 - REAR_OH, cx = M.x + Math.cos(M.phi) * cc, cy = M.y + Math.sin(M.phi) * cc;
+        let si = -1; for (let i = 0; i < SLOTS.length; i++) { const sl = SLOTS[i]; if (cx >= sl.x0 && cx <= sl.x1 && cy >= sl.y0 && cy <= sl.y1) { si = i; break; } }
+        if (Math.abs(M.v) >= 0.05) { M.hint = false; return; }
+        if (M.gear === 'P') {
+          if (si >= 0) { manParkDone(si); return; }
+          if (!M.pWarn) { M.pWarn = true; S.notice = '駐車枠に入っていません。ドライブに入れて、枠の中に停めてください'; S.noticeT = 3.5; chime('navChime'); }
+          return;
+        }
+        M.pWarn = false;
+        if (si >= 0 && !M.hint) { M.hint = true; S.notice = '枠に入りました。位置を確認して、シフトを長押し(P)すると駐車が完了します'; S.noticeT = 4; }
       }
       function manShift(long) {
         if (!MAN || !MAN.on) { manStart(); return; }
@@ -17199,6 +17272,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         const M = MAN;
         if (S.noticeT > 0) { S.noticeT -= dt; if (S.noticeT <= 0) S.notice = ''; }
         tfStep(dt);
+        if (M.as) { asStep(M, dt); if (MAN !== M) return; }
         M.thr += ((manPtr.acc ? 1 : 0) - M.thr) * Math.min(1, dt * 7); M.brk += ((manPtr.brk ? 1 : 0) - M.brk) * Math.min(1, dt * 14);
         const dir = M.gear === 'D' ? 1 : M.gear === 'R' ? -1 : 0;
         if (dir === 0) { M.v *= Math.max(0, 1 - (M.gear === 'P' ? 7 : 0.8) * dt); if (Math.abs(M.v) < 0.02) M.v = 0; }
@@ -17207,6 +17281,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           if (M.brk > 0.05) s = Math.max(0, s - (2 + 7 * M.brk) * dt);
           else if (M.thr > 0.05) { const tg = Math.max(MAN_CREEP, vm * M.thr); s = s < tg ? Math.min(tg, s + (0.7 + 2 * M.thr) * dt) : Math.max(tg, s - 1.2 * dt); }
           else s = s < MAN_CREEP ? Math.min(MAN_CREEP, s + 0.6 * dt) : Math.max(MAN_CREEP, s - 0.9 * dt);
+          if (M.as) s = asSpeed(M, s, dt);
           {   // 自動ストップ
             const sd = s * s / 10, fr = manFree(M, MAN_MARGIN, sd + 0.9);
             if (!M.blk && fr < sd + 0.05) {
@@ -17217,48 +17292,79 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           }
           M.v = s * dir;
         }
-        if (!M.drag && Math.abs(M.v) > 0.3 && M.wh !== 0) { const r = Math.min(Math.abs(M.wh), (40 + 50 * Math.abs(M.v)) * dt); M.wh -= Math.sign(M.wh) * r; }   // 走っているときは、ハンドルが少しもどる
+        if (!M.drag && !M.as && Math.abs(M.v) > 0.3 && M.wh !== 0) { const r = Math.min(Math.abs(M.wh), (40 + 50 * Math.abs(M.v)) * dt); M.wh -= Math.sign(M.wh) * r; }   // 走っているときは、ハンドルが少しもどる
         S.wh = M.wh;
         const k = Math.tan(manDelta()) / CAR_L, ds = M.v * dt;
         if (ds !== 0) {
           const nphi = M.phi + ds * k, mid = (M.phi + nphi) / 2, nx = M.x + ds * Math.cos(mid), ny = M.y + ds * Math.sin(mid);
           if (manHit(nx, ny, nphi)) { if (Math.abs(M.v) > 0.25) { S.notice = '接触しそうなので止まりました。ハンドルを切り直してください'; S.noticeT = 2.5; try { playBeepSound('navChime'); } catch (e) { /* 無視 */ } } M.v = 0; }
-          else { M.x = nx; M.y = ny; M.phi = nphi; }
+          else { M.x = nx; M.y = ny; M.phi = nphi; if (M.as) M.as.sd += Math.abs(ds); }
         }
         S.running = Math.abs(M.v) > 0.05;
+        if (!S.exit) { if (!M.as) manParkStep(); return; }                                   // 手動駐車は、枠に入ってPに入れたら完了
         // 出口が近づいたら、横から車が来る / 完全に出たら完了
         const sl = SLOTS[S.sel], outs = carPoly({ x: M.x, y: M.y, phi: M.phi }, 0).map((p) => outD(sl, p[0], p[1])), mx = Math.max.apply(null, outs), mn = Math.min.apply(null, outs);
         if (!M.tfArmed && mx > -0.6 && Math.abs(M.v) > 0.01) { M.tfArmed = true; manTf(); M.tfT = 14; }
         else if (M.tfArmed && !S.tf && mn < 0.4 && M.tfCount < 3) { M.tfT -= dt; if (M.tfT <= 0) { manTf(); M.tfT = 14; } }
         if (!M.done && mn > 0.15) { M.done = true; REC = null; recSave(); try { playDone(doneSel()); apExitUI(); } catch (e) { /* 無視 */ } spoken = ''; say(manText()); }
       }
-      function manPredict(M) {                                                  // いまのハンドルのまま進む・下がるとき、車の角が通る線
+      /* ---- 線をなめらかにする(曲がり角のギザギザを取って、ちゃんとした1本の線にする) ---- */
+      function lineSmooth(pts, r) {                                           // 前後 r 点ぶんの重み付き平均でなめらかに(はしっこは動かさない)
+        const n = pts.length; if (n < 3) return pts.slice();
+        const sg = r / 2, w = []; let ws = 0;
+        for (let j = -r; j <= r; j++) { const v = Math.exp(-(j * j) / (2 * sg * sg)); w.push(v); ws += v; }
+        const at = (i) => {
+          if (i < 0) { const m = Math.min(n - 1, -i); return [2 * pts[0][0] - pts[m][0], 2 * pts[0][1] - pts[m][1]]; }
+          if (i > n - 1) { const m = Math.max(0, 2 * (n - 1) - i); return [2 * pts[n - 1][0] - pts[m][0], 2 * pts[n - 1][1] - pts[m][1]]; }
+          return pts[i];
+        };
+        const out = [];
+        for (let i = 0; i < n; i++) { let x = 0, y = 0; for (let j = -r; j <= r; j++) { const q = at(i + j), v = w[j + r]; x += q[0] * v; y += q[1] * v; } out.push([x / ws, y / ws]); }
+        out[0] = pts[0].slice(0, 2); out[n - 1] = pts[n - 1].slice(0, 2);
+        return out;
+      }
+      function lineResample(pts, m) {                                         // 道のり(長さ)が等間隔になるように、点を打ち直す
+        const n = pts.length; if (n < 2) return pts.slice();
+        const cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        const tot = cum[n - 1]; if (tot < 1e-6) return pts.slice();
+        const out = []; let j = 0;
+        for (let i = 0; i < m; i++) {
+          const d = tot * i / (m - 1); while (j < n - 2 && cum[j + 1] < d) j++;
+          const seg = (cum[j + 1] - cum[j]) || 1, t = Math.max(0, Math.min(1, (d - cum[j]) / seg));
+          out.push([pts[j][0] + (pts[j + 1][0] - pts[j][0]) * t, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * t]);
+        }
+        return out;
+      }
+      function manPredict(M) {                                                  // いまのハンドルのまま進む・下がるとき、車の角が通る線(なめらかな線にして返す)
         M = M || MAN;
-        const dir = (M.gear === 'R') ? -1 : 1, dl = Math.max(-MAN_FMAX, Math.min(MAN_FMAX, M.wh / MAN_RATIO * PI / 180)), k = Math.tan(dl) / CAR_L, ds = 0.25 * dir, poses = [[M.x, M.y, M.phi]];
+        const dir = (M.gear === 'R') ? -1 : 1, dl = Math.max(-MAN_FMAX, Math.min(MAN_FMAX, M.wh / MAN_RATIO * PI / 180)), k = Math.tan(dl) / CAR_L, STEP = 0.1, N = 72, poses = [[M.x, M.y, M.phi]];
         let planned = false;
-        if (M.auto && S && S.plan) {             // 自動: はじめから決まっている走行ルートの通りに、全部の線を描く(ルートの曲がり目では線も曲がる)
+        if (M.auto && S && S.plan) {             // 自動: はじめから決まっている走行ルートの通りに、全部の線を描く(細かく刻んで、曲がり目もなめらかに)
           const P = S.plan, pp = [];
-          for (let i = 0; i <= 28; i++) { const sv = Math.min(P.total, S.s + 0.05 + i * 0.25), q = poseAt(P, sv); if ((q.dir < 0 ? -1 : 1) !== dir) break; pp.push([q.x, q.y, q.phi]); if (sv >= P.total) break; }
+          for (let i = 0; i <= N; i++) { const sv = Math.min(P.total, S.s + 0.05 + i * STEP), q = poseAt(P, sv); if ((q.dir < 0 ? -1 : 1) !== dir) break; pp.push([q.x, q.y, q.phi]); if (sv >= P.total) break; }
           if (pp.length > 1) { poses.length = 0; pp.forEach((u) => poses.push(u)); planned = true; }
         }
-        if (!planned) { let x = M.x, y = M.y, ph = M.phi;   // 手動: いまのハンドル角のまま進む、なめらかなカーブ
-          for (let i = 0; i < 28; i++) { const np = ph + ds * k, m = (ph + np) / 2; x += ds * Math.cos(m); y += ds * Math.sin(m); ph = np; poses.push([x, y, ph]); } }
+        if (!planned) { let x = M.x, y = M.y, ph = M.phi; const ds = STEP * dir;   // 手動: いまのハンドル角のまま進む、なめらかなカーブ
+          for (let i = 0; i < N; i++) { const np = ph + ds * k, m = (ph + np) / 2; x += ds * Math.cos(m); y += ds * Math.sin(m); ph = np; poses.push([x, y, ph]); } }
         const corner = (a, lat) => poses.map((p) => [p[0] + Math.cos(p[2]) * a - Math.sin(p[2]) * lat, p[1] + Math.sin(p[2]) * a + Math.cos(p[2]) * lat]);
+        const tidy = (pts, back) => {            // ① なめらかにする ② (ドライブのオレンジ線だけ)後ろから出ているように少し手前から始める ③ 長さが等間隔になるように打ち直す
+          const sm = lineSmooth(pts, 6);
+          if (back) sm.unshift([sm[0][0] - Math.cos(poses[0][2]) * back, sm[0][1] - Math.sin(poses[0][2]) * back]);
+          return lineResample(sm, 48);
+        };
         const hw = CAR_W / 2 + 0.02, af = CAR_L + FRONT_OH, ar = -REAR_OH;
-        const lead = dir > 0 ? [corner(af, hw), corner(af, -hw)] : [corner(ar, hw), corner(ar, -hw)];
+        const lead = dir > 0 ? [tidy(corner(af, hw)), tidy(corner(af, -hw))] : [tidy(corner(ar, hw)), tidy(corner(ar, -hw))];
         let swing;
-        if (dir > 0) {   // ドライブ: ハンドルを切った側の後ろから(右に切れば右の後ろ、左に切れば左の後ろ)、曲がる向きへ伸びるオレンジ線。後ろから出ているのが見えるよう、少しだけ後ろから始める
-          swing = corner(ar, (k < 0 ? -1 : 1) * (hw + 0.05));
-          swing[0] = [swing[0][0] - Math.cos(poses[0][2]) * 0.45, swing[0][1] - Math.sin(poses[0][2]) * 0.45];
-        } else swing = corner(af, -Math.sign(k) * hw);   // リバース: これまでどおり
-        const center = corner((af + ar) / 2, 0);   // center: 車の真ん中が、これからどう動くかの線
+        if (dir > 0) swing = tidy(corner(ar, (k < 0 ? -1 : 1) * (hw + 0.05)), 0.45);   // ドライブ: ハンドルを切った側の後ろから、曲がる向きへ伸びるオレンジ線
+        else swing = tidy(corner(af, -(k < 0 ? -1 : 1) * hw));                        // リバース: 切った側と反対の前の角(まっすぐのときも、ちゃんと線が出る)
+        const center = tidy(corner((af + ar) / 2, 0));   // center: 車の真ん中が、これからどう動くかの線
         return { lead: lead, swing: swing, center: center };
       }
       function manMarks(g) {                                                    // 上から見た図: コーナリングビューの線
         const C = cvm(); if (!C || !C.corn) return; C.pred = manPredict(C);
-        const st = (pts, col) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.strokeStyle = col; g.lineWidth = 0.14; g.lineCap = 'round'; g.setLineDash([]); g.stroke(); };
+        const st = (pts, col, w) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.strokeStyle = col; g.lineWidth = w || 0.14; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([]); g.stroke(); };
         const lc = C.auto ? '#4ade80' : '#ffd400';   // 手動は黄色(白い線なし)、自動は緑+白い線
-        g.save(); st(C.pred.lead[0], lc); st(C.pred.lead[1], lc); if (!C.auto || Math.abs(C.wh) >= 30) st(C.pred.swing, '#ff7a00'); if (C.auto) st(C.pred.center, 'rgba(255,255,255,.92)'); g.restore();
+        g.save(); st(C.pred.lead[0], lc); st(C.pred.lead[1], lc); if (!C.auto || Math.abs(C.wh) >= 30) st(C.pred.swing, '#ff7a00', 0.16); if (C.auto) st(C.pred.center, 'rgba(255,255,255,.92)'); g.restore();
       }
       function drawCarIcon2(g, q) {                                             // 床下透過のときは、車をうすくして、タイヤ・車軸・枠線を見せる
         const cz = cvmCorn();   // コーナリングビュー: アラウンドビューは、車ぜんぶを透かす(はっきり残す部分はなし)
@@ -17277,7 +17383,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
 
       /* ---- 3D側: 地面の警告 / 予想線 / 床下 / 下のバー ---- */
       function mkRibbon(sc, color) {
-        const max = 29, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(max * 6), 3));
+        const max = 60, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(max * 6), 3));
         const idx = []; for (let i = 0; i < max - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx);
         const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }));
         m.frustumCulled = false; m.renderOrder = 8; m.visible = false; m.userData.max = max; sc.add(m); return m;
@@ -17409,7 +17515,7 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           + '<div style="flex:1;min-width:0;text-align:center;color:#cbd5e1;font:800 12px/1.4 sans-serif"><div id="d3Mg" style="font-size:30px;line-height:1;font-weight:900;color:#34d399">D</div><div id="d3Ms">0 km/h</div><div id="d3Mw" style="color:#94a3b8">ハンドル まっすぐ</div><button type="button" id="d3Mx" style="margin-top:4px;background:rgba(30,41,59,.9);border:1px solid #475569;border-radius:8px;padding:3px 8px;font-size:10px;font-weight:700;color:#cbd5e1">自動にもどす</button></div>'
           + '<div style="display:flex;align-items:flex-end;gap:12px;height:100%;padding:2px 2px"><div id="d3Pb" style="touch-action:none;width:clamp(70px,16vh,120px);height:62%;border-radius:14px;border:1.5px solid #555c6b;background:linear-gradient(#3a3f4b,#262a33);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:800 10px sans-serif;color:#aeb7cb">ブレーキ</div><div id="d3Pa" style="touch-action:none;width:clamp(44px,10vh,72px);height:90%;border-radius:14px;border:1.5px solid #555c6b;background:linear-gradient(#3a3f4b,#262a33);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:800 10px sans-serif;color:#aeb7cb">アクセル</div></div>';
         d.main.appendChild(bar);
-        d.man = { bar: bar, g: bar.querySelector('#d3Mg'), s: bar.querySelector('#d3Ms'), w: bar.querySelector('#d3Mw'), svg: bar.querySelector('#d3Wsvg') };
+        d.man = { bar: bar, g: bar.querySelector('#d3Mg'), s: bar.querySelector('#d3Ms'), w: bar.querySelector('#d3Mw'), svg: bar.querySelector('#d3Wsvg'), x: bar.querySelector('#d3Mx') };
         const press = (el, key, col) => {
           el.addEventListener('pointerdown', (e) => { e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } manPtr[key] = true; el.style.transform = 'translateY(4px) scale(.97)'; el.style.borderColor = col; });
           const up = () => { manPtr[key] = false; el.style.transform = ''; el.style.borderColor = '#555c6b'; };
@@ -17419,22 +17525,23 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         const wEl = bar.querySelector('#d3W'); let wLast = 0;
         const wAng = (e) => { const r = wEl.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / PI; };
         wEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); try { wEl.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } if (MAN) MAN.drag = true; wLast = wAng(e); });
-        wEl.addEventListener('pointermove', (e) => { if (!MAN || !MAN.drag) return; const a = wAng(e); let dd = a - wLast; if (dd > 180) dd -= 360; if (dd < -180) dd += 360; MAN.wh = Math.max(-MAN_WMAX, Math.min(MAN_WMAX, MAN.wh + dd)); wLast = a; });
+        wEl.addEventListener('pointermove', (e) => { if (!MAN || !MAN.drag || MAN.lock) return; const a = wAng(e); let dd = a - wLast; if (dd > 180) dd -= 360; if (dd < -180) dd += 360; MAN.wh = Math.max(-MAN_WMAX, Math.min(MAN_WMAX, MAN.wh + dd)); wLast = a; });
         const wUp = () => { if (MAN) MAN.drag = false; }; wEl.addEventListener('pointerup', wUp); wEl.addEventListener('pointercancel', wUp);
         bar.addEventListener('pointerdown', (e) => e.stopPropagation());
-        bar.querySelector('#d3Mx').onclick = () => { MAN = null; manPtr.acc = manPtr.brk = false; S.running = false; if (REC) exitBegin(); else newGame(); };
+        bar.querySelector('#d3Mx').onclick = () => { MAN = null; manPtr.acc = manPtr.brk = false; S.running = false; if (S.exit && REC) exitBegin(); else manRestart(); };
         // シフトボタン(P / D)
         const ge = d.gearEl; let pt = 0, lg = false;
         ge.addEventListener('pointerdown', (e) => { e.stopPropagation(); lg = false; pt = setTimeout(() => { lg = true; manShift(true); }, 650); });
         ge.addEventListener('pointerup', (e) => { e.stopPropagation(); clearTimeout(pt); if (!lg) manShift(false); });
         ge.addEventListener('pointerleave', () => clearTimeout(pt)); ge.addEventListener('pointercancel', () => clearTimeout(pt));
-        ge.title = 'タップで ドライブ/リバース、長押しでパーキング';
+        ge.title = 'シフト: タップで ドライブ/リバース(押すと自動で手動に切り替わります)、長押しでパーキング';
         ge.style.border = '1px solid #38bdf8'; ge.style.boxShadow = '0 0 8px rgba(56,189,248,.45)';
       }
       const _v3 = () => new THREE.Vector3();
       function manFrame(d, dt, cam) {
         if (!d.tfG) return;
         const on = !!(MAN && MAN.on), now = performance.now() / 1000;
+        { const ab = d.asBtn || (d.asBtn = d.el.querySelector('#d3As')); if (ab) { const ac = !!(MAN && MAN.on && MAN.as && !MAN.as.dead && !MAN.as.done); ab.style.background = ac ? 'rgba(133,77,14,.95)' : 'rgba(30,41,59,.9)'; } }
         // 下のバーと、いつものツールバーを切り替える
         if (d.manOn !== on) {
           d.manOn = on; if (d.tb && d.tbDisp == null) d.tbDisp = d.tb.style.display;
@@ -17455,6 +17562,12 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
         // 下のバーの文字・ハンドル
         if (on) {
           const M = MAN, gr = M.gear;
+          try {
+            let wt = d.man.wt;
+            if (!wt) { const w = d.man.bar.querySelector('#d3W'); w.style.position = 'relative'; wt = document.createElement('div'); wt.style.cssText = 'position:absolute;inset:0;pointer-events:none;display:none'; wt.innerHTML = '<div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid #fbbf24"></div>'; w.appendChild(wt); d.man.wt = wt; }
+            const A = M.as; if (A && !A.dead && A.ph === 'wheel' && A.legs[A.i]) { wt.style.display = 'block'; wt.style.transform = 'rotate(' + A.legs[A.i].wh + 'deg)'; } else wt.style.display = 'none';
+          } catch (e) { /* 無視 */ }
+          { const xl = S.exit ? '自動にもどす' : '最初からやり直す'; if (d.man.x && d.man.x.textContent !== xl) d.man.x.textContent = xl; }
           if (d.man.g.textContent !== gr) { d.man.g.textContent = gr; d.man.g.style.color = gr === 'R' ? '#f87171' : gr === 'D' ? '#34d399' : gr === 'P' ? '#fbbf24' : '#94a3b8'; }
           d.man.s.textContent = Math.round(Math.abs(M.v) * 3.6) + ' km/h';
           const sa = Math.round(Math.abs(M.wh)); d.man.w.textContent = 'ハンドル ' + (sa < 4 ? 'まっすぐ' : (M.wh > 0 ? '右 ' : '左 ') + sa + '°');
@@ -17575,14 +17688,14 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       function playPo(f) {                                                              // 「ポ」
         try {
           initAudio(); if (!audioCtx) return; const t = audioCtx.currentTime + 0.01, o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.1);
+          o.type = 'square'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.004); g.gain.setValueAtTime(0.2, t + 0.045); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);   // 高くて短い「ピッ」
+          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.08);
         } catch (e) { /* 無視 */ }
       }
       function tfStep(dt) {
         const f = S.tf; if (!f) return;
         f.t += f.speed * dt; f.x = f.c.x + f.v[0] * f.t; f.y = f.c.y + f.v[1] * f.t;
-        f.bt -= dt; if (f.bt <= 0) { playPo(1250 - Math.min(1, Math.abs(f.t) / f.L) * 300); f.bt = 0.11 + Math.min(1, Math.abs(f.t) / f.L) * 0.34; }   // 近いほど、ポポポポが速い
+        f.bt -= dt; if (f.bt <= 0) { const fr = Math.min(1, Math.abs(f.t) / f.L); playPo(2800); f.bt = 0.16; }   // 高さも間隔も一定のまま、ピッ ピッ ピッ…と鳴らし続ける
         if (f.t > f.L) { S.tf = null; S.tfPassed = true; spoken = ''; if (S.stage === 'pA' && S.hold) say(guideText()); }
       }
       function tfUi(forceHide) {                                                        // 画面の「来てるよ」矢印
@@ -17726,6 +17839,328 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       window.apExitCancel = function () { XMENU = false; if (S && S.exit) { try { speechSynthesis.cancel(); } catch (e) { /* 無視 */ } S.running = false; newGame(); } xUi(); };
       window.__apExitCtl = { set: (r) => { REC = r; recSave(); }, rec: () => REC, begin: exitBegin, pick: exitPick, main: exitMain, state: () => S, clear: () => { REC = null; recSave(); } };
 
+
+      /* ============ 駐車アシスト ============
+         手動駐車(ハンドル・ペダル)の上に、案内役をのせたもの。流れ(うしろ向き駐車):
+           ① ハンドルを右か左に「ポン」と鳴るまで切る → ② 見えている枠まで前進 → 「ポン」でブレーキを踏んで止まる
+           ③ リバースに入れる → 自動で、枠まで後退(「ポン」で止まる) → ④ ハンドルを右か左に「ポン」まで切る
+           ⑤ 自動で後退 → ⑥ ハンドルをまっすぐに戻す → 好きなところまで後退して止まる
+           ⑦ 車が約30度以上ななめなら「切り返します」と言って、もう一度やり直す(少しのななめはOK) */
+      const AS_V = 1.0, AS_TILT = 30 * PI / 180;
+      const slotAxis = (sl) => (sl.pk ? sl.pk.phi : Math.atan2(sl.din[1], sl.din[0]));
+      const whOf = (k) => Math.max(-MAN_WMAX, Math.min(MAN_WMAX, Math.sign(k) * Math.atan(CAR_L * Math.abs(k)) * 180 / PI * MAN_RATIO));   // その曲がりに必要なハンドル角(いっぱいでなくていい)
+      const AS_SCALES = [1.0, 1.15, 1.3, 1.5];   // 回転半径の倍率: 大きいほどハンドルの切り方が小さい。大きい方から試して、入れる最初のものを使う
+      function pon() {                                                        // 枠に着いた / ハンドルを切り終わった: 声ではなく効果音(明るい2音)
+        try {
+          initAudio(); if (!audioCtx) { playBeepSound('navArrive'); return; }
+          const t = audioCtx.currentTime + 0.02;
+          [[988, 0, 0.16], [1480, 0.12, 0.3]].forEach((a) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(a[0], t + a[1]); g.gain.setValueAtTime(0.0001, t + a[1]); g.gain.exponentialRampToValueAtTime(0.5, t + a[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + a[1] + a[2]); o.connect(g); g.connect(audioCtx.destination); o.start(t + a[1]); o.stop(t + a[1] + a[2] + 0.05); });
+        } catch (e) { try { playBeepSound('navArrive'); } catch (e2) { /* 無視 */ } }
+      }
+      function thump(du) {                                                    // 枠へ進んでいる間の「ドゥン」: 動画(E52 エルグランド)を解析 → 約250Hzの音が、すっと立ち上がって短く消える
+        du = du || 0.2;
+        try {
+          initAudio(); if (!audioCtx) return;
+          const t = audioCtx.currentTime + 0.01;
+          const T = (f, vo, at) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vo, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + du); o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + du + 0.05); };
+          T(250, 1.0, Math.min(0.03, du * 0.25)); T(500, 0.35, 0.02);       // 250Hz(スマホのスピーカーでもしっかり聞こえる高さ)+ 少しだけ倍音
+        } catch (e) { /* 無視 */ }
+      }
+      function chainPrims(cur, tgt, chain, rr) {
+        let prims = [], c = cur;
+        for (const wi of chain.concat([-1])) { const t = wi < 0 ? tgt : WPS[wi], leg = dubins(c, t, rr); if (!leg) return null; prims = prims.concat(leg); c = t; }
+        return prims;
+      }
+      let AS_BLKD = 2.6, AS_TGT = null;                                                       // アシスト計画中だけ、目的の枠を覚えておく
+      function asSlotBlocks() {                                                // 目的以外の駐車枠の「奥」(入口から2.6mより先)は、他の車が入る場所として通れない
+        const out = [];
+        if (!AS_TGT || LOT === 'para') return out;
+        SLOTS.forEach((sl) => {
+          if (sl === AS_TGT) return;
+          const wide = Math.abs(sl.din[0]) > 0 ? sl.y1 - sl.y0 : sl.x1 - sl.x0, dep = Math.abs(sl.din[0]) > 0 ? sl.x1 - sl.x0 : sl.y1 - sl.y0, len = dep - AS_BLKD;
+          if (len <= 0.3) return;
+          out.push(rectPoly(sl.mx + sl.din[0] * (AS_BLKD + len / 2), sl.my + sl.din[1] * (AS_BLKD + len / 2), Math.atan2(sl.din[1], sl.din[0]), len / 2, wide / 2 - 0.1));
+        });
+        return out;
+      }
+      function asHits(path, mg) {                                            // 通れるか(ぶつからないか)。mg = まわりとあけたい間(m)。いま立っている場所の近くは、少しの余裕で見る
+        mg = mg == null ? 0.02 : mg;
+        for (let s = 0; s <= path.total + 1e-9; s += 0.12) {
+          const q = poseAt(path, s), poly = carPoly(q, (mg > 0.05 && s < 0.5) ? 0.02 : mg);
+          for (const [x, y] of poly) if (x < 0.15 || x > W_M - 0.15 || y < 0.15 || y > H_M - 0.15) return true;
+          for (const pk of S.parked) if (polyHit(poly, pk)) return true;
+          if (AS_BL) for (const bl of AS_BL) if (polyHit(poly, bl)) return true;
+        }
+        return false;
+      }
+      let AS_BL = null;
+      function revDubins(s, e, rr) {                                         // ずっとバック(リバース)だけで、sからeへ行く「曲がる→まっすぐ→曲がる」
+        const t = dubins({ x: e.x, y: e.y, phi: e.phi }, { x: s.x, y: s.y, phi: s.phi }, rr);   // eからsへ前進する道を、逆向き(バック)にたどる。車の向きは同じまま
+        if (!t) return null;
+        return t.slice().reverse().map((p) => ({ len: p.len, k: p.k, dir: -1 }));
+      }
+      function assistPlan(sl, method, pose, want) {                                // まわりとあける間を大きい方から試す(壁や車にギリギリまで近づかない)
+        let pick = null;                                                       // 余裕が大きい計画を優先しつつ、手順がずっと少ないなら、少しだけ余裕の小さい計画も選ぶ
+        for (const bd of [2.6, 99]) {                                          // まず「となりの枠の奥には入らない」で探す。それでどうしても入れない枠だけ、制限をゆるめる
+          AS_BLKD = bd;
+          for (const mg of [0.35, 0.2, 0.02]) { const r = assistPlan1(sl, method, pose, mg, want); if (r) { const c = r.cost + (0.35 - mg) * 20; if (!pick || c < pick.c) pick = { c: c, r: r }; } }
+          if (pick) break;
+        }
+        AS_BLKD = 2.6;
+        return pick ? pick.r : null;
+      }
+      function assistPlan1(sl, method, pose, mg, want) {                           // いまの車の位置から、アシストの区間(レグ)を作る。作れなければ null
+        AS_TGT = sl; AS_BL = asSlotBlocks(); try { return assistPlan2(sl, method, pose, mg, want); } finally { AS_TGT = null; AS_BL = null; }
+      }
+      function assistPlan2(sl, method, pose, mg, want) {
+        let best = null, curSc = 1; const perSc = {};
+        const tag = (arr, mode, ask) => arr.map((p) => Object.assign({}, p, { mode: mode, ask: ask }));
+        const clean = (arr) => { const out = []; arr.forEach((p) => { if (p.len < 0.25) return; const l = out[out.length - 1]; if (l && l.k === p.k && l.dir === p.dir && l.mode === p.mode) l.len += p.len; else out.push(p); }); return out; };
+        const fwdTag = (arr) => tag(arr, 'drive', true);                       // 前進(ドライブ)は自動で進まない: ハンドルを合わせて、自分でアクセルとブレーキ
+        const consider = (prims, pen) => {
+          if (!prims.length) return; if (want && prims[0].dir !== want.dir) return;            // 運転する人が選んだ向き(D/R)で始まる計画だけ
+          const path = buildPath(pose, prims); if (asHits(path, mg)) return;
+          let dc = 0, legs = 0, sh = 0;                                      // 手順の少なさで選ぶ: 前進↔バックの切り替え・ハンドルの切り直し・ちょっとだけ進む区間が少ない方が良い
+          prims.forEach((p, i) => { if (i && p.dir !== prims[i - 1].dir) dc++; if (p.mode === 'drive') legs += 3; else if (p.ask) legs++; /* 自分で動かす区間(ハンドル→ペダル→ブレーキ)は手間が大きい */ if (p.len < 1.0 && i < prims.length - 1) sh++; });
+          let fw = 0; prims.forEach((p) => { if (p.dir > 0) fw += p.len; });
+          const c = path.total + (pen || 0) + 7 * dc + 1.2 * legs + 3 * sh + 0.7 * fw;   // 前に進む距離は、少ない方を優先(必要以上に前まで行かない)
+          if (!perSc[curSc] || c < perSc[curSc].c) perSc[curSc] = { path: path, prims: prims, c: c };   // 半径ごとに、いちばん良い計画を覚えておく
+        };
+        if (LOT === 'para') {
+          if (Math.hypot(pose.x - START_PARA.x, pose.y - START_PARA.y) > 0.5) return null;
+          const P = planPara(sl, S.parked); if (!P) return null;
+          consider(P.prims.map((p, i) => Object.assign({}, p, { mode: i === 0 ? 'drive' : 'auto', ask: true })));
+        } else if (method === 'back') {
+          const yFinal = -(SLOT_D - 0.4 - REAR_OH);
+          for (const sc of AS_SCALES) {
+            const rr = R * sc; curSc = sc;
+            for (const f of [1, -1]) {
+              const lp = { x: -rr, y: Y_END + rr }, p0w = localToWorld(sl, f, lp.x, lp.y), phi0 = headingToWorld(sl, f, PI);
+              const B = { len: rr * PI / 2, k: f / rr, dir: -1 }, C = { len: Y_END - yFinal, k: 0, dir: -1 };
+              for (const lead of [1.6, 0.9, 2.4, 0]) {
+                const pf = { x: p0w.x + Math.cos(phi0) * lead, y: p0w.y + Math.sin(phi0) * lead, phi: phi0 };
+                const tail = lead > 0 ? tag([{ len: lead, k: 0, dir: -1 }], 'auto', false) : [];
+                for (const chain of [[], [0], [1], [0, 1]]) {                // ① 前に出てから、バックで入る
+                  const a = chainPrims(pose, pf, chain, rr); if (!a) continue;
+                  consider(clean(fwdTag(a).concat(tail, tag([B], 'auto', true), tag([C], 'free', true))), lead > 0 ? 6 : 0);
+                }
+                if (lead === 1.6 || lead === 0) {                                // ③ 前進を1回(ゆるいカーブ)だけして、あとはバックでつなげて入る(手動で一発で入れるときの動き)
+                  for (const k1 of [1 / rr, -1 / rr, 0]) for (const l1 of [0.8, 1.3, 1.8, 2.4, 3, 3.8, 4.8, 6]) {
+                    const fp = { len: l1, k: k1, dir: 1 }, q1 = integ(pose, fp, l1), rv1 = revDubins(q1, pf, rr); if (!rv1) continue;
+                    const ra1 = tag(rv1, 'auto', false); if (ra1.length) ra1[0].ask = true;
+                    consider(clean(fwdTag([fp]).concat(ra1, tail, tag([B], 'auto', true), tag([C], 'free', true))), lead > 0 ? 6 : 0);
+                  }
+                }
+                if (want && want.k != null && (lead === 1.6 || lead === 0)) {   // ④ 運転する人が切ったハンドルのまま、その向きに少し動いてから、つなげて入る
+                  for (const l1 of [0.6, 1, 1.5, 2, 3, 4, 5.5]) {
+                    const fp = { len: l1, k: want.k, dir: want.dir }, q1 = integ(pose, fp, l1), pre = tag([fp], 'drive', true);
+                    if (want.dir > 0) { for (const chain of [[], [0], [1]]) { const a2 = chainPrims(q1, pf, chain, rr); if (a2) consider(clean(pre.concat(tag(a2, 'drive', true), tail, tag([B], 'auto', true), tag([C], 'free', true))), lead > 0 ? 6 : 0); } }
+                    else { const rv2 = revDubins(q1, pf, rr); if (rv2) { const ra2 = tag(rv2, 'auto', false); if (ra2.length) ra2[0].ask = true; consider(clean(pre.concat(ra2, tail, tag([B], 'auto', true), tag([C], 'free', true))), lead > 0 ? 6 : 0); } }
+                  }
+                }
+                const rv = revDubins(pose, pf, rr);                          // ② いまの場所から、そのままバックで入る(前進しない)
+                if (rv) { const ra = tag(rv, 'auto', false); if (ra.length) ra[0].ask = true; consider(clean(ra.concat(tail, tag([B], 'auto', true), tag([C], 'free', true))), lead > 0 ? 6 : 0); }
+              }
+            }
+          }
+        } else {
+          const yFinal = -(SLOT_D - 0.4 - (CAR_L + FRONT_OH));
+          for (const sc of AS_SCALES) {
+            const rr = R * sc; curSc = sc;
+            for (const lead of [0.6, 1.8, 3.2]) {
+              const w = localToWorld(sl, 1, 0, Y_FWD + lead), p1 = { x: w.x, y: w.y, phi: headingToWorld(sl, 1, -PI / 2) };
+              for (const chain of [[], [0], [1], [0, 1]]) {
+                const a = chainPrims(pose, p1, chain, rr); if (!a) continue;
+                consider(clean(fwdTag(a).concat(tag([{ len: lead + Y_FWD - yFinal, k: 0, dir: 1 }], 'free', true))));
+              }
+            }
+          }
+        }
+        { const ks = Object.keys(perSc).map(Number); if (!ks.length) return null;                            // 自動駐車と同じ: ハンドルいっぱいの円(半径R)をもとに、いちばん手間の少ない計画を選ぶ
+          best = perSc[ks.reduce((a, k) => (perSc[k].c < perSc[a].c ? k : a), ks[0])]; }
+        if (!best) return null;
+        const legsOut = best.prims.map((pr, i) => ({ kind: pr.dir > 0 ? 'fwd' : 'rev', k: pr.k, len: pr.len, wh: whOf(pr.k), mode: pr.mode, ask: pr.ask, from: best.path.starts[i], to: integ(best.path.starts[i], pr, pr.len) }));
+        legsOut.cost = best.c; return legsOut;
+      }
+
+      function asSet(ph) { const A = MAN.as; A.ph = ph; if (ph !== 'brake') A.brkT = 0; spoken = ''; say(assistText()); }
+      function asBegin(i) {
+        const A = MAN.as, M = MAN, L = A.legs[i]; A.i = i; A.sd = 0; A.still = 0; A.blkT = 0; A.wDone = false; A.wBad = false; A.evalFail = 0; M.lock = false;
+        asSet(M.gear !== (L.kind === 'fwd' ? 'D' : 'R') ? 'gear' : (L.ask ? 'wheel' : 'go'));
+      }
+      function asNext() { const A = MAN.as; MAN.lock = false; if (A.i + 1 >= A.legs.length) { asFinish(); return; } asBegin(A.i + 1); }
+      function asCheck() {
+        const M = MAN, sl = SLOTS[S.sel], cc = CAR_LEN / 2 - REAR_OH, cx = M.x + Math.cos(M.phi) * cc, cy = M.y + Math.sin(M.phi) * cc;
+        const inside = cx >= sl.x0 && cx <= sl.x1 && cy >= sl.y0 && cy <= sl.y1;
+        let t = Math.abs(angN(M.phi - slotAxis(sl))); if (t > PI / 2) t = PI - t;
+        return !inside ? 'out' : (t >= AS_TILT ? 'tilt' : 'ok');
+      }
+      function asFinish() {
+        const A = MAN.as, r = asCheck();
+        if (r === 'ok') { A.done = true; manParkDone(S.sel); return; }
+        if (r === 'tilt') { S.notice = '車がななめです。切り返します'; S.noticeT = 3.5; asRedo(); return; }
+        S.notice = '枠に入っていません'; S.noticeT = 3; asRedo();
+      }
+      function asRedo() {                                                    // 切り返し: いまの位置から、もう一度ルートを作る
+        const A = MAN.as, M = MAN, sl = SLOTS[S.sel]; A.redo++; M.lock = false;
+        const q = { x: M.x, y: M.y, phi: M.phi };
+        let legs = A.redo <= 5 ? assistPlan(sl, A.method, q) : null;
+        if (!legs && A.redo <= 5) {
+          for (const d of [0.5, 1, 1.5, 2, 3]) {
+            const pr = { len: d, k: 0, dir: 1 }, pre = integ(q, pr, d), path = buildPath(q, [pr]); if (asHits(path)) continue;
+            const l2 = assistPlan(sl, A.method, pre);
+            if (l2) { legs = [{ kind: 'fwd', k: 0, len: d, wh: 0, mode: 'drive', ask: true, from: q, to: pre }].concat(l2); break; }
+          }
+        }
+        if (!legs) { A.dead = true; A.msg = '切り返せませんでした。「最初からやり直す」を押してください。'; spoken = ''; say(A.msg); return; }
+        A.legs = legs; spoken = ''; say('切り返します。');
+        setTimeout(() => { if (MAN && MAN.as === A && !A.dead) asBegin(0); }, 1400);
+        A.ph = 'wait'; A.i = 0;
+      }
+      const kOfWh = (wh) => Math.sign(wh) * Math.tan(Math.abs(wh) / MAN_RATIO * PI / 180) / CAR_L;   // ハンドル角 → 曲がり
+      function asReroute(want) {                                             // 運転する人のシフト・ハンドルに合わせて、いまの位置からルートを組み直す
+        const A = MAN.as, M = MAN, sl = SLOTS[S.sel]; if (!A || !sl) return false;
+        const legs = assistPlan(sl, A.method, { x: M.x, y: M.y, phi: M.phi }, want); if (!legs) return false;
+        A.legs = legs; A.redo = 0; M.lock = false; S.notice = 'いまの操作に合わせて、ルートを組み直しました'; S.noticeT = 3;
+        asBegin(0); A.lastGear = M.gear; return true;
+      }
+      function asStep(M, dt) {
+        const A = M.as; if (!A || A.done || A.dead) return;
+        const L = A.legs[A.i]; if (!L) return;
+        {                                                                   // 運転する人が、シフトを変えた / ハンドルを切ってアクセルを踏んだら、それに合わせる
+          const gd = M.gear === 'D' ? 1 : (M.gear === 'R' ? -1 : 0), nd = L.kind === 'fwd' ? 1 : -1;
+          if (A.lastGear == null) A.lastGear = M.gear;
+          if (M.gear !== A.lastGear) {
+            A.lastGear = M.gear;
+            if (gd && gd !== nd && A.ph !== 'wait' && Math.abs(M.v) < 0.3) { if (asReroute({ dir: gd, k: null })) return; S.notice = 'その向きからでは、枠に入れません'; S.noticeT = 2.5; }
+          }
+          if (A.ph === 'wheel' && !A.wBad && gd && gd === nd && manPtr.acc && Math.abs(M.wh - L.wh) > 60 && Math.abs(M.wh) > 30 && Math.abs(M.v) < 0.3) {
+            if (asReroute({ dir: gd, k: kOfWh(M.wh) })) return; A.wBad = true; S.notice = 'そのハンドルでは、枠に入れません'; S.noticeT = 2.5;
+          }
+        }
+        if (A.ph === 'go') {                                                    // 枠に進んでいる間、ドゥン ドゥン ドゥン…(枠に近づくほど、だんだん早く)
+          A.tk = (A.tk || 0) - dt;
+          if (A.tk <= 0) { const rem = Math.max(0, L.len - A.sd), den = Math.max(0.5, Math.min(L.len, 4) - 0.3), fr = Math.max(0, Math.min(1, (rem - 0.3) / den)), iv = 0.11 + fr * 0.32; A.tk = iv; thump(Math.min(0.2, iv * 0.85)); }
+        } else A.tk = 0;
+        const need = L.kind === 'fwd' ? 'D' : 'R';
+        if ((A.ph === 'go' || A.ph === 'free' || A.ph === 'brake' || A.ph === 'wheel') && M.gear !== need) { M.lock = false; asSet('gear'); return; }
+        if (A.ph === 'gear') { if (M.gear === need) asSet(A.wDone ? (L.mode === 'free' ? 'free' : 'go') : (L.ask ? 'wheel' : 'go')); return; }
+        if (A.ph === 'wheel') {
+          M.lock = false; const tol = L.wh === 0 ? 15 : 30;
+          if (Math.abs(M.wh - L.wh) <= tol) { M.wh = L.wh; M.lock = L.mode !== 'free'; A.wDone = true; pon(); asSet(L.mode === 'free' ? 'free' : 'go'); }
+          return;
+        }
+        if (A.ph === 'brake') { if (M.brk > 0.5) { A.brkT += dt; if (A.brkT > 0.2) { pon(); asNext(); } } return; }
+        if (A.ph === 'go') {
+          if (L.mode === 'auto') { const d = L.wh - M.wh, st = 320 * dt; M.wh += Math.abs(d) <= st ? d : Math.sign(d) * st; M.lock = true; A.wDone = true; }
+          else { M.lock = true; M.wh = L.wh; }
+          if (M.blk && Math.abs(M.v) < 0.05) A.blkT += dt; else A.blkT = 0;
+          if (A.blkT > 1.5) { S.notice = 'これ以上進めないので、切り返します'; S.noticeT = 3; asRedo(); return; }
+          if (A.sd >= L.len - 0.02) {
+            M.x = L.to.x; M.y = L.to.y; M.phi = L.to.phi; M.v = 0; M.wh = L.wh; A.sd = 0;
+            const nx = A.legs[A.i + 1], cont = !!(nx && L.mode === 'auto' && nx.mode === 'auto' && !nx.ask && nx.kind === L.kind);   // 同じ向きのまま、自動でそのままつながる区間は、音も止まりもしない
+            if (!cont) pon();
+            if (L.mode === 'drive') asSet('brake'); else asNext();
+          }
+          return;
+        }
+        if (A.ph === 'free') {
+          M.lock = false;
+          if (Math.abs(M.v) < 0.03) A.still += dt; else A.still = 0;
+          if (A.still > 0.7 && A.sd > 0.3) {
+            A.still = 0; const r = asCheck();
+            if (r === 'ok') { A.done = true; manParkDone(S.sel); }
+            else if (r === 'tilt') { S.notice = '車がななめです。切り返します'; S.noticeT = 3.5; asRedo(); }
+            else { A.evalFail++; if (A.evalFail >= 3) { S.notice = '枠に入れなかったので、切り返します'; S.noticeT = 3; asRedo(); } else { S.notice = 'まだ枠に入っていません。もう少し進んでください'; S.noticeT = 3; } }
+          }
+        }
+      }
+      function asSpeed(M, s, dt) {                                          // アシスト中の速さ: 待つとき=0 / 枠の手前でなめらかに止まる / 自動の区間は一定の速さ
+        const A = M.as; if (!A || A.done || A.dead) return s;
+        const L = A.legs[A.i]; if (!L) return 0;
+        if (A.ph === 'gear' || A.ph === 'wheel' || A.ph === 'brake' || A.ph === 'wait') return 0;
+        if (A.ph === 'go') {
+          let rem = L.len - A.sd; if (L.mode === 'auto') { for (let j = A.i + 1; j < A.legs.length; j++) { const l2 = A.legs[j]; if (l2.mode === 'auto' && !l2.ask && l2.kind === L.kind) rem += l2.len; else break; } }   // つながる自動区間は、まとめて最後で止まる
+          const cap = Math.max(0.15, Math.sqrt(2 * 2.2 * Math.max(0, rem)));
+          if (L.mode === 'auto') return (Math.abs(M.wh - L.wh) > 6 || manPtr.brk || M.brk > 0.3) ? 0 : Math.min(AS_V, cap);
+          return Math.min(s, cap);
+        }
+        return s;
+      }
+      function assistText() {
+        const A = MAN.as; if (A.dead) return A.msg || '';
+        const L = A.legs[A.i]; if (!L) return '';
+        const need = L.kind === 'fwd' ? 'D' : 'R', side = L.wh > 0 ? '右' : '左', rev = L.kind === 'rev';
+        const wt = Math.abs(L.wh) < 5 ? 'ハンドルをまっすぐにしてください。' : (Math.abs(L.wh) >= MAN_WMAX - 3 ? 'ハンドルを' + side + 'いっぱいに切ってください。' : 'ハンドルを' + side + 'に' + (Math.round(Math.abs(L.wh) / 10) * 10) + '度ほど切ってください。');
+        switch (A.ph) {
+          case 'gear': return (need === 'D' ? 'ドライブ' : 'リバース') + 'に入れてください。シフトボタンをタップします。';
+          case 'wheel': return wt + '音が鳴ったら、そこで止めてください。';
+          case 'go': return L.mode === 'auto' ? (L.ask ? '自動で' + (L.kind === 'fwd' ? '前進' : '後退') + 'します。音が鳴るまで、そのままお待ちください。' : '枠まで、自動で' + (L.kind === 'fwd' ? '前進' : '後退') + 'します。音が鳴るまでお待ちください。') + 'ブレーキで止まります。' : (L.kind === 'fwd' ? '前進します。画面の枠まで進んでください。' : '後退します。画面の枠まで進んでください。');
+          case 'brake': return '枠に着きました。ブレーキを踏んで止まってください。';
+          case 'free': return (rev ? '後退します。好きなところまで下がって、ブレーキで止まってください。' : '前進します。好きなところまで進んで、ブレーキで止まってください。');
+          default: return '切り返します。';
+        }
+      }
+      function assistMarks(g) {                                              // 上から見た図: 駐車枠と、次に止まる「枠」を出す
+        const M = MAN; if (!M || !M.on || !M.as || M.as.dead || M.as.done) return;
+        const A = M.as, L = A.legs[A.i], now = performance.now() / 1000, sl = SLOTS[S.sel];
+        g.save();
+        g.strokeStyle = '#2f6bff'; g.lineWidth = 0.16; g.strokeRect(sl.x0, sl.y0, sl.x1 - sl.x0, sl.y1 - sl.y0);
+        g.setLineDash([0.4, 0.3]); g.lineWidth = 0.09; g.strokeStyle = 'rgba(226,232,240,.8)';
+        for (let i = A.i; i < A.legs.length; i++) {
+          const l = A.legs[i]; g.beginPath(); for (let s = 0, f = true; s <= l.len + 1e-6; s += 0.2) { const q = integ(l.from, { k: l.k, dir: l.kind === 'fwd' ? 1 : -1 }, Math.min(s, l.len)); if (f) { g.moveTo(q.x, q.y); f = false; } else g.lineTo(q.x, q.y); } g.stroke();
+        }
+        g.restore();
+      }
+      function assistFrontMarks(g) {                                         // 車より手前に描く: 次の枠(うすい車の絵 + 黄色い太い枠)。いまの車が重なっても消えない
+        const M = MAN; if (!M || !M.on || !M.as || M.as.dead || M.as.done) return;
+        const L = M.as.legs[M.as.i]; if (!L || L.mode === 'free') return;
+        const poly = carPoly(L.to, 0.12), a = 0.65 + 0.35 * Math.sin(performance.now() / 160);
+        g.save(); g.globalAlpha = 0.4; drawCarIcon(g, L.to); g.restore();
+        g.save(); g.setLineDash([]); g.lineWidth = 0.22; g.strokeStyle = 'rgba(253,224,71,' + a.toFixed(2) + ')';
+        g.beginPath(); poly.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.stroke(); g.restore();
+      }
+      function asGhost(d) {                                                  // 3Dの地面にも、同じ「枠」とうすい車を出す
+        const M = MAN, A = M.as, L = A.legs[A.i];
+        if (!d.asFrame) {
+          const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false }), hl = CAR_LEN / 2 + 0.12, hw = CAR_W / 2 + 0.12, t = 0.18;
+          [[0, -hw, hl * 2, t], [0, hw, hl * 2, t], [-hl, 0, t, hw * 2], [hl, 0, t, hw * 2]].forEach((a) => { const b = new THREE.Mesh(new THREE.BoxGeometry(a[2], 0.03, a[3]), mat); b.position.set(a[0], 0.06, a[1]); b.renderOrder = 60; grp.add(b); });
+          grp.visible = false; d.sc.add(grp); d.asFrame = grp;
+        }
+        d.gEnd.visible = false;
+        if (!L || L.mode === 'free') { d.asFrame.visible = false; d.gMove.visible = false; return; }
+        const cc = CAR_LEN / 2 - REAR_OH, q = L.to;
+        d.asFrame.visible = true; d.asFrame.position.set(q.x + Math.cos(q.phi) * cc, 0, q.y + Math.sin(q.phi) * cc); d.asFrame.rotation.y = -q.phi;
+        d.asFrame.children[0].material.opacity = 0.55 + 0.4 * Math.sin(performance.now() / 160);
+        if (!d.gMove.userData.__asTop) { d.gMove.userData.__asTop = 1; d.gMove.traverse((o) => { if (!o.material) return; o.renderOrder = 50; (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.depthTest = false; m.needsUpdate = true; }); }); }
+        d.gMove.visible = true; d.gMove.position.copy(d.asFrame.position); d.gMove.rotation.y = -q.phi;
+      }
+      function assistStart() {
+        const inMan = !!(S && S.stage === 'man' && MAN && MAN.on && MAN.park);          // 手動の途中からでもアシストに切り替えられる
+        if (!S || S.exit || S.sel < 0 || !(S.stage === 'method' || S.stage === 'ready' || inMan)) { if (S) { S.notice = '先に駐車したい場所をタッチしてください'; S.noticeT = 3; } return false; }
+        const sl = SLOTS[S.sel], o2 = S.opts[S.sel];
+        const method = LOT === 'para' ? 'back' : ((S.method === 'front' && o2 && o2.front) ? 'front' : (o2 && o2.back ? 'back' : 'front'));
+        const legs = assistPlan(sl, method, curQ());
+        if (!legs) { S.notice = 'この場所には、アシストで入れません'; S.noticeT = 3; return false; }
+        const pg = inMan ? MAN.gear : null;
+        if (!manStart()) return false;
+        if (pg) MAN.gear = pg;
+        MAN.as = { legs: legs, i: 0, ph: '', sd: 0, method: method, redo: 0, still: 0, blkT: 0, brkT: 0, wDone: false, evalFail: 0 };
+        asBegin(0);
+        return true;
+      }
+      window.apAssist = function () {
+        if (!S || S.exit) return;
+        const inMan = S.stage === 'man' && MAN && MAN.on && MAN.park;
+        if (!(S.stage === 'method' || S.stage === 'ready' || inMan) || S.sel < 0) { S.notice = '先に駐車したい場所をタッチしてください'; S.noticeT = 3; return; }
+        if (!openD3()) return; assistStart();
+      };
+      window.apManual = function () {
+        if (!S || S.exit) return;
+        if (S.stage === 'scan' || S.stage === 'done') { S.notice = '駐車枠を認識しています。少しお待ちください'; S.noticeT = 2.5; return; }
+        if (!openD3()) return; manStart();
+      };
+      window.__asTest = { S: () => S, MAN: () => MAN, step: (dt) => { if (MAN && MAN.on) manStep(dt); }, start: assistStart, shift: manShift, ptr: manPtr, plan: assistPlan, pick: (i) => window.__apCtl.pick(SLOTS[i].id, 'back'), newGame: newGame, SLOTS: () => SLOTS, carPoly: carPoly };
 
       window.openAutoPark = function (mode) {
         initAudio();
