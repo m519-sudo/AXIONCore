@@ -28080,7 +28080,7 @@ html.light-mode.light-mode [style*="background:#000"][style*="color:#eef2f8"]{ba
 #qmRoot .qm-hd .qm-ic{margin:0;flex:1}
 #qmRoot .qm-pill{background:#141922;border-radius:12px;padding:9px 14px;font-weight:800;font-size:13px}
 #qmRoot .qm-time2{font-size:20px;font-weight:800}
-#qmRoot .qm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#qmRoot .qm-two{display:grid;grid-template-columns:1fr 1fr 56px;gap:8px;margin-bottom:8px}#qmRoot .qm-two .qm-card{min-width:0}#qmRoot .qm-aegis-icon{justify-content:center;padding:10px 0;border:0;cursor:pointer;color:#c4b5fd}#qmRoot .qm-aegis-icon i{font-size:22px;width:auto;color:#c4b5fd}#qmRoot .qm-aegis-icon:active{transform:scale(.95)}
 #qmRoot .qm-two .qm-card{margin:0;min-height:52px}
 #qmRoot .qm-row5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
 #qmRoot .qm-row5 .qm-tile{min-height:56px}
@@ -28403,8 +28403,9 @@ html.light-mode.light-mode #qmRec .rv-b.red{background:#dc2626;color:#fff}
     var acct = '<button class="qm-card qm-acct" data-qm="acct"><i class="fa-solid fa-user"></i><div>' + qesc(acctName()) + '<small>アカウント ／ タップで切り替え</small></div><i class="fa-solid fa-chevron-' + (acctOpen ? 'up' : 'down') + ' qm-chev"></i></button>';
     var acctChips = acctOpen ? acctChipsHtml() + '<button class="qm-card" onclick="window.openMailAcct()"><i class="fa-solid fa-envelope"></i><div>メールで登録・ログイン</div></button>' : '';
     var netPanel = netOpen ? netPanelHtml() : '';
-    var dev = '<div class="qm-card"><i class="fa-solid fa-mobile-screen"></i><div>この端末(スマホ)<small>通信 ' + n.text + ' ／ 電池 ' + batText() + ' ／ GPS ' + (gpsOn() ? 'OK' : '--') + '</small></div></div>';
-    dev += '<button class="qm-card" onclick="window.dsOpen()"><i class="fa-solid fa-shield-halved"></i><div>運転サポート<small>寄り道・並び替え・出発通知</small></div></button>';
+    var devCard = '<div class="qm-card"><i class="fa-solid fa-mobile-screen"></i><div>この端末(スマホ)<small>通信 ' + n.text + ' ／ 電池 ' + batText() + ' ／ GPS ' + (gpsOn() ? 'OK' : '--') + '</small></div></div>';
+    var dev = devCard;
+    var aegisIcon = '<button class="qm-card qm-aegis-icon" onclick="window.dsOpen()" aria-label="運転サポート" title="運転サポート"><i class="fa-solid fa-shield-halved"></i></button>';
 if (t1) {
       panel.className = 'qm-p';
       panel.innerHTML = '<button class="qm-x" data-qm="close" aria-label="閉じる">✕</button><div class="qm-t1"><div class="qm-left">' +
@@ -28417,7 +28418,7 @@ if (t1) {
       panel.className = 'qm-p';
       panel.innerHTML = '<button class="qm-x" data-qm="close" aria-label="閉じる">✕</button>' +
         '<div class="qm-hd"><div class="qm-ic">' + statusIcons() + '</div><button class="qm-pill" data-qm="settings"><i class="fa-solid fa-gear"></i> 設定</button><div class="qm-time2" id="qmClk">' + c.t + '</div></div>' +
-        '<div class="qm-two">' + acct + dev + '</div>' + acctChips +
+        '<div class="qm-two">' + acct + devCard + aegisIcon + '</div>' + acctChips +
         '<div class="qm-row5">' + tile('wifi', 'wifi', n.wifi ? 'Wi-Fi' : n.text, n.wifi || netOpen) + tile('avm', 'car-side', 'カメラ', false) + recTile() + tile('recs', 'film', '録画', false) + tile('music', 'circle-play', '音楽', false) + tile('map', 'location-arrow', '地図', false) + '</div>' + netPanel +
         '<div class="qm-bright">' + slider('qmB', 'sun', bright, 30) +
         '<button class="qm-seg' + (ls('uiLight', '') === 'auto' ? ' on' : '') + '" data-qm="t-auto">AUTO</button><button class="qm-seg' + (!isLight() ? ' on' : '') + '" data-qm="t-dark"><i class="fa-solid fa-moon"></i></button><button class="qm-seg' + (isLight() ? ' on' : '') + '" data-qm="t-light"><i class="fa-solid fa-sun"></i></button></div>' +
