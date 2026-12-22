@@ -2825,7 +2825,8 @@ ETC
                   </select>
                 </div>
               </div>
-              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 mt-2.5">
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 mt-2.5"><div class="font-bold text-white">運転サポート追加</div><div id="dsBox" class="text-xs text-slate-300"></div></div>
+<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 mt-2.5">
                 <div class="flex items-center justify-between">
                   <div>
                     <div class="font-bold text-white">EV充電案内</div>
@@ -8839,6 +8840,11 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
         });
         list.sort((a, b) => a._dist - b._dist);
         last = list.slice(0, limit);
+        if (/駐車|パーキング/.test(label) && window.pkNames) {
+          const items = last.map(x => ({ lat: +x.lat, lon: +x.lon, name: x._name === label ? '' : x._name, x }));
+          await window.pkNames(items, center, r);
+          items.forEach(o => { if (o.name) { o.x._name = o.name; o.x.display_name = o.name + ', ' + label; } });
+        }
         if (list.length >= 3 || (list.length >= 1 && r >= 5000)) return last;
       }
       return last;
@@ -9292,7 +9298,7 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
           <div class="p-3 bg-slate-950 hover:bg-slate-800 rounded-lg border border-slate-800 flex justify-between items-center gap-2">
             <div onclick="selectSearchResult(${i})" class="min-w-0 flex-1 cursor-pointer">
               <div class="font-bold text-cyan-300 truncate">${escapeHtml(shortName)}${r._distText ? ` <span class="text-xs text-amber-300 font-normal">${escapeHtml(r._distText)}</span>` : ''}</div>
-              <div class="text-xs text-slate-500 truncate">${escapeHtml(r.display_name || '')}</div>
+              <div class="text-xs text-slate-500 truncate">${escapeHtml(r.display_name || '')}</div>${window.pkAvail && /駐車|パーキング|parking/i.test(r.display_name || '') ? `<div onclick="event.stopPropagation()" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${window.pkAvail(r.lat, r.lon, shortName)}</div>` : ''}
             </div>
             <button onclick="registerFromSearchResult(${i})" class="text-slate-500 hover:text-amber-400 px-1.5 flex-shrink-0" title="登録地点に追加"><i class="fa-regular fa-star text-xs"></i></button>
             <i class="fa-solid fa-chevron-right text-cyan-400 text-xs flex-shrink-0" onclick="selectSearchResult(${i})"></i>
@@ -20476,7 +20482,7 @@ function setupSettingsPages() {
   const blocks = Array.from(root.querySelectorAll('.bg-slate-950')).filter(e => { const c = e.parentElement.closest('.bg-slate-950'); return !c || !root.contains(c); });   // 設定画面の外枠(背景色が同じ)を入れ子と間違えない
   const blk = (txt) => blocks.find(b => { const f = b.querySelector('.font-bold'); return f && f.textContent.trim().indexOf(txt) === 0; });
   const plan = {
-    map: [secBy('地図表示設定'), blk('現在地を表示する場所'), secBy('現在地マーカー設定')],
+    map: [blk('運転サポート追加'), secBy('地図表示設定'), blk('現在地を表示する場所'), secBy('現在地マーカー設定')],
     screen: [blk('デザイン(見た目)'), blk('右メニューの並べ替え'), blk('全画面表示'), blk('最初のタップ'), blk('下のバーの透明度'), blk('操作バーの位置'), blk('現在地の住所')],
     sound: [blk('操作音'), blk('触覚フィードバック'), blk('曲がる瞬間の合図音')],
     sign: [blk('クイックメニューの「カメラ」'), blk('標識認識(カメラ)'), blk('カメラ映像を右上'), blk('標識の音声案内'), blk('標識認識のズーム'), blk('速度超過のお知らせ')],
@@ -24976,6 +24982,7 @@ function parseItem(e,c){
   return o;
 }
 function parkSearch(){
+  var my=PK.seq=(PK.seq||0)+1;
   var c=centerPt();
   if(!c){PK.err="周辺を探す基準の地点(目的地または現在地)が分かりません。";PK.res=null;render();return}
   var key=c.p[0].toFixed(3)+","+c.p[1].toFixed(3)+","+PK.radius;
@@ -24984,7 +24991,8 @@ function parkSearch(){
   var q='[out:json][timeout:20];nwr["amenity"="parking"](around:'+PK.radius+','+c.p[0]+','+c.p[1]+');out center tags 120;';
   var eps=g(function(){return OVERPASS_URLS.slice()},null)||DEF_OVP,errs=[];
   (function next(i){
-    if(i>=eps.length){PK.busy=false;PK.res=null;PK.err="地図データサーバー(Overpass)に接続できませんでした。"+(errs.length?"("+errs.slice(0,3).join(" / ")+")":"");render();return}
+    if(my!==PK.seq)return;
+    if(i>=eps.length){PK.busy=false;PK.res=PK.last||null;PK.err="地図データサーバー(Overpass)に接続できませんでした。"+(errs.length?"("+errs.slice(0,3).join(" / ")+")":"");render();return}
     var host=eps[i].split("/")[2],ctl=("AbortController"in window)?new AbortController():null,to=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},13000);
     fetch(eps[i],{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q),signal:ctl?ctl.signal:undefined})
     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
@@ -24993,7 +25001,8 @@ function parkSearch(){
       var all=(j.elements||[]).map(function(e){return parseItem(e,c.p)}).filter(Boolean),hidden=0;
       var items=all.filter(function(o){if(o.access==="private"){hidden++;return false}return true}).sort(function(a,b){return a.d-b.d});
       var res={at:Date.now(),center:c,radius:PK.radius,host:host,items:items,hidden:hidden};
-      PK.cache[key]=res;PK.res=res;PK.busy=false;render();
+      if(my!==PK.seq)return;PK.cache[key]=res;PK.res=res;PK.last=res;PK.err="";PK.busy=false;render();
+      if(window.pkNames)window.pkNames(res.items,{lat:c.p[0],lon:c.p[1]},PK.radius).then(function(){if(PK.res===res)render()});
     }).catch(function(e){clearTimeout(to);errs.push(host+": "+((e&&e.name==="AbortError")?"時間切れ":(e&&e.message)||"接続できない"));next(i+1)});
   })(0);
 }
@@ -25016,7 +25025,7 @@ function parkHtml(){
     h+='<div class="xfC"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:15px">'+esc(o.name||"名称なし(駐車場)")+'</b><span style="font-weight:800">'+esc(fmtD(o.d))+'</span></div><div class="xfS">'+(r.center.kind==="dest"?"目的地から":"現在地から")+' / '+tag("g","OSM")+'</div>'
      +(o.f.length?o.f.map(function(x){return'<div class="xfR"><span>'+esc(x[0])+'</span><span>'+esc(x[1])+'</span></div>'}).join(""):'<div class="xfS" style="margin-top:6px">登録されている詳細情報がありません。</div>')
      +(o.miss.length?'<div class="xfS" style="margin-top:6px">未登録: '+esc(o.miss.join("・"))+'</div>':"")
-     +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><a class="xfB s" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+o.lat+'&mlon='+o.lon+'#map=18/'+o.lat+'/'+o.lon+'">地図(OSM)</a><button class="xfB s" data-pk="dest" data-i="'+i+'">ここを目的地にする</button></div></div>';
+     +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><a class="xfB s" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+o.lat+'&mlon='+o.lon+'#map=18/'+o.lat+'/'+o.lon+'">地図(OSM)</a>'+(window.pkAvail?window.pkAvail(o.lat,o.lon,o.name):'')+'<button class="xfB s" data-pk="dest" data-i="'+i+'">ここを目的地にする</button></div></div>';
   });
   return h;
 }
@@ -28194,7 +28203,7 @@ html.light-mode.light-mode #qmRec .rv-b.red{background:#dc2626;color:#fff}
     return tile('f-lane', 'road', 'レーン<br>キーパー', featOn('lane')) + tile('f-brake', 'car-burst', '衝突軽減<br>ブレーキ', featOn('brake')) + tile('f-pedal', 'shoe-prints', 'ペダル<br>ガード', featOn('pedal'));
   }
   function driveTiles() {
-    return tile('d-NORMAL', 'road-circle-check', 'ドライブモード<br>NORMAL', drive === 'NORMAL') + tile('d-ECO', 'leaf', 'ドライブモード<br>ECO', drive === 'ECO') + tile('d-SPORT', 'gauge-high', 'ドライブモード<br>SPORT', drive === 'SPORT');
+    return tile('d-NORMAL', 'road-circle-check', 'ドライブモード<br>NORMAL', drive === 'NORMAL') + tile('d-ECO', 'leaf', 'ドライブモード<br>ECO', drive === 'ECO') + tile('d-SPORT', 'gauge-high', 'ドライブモード<br>SPORT', drive === 'SPORT') + tile('d-COMFORT', 'couch', 'ドライブモード<br>COMFORT', drive === 'COMFORT');
   }
 
   function qesc(t) { return String(t).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
@@ -28392,10 +28401,11 @@ html.light-mode.light-mode #qmRec .rv-b.red{background:#dc2626;color:#fff}
   function render() {
     var c = clockParts(), n = netInfo(), t1 = style === '1';
     var acct = '<button class="qm-card qm-acct" data-qm="acct"><i class="fa-solid fa-user"></i><div>' + qesc(acctName()) + '<small>アカウント ／ タップで切り替え</small></div><i class="fa-solid fa-chevron-' + (acctOpen ? 'up' : 'down') + ' qm-chev"></i></button>';
-    var acctChips = acctOpen ? acctChipsHtml() : '';
+    var acctChips = acctOpen ? acctChipsHtml() + '<button class="qm-card" onclick="window.openMailAcct()"><i class="fa-solid fa-envelope"></i><div>メールで登録・ログイン</div></button>' : '';
     var netPanel = netOpen ? netPanelHtml() : '';
     var dev = '<div class="qm-card"><i class="fa-solid fa-mobile-screen"></i><div>この端末(スマホ)<small>通信 ' + n.text + ' ／ 電池 ' + batText() + ' ／ GPS ' + (gpsOn() ? 'OK' : '--') + '</small></div></div>';
-    if (t1) {
+    dev += '<button class="qm-card" onclick="window.dsOpen()"><i class="fa-solid fa-shield-halved"></i><div>運転サポート<small>寄り道・並び替え・出発通知</small></div></button>';
+if (t1) {
       panel.className = 'qm-p';
       panel.innerHTML = '<button class="qm-x" data-qm="close" aria-label="閉じる">✕</button><div class="qm-t1"><div class="qm-left">' +
         '<div class="qm-clock" id="qmClk">' + c.t + '</div><div class="qm-date" id="qmDate">' + c.d + '</div><div class="qm-ic">' + statusIcons() + '</div>' + acct + acctChips + dev +
@@ -28413,7 +28423,7 @@ html.light-mode.light-mode #qmRec .rv-b.red{background:#dc2626;color:#fff}
         '<button class="qm-seg' + (ls('uiLight', '') === 'auto' ? ' on' : '') + '" data-qm="t-auto">AUTO</button><button class="qm-seg' + (!isLight() ? ' on' : '') + '" data-qm="t-dark"><i class="fa-solid fa-moon"></i></button><button class="qm-seg' + (isLight() ? ' on' : '') + '" data-qm="t-light"><i class="fa-solid fa-sun"></i></button></div>' +
         '<div class="qm-bright" style="grid-template-columns:1fr auto">' + volSlider() + '<button class="qm-seg" data-qm="off"><i class="fa-solid fa-display"></i>&nbsp;OFF</button></div>' +
         '<div class="qm-cap">安全機能</div><div class="qm-row4">' + safetyTiles() + tile('sonar', 'tower-broadcast', 'ソナー', false) + '</div>' +
-        '<div class="qm-cap">ドライブモード</div><div class="qm-row3">' + driveTiles() + '</div>';
+        '<div class="qm-cap">ドライブモード</div><div class="qm-row4">' + driveTiles() + '</div>';
     }
     var b = $('qmB'), v = $('qmV');
     if (b) b.oninput = function () { bright = +b.value; lss('qmBright', bright); applyBright(); };
@@ -28431,7 +28441,7 @@ html.light-mode.light-mode #qmRec .rv-b.red{background:#dc2626;color:#fff}
     lss('uiLight', m === 'auto' ? 'auto' : (m === 'light' ? '1' : '0'));
   }
   function setDrive(m) {
-    drive = m; lss('qmDrive', m);
+    if (m !== drive && window.axDriveMovie) window.axDriveMovie(m); drive = m; lss('qmDrive', m);
     try {
       if (m === 'SPORT' && (currentGear === 'D')) changeGear('S');
       else if (m !== 'SPORT' && currentGear === 'S') changeGear('D');
@@ -29168,7 +29178,7 @@ html.light-mode #sxiPop .sp-note{color:#64748b}
   function open(T) {
     var c = T._sxc || 'info', name = T._sxn || '';
     var desc = T._sxd ? (T._sxd.textContent || '').trim() : '';
-    if (desc.length < 6) desc = DEF[c];
+    if (desc.length < 6) { var SXD = {'大きなウィジェット':'情報の小窓を大きく表示して、運転中でも見やすくします。','標識認識のズーム':'カメラ映像を拡大して、遠くの道路標識を読み取りやすくします。','明るさ補正':'逆光や明るすぎる場面で、カメラ映像の白とびを抑えます。','運転サポート追加':'いつもの道の静音、ヒヤリ警告、立ち寄り順、寄り道、出発のお知らせを使えます。','全画面':'画面いっぱいにナビを表示します。','スマホ':'スマホで使うときの表示に関する設定です。','標準':'標準の表示や状態を選ぶ項目です。'}; var hit = Object.keys(SXD).find(function (k) { return name.indexOf(k) === 0; }); desc = hit ? SXD[hit] : DEF[c]; }
     var paras = desc.split('。').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return '<p>' + esc(x) + '。</p>'; }).join('');
     pop.innerHTML = '<div class="sp-box"><div class="sp-art">' + SC[c] + '</div><div class="sp-ti"><span class="sxi-ic" style="width:30px;height:30px;color:#22d3ee;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.25);border-radius:9px;display:inline-flex;align-items:center;justify-content:center"><i class="fa-solid fa-' + ICON[c] + '"></i></span><span>' + esc(name) + '</span></div><div class="sp-tx">' + paras + '</div><div class="sp-note">※ イラストはイメージです。実際の見た目や音は、機種や設定で少し変わります。</div><button class="sp-x" type="button">とじる</button></div>';
     pop.classList.add('on');
@@ -29991,5 +30001,237 @@ html.light-mode #wgSetCtl{--wg-fg:#0f172a;--wg-dim:#6b7280;--wg-card:#fff;--wg-c
 })();
 </script>
 
+<script>
+/* 駐車場の空き確認(外部サイト)と、自分で残す空き/満車メモ(1時間で消える) */
+(function(){
+  var K='shoPkAvail',TTL=3600000;
+  function load(){try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}}
+  function label(id){var m=load()[id];if(!m||Date.now()-m.at>TTL)return'空きは自動では分かりません';
+    return '自分のメモ: '+(m.v==='o'?'空きあり':'満車')+'('+Math.floor((Date.now()-m.at)/60000)+'分前)'}
+  var B='display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid #64748b;border-radius:6px;background:#1e293b;color:#fff;font-size:12px;text-decoration:none';
+  window.pkAvail=function(lat,lon,name){
+    var id=(+lat).toFixed(4)+','+(+lon).toFixed(4);
+    var q=encodeURIComponent((name?name+' ':'駐車場 ')+'満空 '+id);
+    return '<a style="'+B+'" target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'">空きをWebで調べる</a>'
+      +(/タイムズ|times/i.test(name||'')?'<a style="'+B+';background:#b45309" target="_blank" rel="noopener" href="https://times-info.net/">タイムズ公式で満空を見る</a>':'')
+      +'<button type="button" style="'+B+'" data-pka="o" data-id="'+id+'">空きあり</button>'
+      +'<button type="button" style="'+B+'" data-pka="x" data-id="'+id+'">満車</button>'
+      +'<span data-pks="'+id+'" style="flex-basis:100%;font-size:12px;color:#fbbf24">'+label(id)+'</span>';
+  };
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('[data-pka]');if(!t)return;
+    e.preventDefault();e.stopPropagation();
+    var id=t.getAttribute('data-id'),all=load();
+    all[id]={v:t.getAttribute('data-pka'),at:Date.now()};
+    try{localStorage.setItem(K,JSON.stringify(all))}catch(_){return}
+    document.querySelectorAll('[data-pks="'+id+'"]').forEach(function(n){n.textContent=label(id)});
+  },true);
+})();
+</script>
+<script>
+/* 名前のない駐車場に名前を付ける: Yahoo!(IDがあれば)→ 運営会社 → 町名 */
+(function(){
+  function dist(a,b,c,d){var y=(c-a)*111320,x=(d-b)*111320*Math.cos(a*Math.PI/180);return Math.sqrt(x*x+y*y)}
+  function yahoo(c,radius){
+    var id='';try{id=(localStorage.getItem('yahooAppId')||'').trim()}catch(e){}
+    if(!id)return Promise.resolve([]);
+    return new Promise(function(done){
+      var cb='_pkY'+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement('script'),to;
+      function end(v){clearTimeout(to);window[cb]=function(){};sc.remove();done(v)}
+      to=setTimeout(function(){end([])},8000);
+      window[cb]=function(d){end(((d&&d.Feature)||[]).map(function(f){
+        var p=String(f.Geometry&&f.Geometry.Coordinates||'').split(',');return{name:f.Name,lat:+p[1],lon:+p[0]}}))};
+      sc.onerror=function(){end([])};
+      sc.src='https://map.yahooapis.jp/search/local/V1/localSearch?appid='+encodeURIComponent(id)+'&query='+encodeURIComponent('駐車場')
+        +'&lat='+c.lat+'&lon='+c.lon+'&dist='+Math.max(1,radius/1000)+'&sort=dist&results=100&output=json&callback='+cb;
+      document.head.appendChild(sc);
+    });
+  }
+  function town(o){
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},6000);
+    return fetch('https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat='+o.lat+'&lon='+o.lon,{signal:ctl.signal})
+      .then(function(r){return r.json()}).then(function(j){
+        var n=j&&j.results&&j.results.lv01Nm;if(n&&n.length>1)o.name=n+'の駐車場';
+      }).catch(function(){}).then(function(){clearTimeout(to)});
+  }
+  window.pkNames=function(items,center,radius){
+    return yahoo(center,radius).then(function(Y){
+      var rest=[];
+      items.forEach(function(o){
+        if(o.name)return;
+        var best=null,bd=40;
+        Y.forEach(function(y){var d=dist(o.lat,o.lon,y.lat,y.lon);if(d<bd){bd=d;best=y}});
+        if(best){o.name=best.name;return}
+        var op=(o.f||[]).filter(function(x){return x[0]==='運営'})[0];
+        if(op){o.name=op[1]+'の駐車場';return}
+        rest.push(o);
+      });
+      return Promise.all(rest.slice(0,20).map(town));
+    });
+  };
+})();
+</script>
+<script>
+/* メールアカウント(Supabase Auth): 登録 → メールの確認コード → ログイン。パスワードは端末に保存しない */
+(function(){
+  var box;
+  function get(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function $(i){return box.querySelector('#'+i)}
+  function msg(t){$('maMsg').textContent=t}
+  function api(path,body){
+    var url=$('maUrl').value.trim().replace(/\/+$/,''),key=$('maKey').value.trim();
+    if(!/^https:\/\//.test(url)||!key)return Promise.reject(new Error('先に下の「初期設定」にURLとキーを入れてください'));
+    set('maUrl',url);set('maKey',key);
+    return fetch(url+'/auth/v1/'+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.msg||j.error_description||('HTTP '+r.status));return j})});
+  }
+  function done(j){set('maMail',(j.user&&j.user.email)||$('maM').value.trim());set('maToken',j.access_token||'');$('maP').value='';show();msg('ログインしました')}
+  function show(){$('maWho').textContent=get('maToken')?'ログイン中: '+get('maMail'):'ログインしていません'}
+  function act(a){
+    if(a==='x'){box.remove();box=null;return}
+    if(a==='out'){set('maToken','');show();msg('ログアウトしました');return}
+    var m=$('maM').value.trim(),p=$('maP').value,c=$('maC').value.trim();
+    if(!m)return msg('メールアドレスを入れてください');
+    if(a!=='code'&&p.length<8)return msg('パスワードは8文字以上にしてください');
+    if(a==='code'&&!c)return msg('メールに届いたコードを入れてください');
+    msg('通信中…');
+    var q=a==='up'?api('signup',{email:m,password:p}).then(function(){msg('確認コードをメールに送りました')})
+      :a==='code'?api('verify',{type:'signup',email:m,token:c}).then(done)
+      :api('token?grant_type=password',{email:m,password:p}).then(done);
+    q.catch(function(e){msg('失敗: '+e.message)});
+  }
+  window.openMailAcct=function(){
+    if(box)return;
+    var I='width:100%;box-sizing:border-box;margin:4px 0;padding:12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px';
+    var B='flex:1;padding:12px;border-radius:8px;border:1px solid #64748b;background:#1e293b;color:#fff';
+    function inp(id,type,ph){return'<input id="'+id+'" type="'+type+'" placeholder="'+ph+'" aria-label="'+ph+'" style="'+I+'">'}
+    function btn(a,t){return'<button type="button" data-ma="'+a+'" style="'+B+'">'+t+'</button>'}
+    box=document.createElement('div');
+    box.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.85);overflow:auto;padding:16px';
+    box.innerHTML='<div style="max-width:420px;margin:auto;color:#fff"><h2 style="font-size:20px">メールアカウント</h2><div id="maWho"></div>'
+      +inp('maM','email','メールアドレス(Gmailなど)')+inp('maP','password','このアプリ用のパスワード(8文字以上)')
+      +'<div style="display:flex;gap:8px">'+btn('up','新規登録')+btn('in','ログイン')+'</div>'
+      +inp('maC','text','メールの確認コード')+'<div style="display:flex;gap:8px">'+btn('code','コードを確認')+btn('out','ログアウト')+btn('x','閉じる')+'</div>'
+      +'<div id="maMsg" role="status" style="margin:10px 0;color:#fbbf24"></div><details><summary>初期設定(最初の1回)</summary>'
+      +inp('maUrl','url','SupabaseのProject URL')+inp('maKey','text','anon(publishable)キー')+'</details></div>';
+    document.body.appendChild(box);
+    $('maUrl').value=get('maUrl');$('maKey').value=get('maKey');show();
+    box.addEventListener('click',function(e){e.stopPropagation();var t=e.target.closest('[data-ma]');if(t)act(t.getAttribute('data-ma'))});
+  };
+})();
+</script>
+<script>
+(function(){
+var D={};try{D=JSON.parse(localStorage.getItem('shoDS')||'{}')}catch(e){}
+D.on=D.on||{};D.cells=D.cells||{};D.hard=D.hard||[];
+function save(){try{localStorage.setItem('shoDS',JSON.stringify(D))}catch(e){}}
+function say(t){if(typeof speak==='function')speak(t)}
+function me(){return typeof userPos!=='undefined'&&userPos?userPos:null}
+function dest(){try{var p=destMarker.getLatLng?destMarker.getLatLng():destMarker.getLngLat();return hasDestinationSet?{lat:p.lat,lon:p.lng}:null}catch(e){return null}}
+function cell(p){return p.lat.toFixed(3)+','+p.lon.toFixed(3)}
+function km(a,b){var x=(b.lon-a.lon)*Math.cos(a.lat*Math.PI/180),y=b.lat-a.lat;return Math.sqrt(x*x+y*y)*111.2}
+function familiar(){var p=me();return !!p&&(D.cells[cell(p)]||[]).length>=3}
+/* いつもの道: 曲がり角の案内だけを静かにする(警告の声は止めない) */
+if(typeof window.speakGuideSegments==='function'){var g=window.speakGuideSegments;window.speakGuideSegments=function(a,o){if(D.on.quiet&&familiar()&&!(o&&o.force))return;return g.apply(this,arguments)}}
+var prev=null,last={};
+function warn(k,t){if(Date.now()-(last[k]||0)<600000)return;last[k]=Date.now();say(t)}
+setInterval(function(){var p=me();if(!p)return;var now=Date.now(),c=cell(p),day=new Date().toDateString();
+var d=D.cells[c]||(D.cells[c]=[]);if(d.indexOf(day)<0&&d.length<3){d.push(day);save()}
+if(prev&&now-prev.t>=1900){var sec=(now-prev.t)/1000,dist=km(prev,p)*1000,v=dist/sec,h=(Math.atan2((p.lon-prev.lon)*Math.cos(p.lat*Math.PI/180),p.lat-prev.lat)*180/Math.PI+360)%360,hr=new Date().getHours();
+if(D.on.hiyari&&sec<5){if(prev.v>8&&(prev.v-v)/sec>3.5&&v<prev.v){D.hard.push({lat:p.lat,lon:p.lon,t:now});D.hard=D.hard.slice(-100);save()}
+if(v>3&&hr>=15&&hr<18&&h>230&&h<300)warn('sun','西日が強くなる向きです。前をよく確認してください');
+if(v>3&&D.hard.some(function(x){return now-x.t>3600000&&km(p,x)<0.2}))warn(c,'以前、急ブレーキがあった場所の近くです')}
+prev={lat:p.lat,lon:p.lon,t:now,v:v}}else if(!prev)prev={lat:p.lat,lon:p.lon,t:now,v:0};
+if(D.leave&&now>=D.leave.at){say('出発の時間です');alert('出発の時間です(渋滞は考えていない目安)');delete D.leave;save()}},2000);
+function osrm(kind,pts,q){return fetch('https://router.project-osrm.org/'+kind+'/v1/driving/'+pts.map(function(p){return p.lon+','+p.lat}).join(';')+'?overview=false'+(q||'')).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function box(){return document.getElementById('dsBox')}
+function out(t){var o=document.getElementById('dsOut');o.textContent=t||'';return o}
+function fail(){out('取得できませんでした。少し待ってもう一度')}
+function btn(t,f,p){var b=document.createElement('button');b.type='button';b.textContent=t;b.className='block w-full text-left mt-2 p-2 rounded-lg border border-slate-600 bg-slate-800 text-white';b.onclick=f;p.appendChild(b);return b}
+function apply(){renderWaypointMarkers();applyWaypointChange()}
+function sort(){var o=me(),d=dest(),w=waypointsList.filter(function(x){return!x.passed});if(!o||!d||w.length<2)return out('目的地と、経由地を2つ以上設定してください');out('計算中…');
+osrm('trip',[o].concat(w,[d]),'&source=first&destination=last&roundtrip=false').then(function(j){var n=w.map(function(x,i){return{x:x,k:j.waypoints[i+1].waypoint_index}}).sort(function(a,b){return a.k-b.k}).map(function(a){return a.x});var done=waypointsList.filter(function(x){return x.passed});waypointsList.length=0;done.concat(n).forEach(function(x){waypointsList.push(x)});apply();out('順番: '+n.map(function(x){return x.name}).join(' → '))}).catch(fail)}
+function leave(){var o=me(),d=dest(),v=document.getElementById('dsTime').value;if(!o||!d||!v)return out('目的地と到着したい時刻を入れてください');out('計算中…');
+osrm('route',[o,d]).then(function(j){var a=new Date(),h=v.split(':');a.setHours(+h[0],+h[1],0,0);if(a<Date.now())a.setDate(a.getDate()+1);var t=a-(j.routes[0].duration+600)*1000;if(t<=Date.now())return out('余裕10分を見ると、もう出る時間です');D.leave={at:t};save();out(new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' に知らせます(アプリを開いている間だけ)')}).catch(fail)}
+function side(){var o=me(),d=dest();if(!o||!d)return out('先に目的地を設定してください');out('検索中…');var m=(o.lat+d.lat)/2+','+(o.lon+d.lon)/2;
+fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:'[out:json][timeout:20];(node(around:3000,'+m+')[tourism=viewpoint];node(around:3000,'+m+')[shop=bakery];node(around:3000,'+m+')[amenity=cafe];);out 6;'})}).then(function(r){return r.json()}).then(function(j){return osrm('route',[o,d]).then(function(base){return Promise.all(j.elements.map(function(e){var p={lat:e.lat,lon:e.lon,name:e.tags.name||{viewpoint:'展望スポット'}[e.tags.tourism]||(e.tags.shop?'パン屋':'カフェ'),passed:false};return osrm('route',[o,p,d]).then(function(r){p.add=Math.max(1,Math.round((r.routes[0].duration-base.routes[0].duration)/60));return p})}))})}).then(function(a){a.sort(function(x,y){return x.add-y.add});var el=out(a.length?'押すと経由地に追加します':'見つかりませんでした');a.forEach(function(p){btn('+'+p.add+'分 '+p.name,function(){waypointsList.push(p);apply();out(p.name+' を追加しました')},el)})}).catch(fail)}
+function build(){var b=box();if(!b)return;[['quiet','いつもの道は曲がり角の案内を静かに(3日以上通った場所)'],['hiyari','ヒヤリ警告(西日・急ブレーキした場所)']].forEach(function(x){var l=document.createElement('label');l.className='block mt-2';var c=document.createElement('input');c.type='checkbox';c.checked=!!D.on[x[0]];c.onchange=function(){D.on[x[0]]=c.checked;save()};l.appendChild(c);l.appendChild(document.createTextNode(' '+x[1]));b.appendChild(l)});
+btn('立ち寄り順を自動で並び替え',sort,b);btn('+○分の寄り道を探す',side,b);var t=document.createElement('input');t.type='time';t.id='dsTime';t.className='mt-2 p-2 rounded bg-slate-800 text-white';b.appendChild(t);btn('この時刻に着くための出発を知らせる',leave,b);var o=document.createElement('div');o.id='dsOut';o.className='mt-2 text-amber-300';b.appendChild(o)}
+build();
+})();
+</script>
+<script>
+(function(){
+window.dsOpen=function(){var b=document.getElementById('dsBox');if(!b||document.getElementById('dsPop'))return;var home=b.parentNode,p=document.createElement('div');p.id='dsPop';p.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.85);overflow:auto;padding:16px';var w=document.createElement('div');w.style.cssText='max-width:420px;margin:auto;color:#fff';var x=document.createElement('button');x.textContent='閉じる';x.style.cssText='padding:10px 16px;border-radius:8px;border:1px solid #64748b;color:#fff;margin-bottom:8px';x.onclick=function(){home.appendChild(b);p.remove()};w.appendChild(x);w.appendChild(b);p.appendChild(w);document.body.appendChild(p)};
+var busy=false,R,S,C,car,spin,lamp,wrapEl,bg,title;
+function el(p,css){var e=document.createElement('div');e.style.cssText=css;p.appendChild(e);return e}
+function setup(){if(R)return;wrapEl=document.createElement('div');wrapEl.style.cssText='position:fixed;inset:0;z-index:2147483600;overflow:hidden;transition:opacity .5s';
+bg=el(wrapEl,'position:absolute;inset:0');
+R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.domElement.style.position='relative';wrapEl.appendChild(R.domElement);
+S=new THREE.Scene();C=new THREE.PerspectiveCamera(32,1,.1,100);S.add(new THREE.HemisphereLight(0xffffff,0x202028,1));var k=new THREE.DirectionalLight(0xffffff,.9);k.position.set(3,5,-3);S.add(k);lamp=new THREE.PointLight(0xffffff,1.4,10);S.add(lamp);
+var v=VanCar.build(true);spin=v.spin;car=new THREE.Group();car.add(v.group);S.add(car);
+var box=new THREE.Box3().setFromObject(v.group),m=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()),f=3.4/sz.x;v.group.scale.multiplyScalar(f);v.group.position.sub(new THREE.Vector3(m.x*f,box.min.y*f,m.z*f));
+var sh=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.45,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(2,1,1);sh.position.y=.005;car.add(sh);
+title=el(wrapEl,'position:absolute;left:0;right:0;top:7%;text-align:center;color:#fff;font-weight:700')}
+function ease(x){return x<0?0:x>1?1:1-Math.pow(1-x,3)}
+window.axDriveMovie=function(m){if(busy)return;try{setup()}catch(e){R=null;return}busy=true;
+var th={NORMAL:['#4a4436','#c8b88a'],ECO:['#0d3b2a','#35c78a'],SPORT:['#7a0b12','#ff3b30'],COMFORT:['#1b2340','#8ea6e8']}[m]||['#222','#888'];
+var info={NORMAL:['どんな道にも、ちょうどいい',[3,3,4]],ECO:['ゆっくり、遠くまで',[2,5,4]],SPORT:['踏んだ分だけ、応える',[5,2,3]],COMFORT:['静かに、なめらかに',[2,3,5]]}[m]||['',[3,3,3]];
+bg.innerHTML='';bg.style.background='radial-gradient(ellipse 90% 34% at 50% 62%,'+th[1]+'55,transparent 70%),#05070c';
+var hz=el(bg,'position:absolute;left:0;right:0;top:62%;height:1px;background:linear-gradient(90deg,transparent,'+th[1]+',transparent);box-shadow:0 0 24px 4px '+th[1]+';transform:scaleX(0);transition:transform 1.4s');
+title.innerHTML='<div style="font-size:11px;letter-spacing:.5em;color:'+th[1]+'">AXION DRIVE</div><div style="font-size:32px;letter-spacing:.2em">'+m+'</div><div style="font-size:12px;font-weight:400">'+info[0]+'</div>';
+var bars=[];var g=el(bg,'position:absolute;left:8%;right:8%;bottom:7%;display:flex;gap:16px;color:#cbd5e1;font-size:11px');
+['パワー','燃費','快適'].forEach(function(n,i){var c=el(g,'flex:1');c.textContent=n;var row=el(c,'display:flex;gap:3px;margin-top:6px');for(var k=0;k<5;k++){var z=el(row,'flex:1;height:4px;background:#ffffff22;transition:background .2s');if(k<info[1][i])bars.push([z,k])}});
+document.body.appendChild(wrapEl);wrapEl.style.opacity=1;
+var w=innerWidth,h=innerHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?52:30;C.updateProjectionMatrix();
+var t0=performance.now(),raf,dur=m==='SPORT'?1.5:m==='ECO'?2.8:m==='COMFORT'?2.6:2.1,radius=.26*car.children[0].scale.x;
+setTimeout(function(){hz.style.transform='scaleX(1)'},50);
+function frame(now){var t=Math.max(0,(now-t0)/1000),p=ease(t/dur);
+car.position.x=-8*(1-p);
+try{spin(car.position.x/radius)}catch(e){}
+var q=ease((t-dur)/2);C.position.set(1.2+q*3.6,1+q*.5,-7.2+q*2);C.lookAt(0,.65,0);
+lamp.position.set(-4+t*2,2.4,-2.5);lamp.color.set(th[1]);
+bars.forEach(function(b){if(t>dur+b[1]*.12)b[0].style.background=th[1]});
+R.render(S,C);if(t<5)raf=requestAnimationFrame(frame)}
+raf=requestAnimationFrame(frame);
+setTimeout(function(){cancelAnimationFrame(raf);wrapEl.style.opacity=0;setTimeout(function(){wrapEl.remove();busy=false},500)},5000)};
+})();
+</script>
+
+<style>
+/* 名所検索など全画面検索: 新型RAV4風 — まず検索バーが横にピューっと伸び、その後に文字がピュッと出る */
+@keyframes rav4BarStretch{0%{clip-path:inset(0 94% 0 0 round 12px);opacity:.4}100%{clip-path:inset(0 0 0 0 round 12px);opacity:1}}
+@keyframes rav4TextPop{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes rav4Placeholder{0%{color:transparent}100%{color:#64748b}}
+#fullSearchOverlay.rav4-anim #searchInputRow{animation:rav4BarStretch .45s cubic-bezier(.22,.9,.26,1) both}
+#fullSearchOverlay.rav4-anim #searchInputField::placeholder{animation:rav4Placeholder .3s ease .42s both}
+#fullSearchOverlay.rav4-anim #searchInputRow button{animation:rav4TextPop .3s ease .38s both}
+#fullSearchOverlay.rav4-anim #fullSearchTitle{animation:rav4TextPop .32s ease .18s both}
+#fullSearchOverlay.rav4-anim>div:first-child button{animation:rav4TextPop .32s ease .28s both}
+#fullSearchOverlay.rav4-anim #searchResultsCard{animation:rav4TextPop .38s ease .34s both}
+#fullSearchOverlay.rav4-anim #searchResultsList>*{animation:rav4TextPop .34s ease both}
+#fullSearchOverlay.rav4-anim #searchResultsList>*:nth-child(1){animation-delay:.42s}
+#fullSearchOverlay.rav4-anim #searchResultsList>*:nth-child(2){animation-delay:.48s}
+#fullSearchOverlay.rav4-anim #searchResultsList>*:nth-child(3){animation-delay:.54s}
+#fullSearchOverlay.rav4-anim #searchResultsList>*:nth-child(4){animation-delay:.60s}
+#fullSearchOverlay.rav4-anim #searchResultsList>*:nth-child(n+5){animation-delay:.66s}
+#fullSearchOverlay.rav4-anim #addrPicker,#fullSearchOverlay.rav4-anim #keypadPanel{animation:rav4TextPop .38s ease .3s both}
+@media (prefers-reduced-motion:reduce){#fullSearchOverlay.rav4-anim *{animation:none!important}}
+</style>
+<script>
+(function(){
+  var base=window.openFullSearch;
+  if(typeof base!=='function')return;
+  window.openFullSearch=function(title){
+    base(title);
+    var ov=document.getElementById('fullSearchOverlay');
+    if(!ov)return;
+    ov.classList.remove('rav4-anim');
+    void ov.offsetWidth; /* アニメーションを最初から再生し直す */
+    ov.classList.add('rav4-anim');
+  };
+})();
+</script>
 </body>
 </html>
