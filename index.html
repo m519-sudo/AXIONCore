@@ -15153,6 +15153,7 @@ function illTollNear(p) {   // 次が料金所(有料道路に入る・名前に
       const rot = (typeof mapRotationDeg === 'function') ? mapRotationDeg() : headingDeg;   // 北基準のときは地図を回さない
       if (mapEl) mapEl.style.transform = (mapEl.classList.contains('map-3d') ? `perspective(${MAP_PERSP}px) rotateX(${MAP_TILT_DEG}deg) ` : '') + `rotate(${-rot}deg)`;
       if (typeof updateCompassUI === 'function') updateCompassUI(rot);
+      if (mapEl) mapEl.style.setProperty('--axrot', rot + 'deg');   // 地図の文字は回転を打ち消す
       try { updateCarRoadLabelRot(rot); } catch (e) {}
       if (userMarker) {
         const el = userMarker.getElement();
@@ -20369,11 +20370,11 @@ function applyMapColorMode() {
       mapTileLayer._shoErrHook = true;
       mapTileLayer.on('tileerror', () => { if (mapDarkTilesActive() && ++mapCartoErrors === 6) updateCartoKeyStatus(true); });
     }
-    const u = carto ? mapDarkUrl() : MAP_TILE_LIGHT;
+    const u = window.axUprightUrl ? window.axUprightUrl(carto ? mapDarkUrl() : MAP_TILE_LIGHT) : (carto ? mapDarkUrl() : MAP_TILE_LIGHT);
     if (mapTileLayer._shoUrl !== u) { mapTileLayer._shoUrl = u; mapCartoErrors = 0; mapTileLayer.setUrl(u); }
   }
   const cr = document.getElementById('mapCreditText');
-  if (cr) cr.textContent = carto ? '© OpenStreetMap contributors © CARTO' : '© OpenStreetMap contributors';
+  if (cr) cr.textContent = (carto || (window.axUprightOn && window.axUprightOn())) ? '© OpenStreetMap contributors © CARTO' : '© OpenStreetMap contributors';
   updateCartoKeyStatus(false);
   syncMapSettingUI();
 }
@@ -30232,6 +30233,81 @@ setTimeout(function(){cancelAnimationFrame(raf);wrapEl.style.opacity=0;setTimeou
     void ov.offsetWidth; /* アニメーションを最初から再生し直す */
     ov.classList.add('rav4-anim');
   };
+})();
+</script>
+<script>
+/* ===== 回しても読める地図の文字(文字なしタイル + 自前の文字) ===== */
+(function () {
+  var group = null, items = [], last = null, busy = false, lastTry = 0, failUntil = 0;
+  function on() {
+    try { return !!mapCartoKey && mapViewMode !== 'north' && effectiveMapColor() !== 'invert' && Date.now() > failUntil; } catch (e) { return false; }
+  }
+  window.axUprightOn = on;
+  window.axUprightUrl = function (url) {
+    if (!on()) return url;
+    var style = effectiveMapColor() === 'dark' ? 'dark_nolabels' : 'voyager_nolabels';
+    return 'https://{s}.basemaps.cartocdn.com/rastertiles/' + style + '/{z}/{x}/{y}.png?key=' + encodeURIComponent(mapCartoKey);
+  };
+  var st = document.createElement('style');
+  st.textContent = '.ax-lbl{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font-weight:800;line-height:1.2;transform:translate(-50%,-50%) rotate(var(--axrot,0deg));color:#1f2937;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}' +
+    '#mapContainer.map-dark-bg .ax-lbl{color:#e5e7eb;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}';
+  document.head.appendChild(st);
+
+  function draw() {
+    if (!group) return;
+    group.clearLayers();
+    if (!on()) return;
+    var c = map.getCenter(), placed = [];
+    items.slice().sort(function (a, b) { return a.rank - b.rank || map.distance(c, a.ll) - map.distance(c, b.ll); }).some(function (it) {
+      var p = map.latLngToContainerPoint(it.ll);
+      if (placed.some(function (q) { return Math.abs(p.x - q.x) < 90 && Math.abs(p.y - q.y) < 40; })) return false;
+      placed.push(p);
+      var el = document.createElement('div');
+      el.className = 'ax-lbl'; el.style.fontSize = it.size + 'px'; el.textContent = it.name;
+      group.addLayer(L.marker(it.ll, { icon: L.divIcon({ className: '', html: el, iconSize: [0, 0] }), interactive: false, keyboard: false }));
+      return placed.length >= 60;
+    });
+  }
+  async function load() {
+    var c = map.getCenter(), z = map.getZoom();
+    var r = z >= 16 ? 900 : z >= 14 ? 2000 : z >= 12 ? 6000 : 20000;
+    if (busy || Date.now() - lastTry < 8000 || (last && last.r === r && map.distance(c, last.c) < r / 3)) return;
+    busy = true; lastTry = Date.now();
+    var a = '(around:' + r + ',' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ')';
+    var q = '[out:json][timeout:15];node' + a + '[place~"^(city|town|suburb|quarter|neighbourhood)$"][name];out 60;';
+    if (r <= 6000) q += 'node' + a + '[railway=station][name];out 30;node' + a + '[highway=traffic_signals][name];out 60;way' + a + '[highway~"^(motorway|trunk|primary|secondary)$"][name];out center 120;';
+    try {
+      var res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: q }) });
+      if (!res.ok) throw new Error(res.status);
+      var seen = {};
+      var next = [];
+      (await res.json()).elements.forEach(function (e) {
+        var t = e.tags || {}, p = e.center || e;
+        var name = t['name:ja'] || t.name;
+        var rank = t.place ? (/city|town/.test(t.place) ? 0 : 2) : t.railway ? 1 : e.type === 'way' ? 3 : 4;
+        if (!name || p.lat == null) return;
+        var it = { name: rank === 1 ? name + '駅' : name, ll: L.latLng(p.lat, p.lon), rank: rank, size: rank === 0 ? 16 : rank < 3 ? 13 : 12 };
+        var old = seen[it.name];
+        if (old == null) { seen[it.name] = next.length; next.push(it); }
+        else if (map.distance(c, it.ll) < map.distance(c, next[old].ll)) next[old] = it;
+      });
+      items = next; last = { c: c, r: r };
+      draw();
+    } catch (e) {
+      // 文字が1つも取れないときは、1分間だけ元の文字入り地図に戻す
+      if (!items.length) { failUntil = Date.now() + 60000; applyMapColorMode(); }
+    } finally { busy = false; }
+  }
+  var was = false, ticks = 0;
+  setInterval(function () {
+    try {
+      if (typeof map === 'undefined' || !map) return;
+      if (!group) { group = L.layerGroup().addTo(map); map.on('zoomend', draw); }
+      var now = on();
+      if (now !== was) { was = now; applyMapColorMode(); draw(); }
+      if (now) { load(); if (++ticks % 3 === 0) draw(); }
+    } catch (e) { /* 無視 */ }
+  }, 1000);
 })();
 </script>
 </body>
