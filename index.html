@@ -2015,7 +2015,8 @@ ETC
 <button id="maintPortBtn" onclick="VanCar.togglePort()" class="w-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/60 p-2.5 rounded-xl flex items-center gap-2.5 text-left active:scale-95 transition"><div class="w-7 h-7 bg-emerald-950 border border-emerald-500 rounded-lg flex items-center justify-center text-emerald-400 text-sm"><i class="fa-solid fa-charging-station"></i></div><div><div class="font-bold text-emerald-400">充電口 <span id="maintPortState">(閉)</span></div><div class="text-[9px] text-slate-400">タップで開閉(左後ろ) / 開いている間は、左のスライドドアだけゆっくり少し開いて戻ります</div></div></button>
 <button id="maintPinchBtn" onclick="VanCar.pinchMenu()" class="w-full bg-slate-900 hover:bg-slate-800 border border-amber-500/60 p-2.5 rounded-xl flex items-center gap-2.5 text-left active:scale-95 transition"><div class="w-7 h-7 bg-amber-950 border border-amber-500 rounded-lg flex items-center justify-center text-amber-400 text-sm"><i class="fa-solid fa-hand"></i></div><div><div class="font-bold text-amber-400">挟まり防止(デモ)</div><div class="text-[9px] text-slate-400">タップでドアを選ぶと、1回開いて、閉まる時に挟まりを検知して戻ります</div></div></button>
 <div id="maintPinchPick" style="display:none" class="gap-2"><button type="button" onclick="VanCar.pinchDemo('sl')" class="flex-1 py-2 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-300 font-bold active:scale-95">左スライド</button><button type="button" onclick="VanCar.pinchDemo('sr')" class="flex-1 py-2 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-300 font-bold active:scale-95">右スライド</button><button type="button" onclick="VanCar.pinchDemo('tail')" class="flex-1 py-2 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-300 font-bold active:scale-95">バックドア</button></div>
-<div class="w-full bg-slate-900 border border-emerald-500/60 p-2.5 rounded-xl"><div class="font-bold text-emerald-400 text-xs mb-1.5">Aegis Parking 完了音</div><div class="flex gap-2"><button type="button" data-apd="1" onclick="apDoneSet(1)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">① ピンポン</button><button type="button" data-apd="2" onclick="apDoneSet(2)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">② ファンファーレ</button><button type="button" data-apd="3" onclick="apDoneSet(3)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">③ ピピッ</button></div><div class="text-[9px] text-slate-400 mt-1">タップすると選んで、試しに鳴らします</div></div>
+<div class="w-full bg-slate-900 border border-emerald-500/60 p-2.5 rounded-xl"><div class="font-bold text-emerald-400 text-xs mb-1.5">駐車センサーの横(声と音)</div><button type="button" id="apSideSensBtn" onclick="apSideSensToggle()" class="w-full py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">左横・右横: ON</button><button type="button" onclick="apSensOpen()" class="w-full mt-2 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">距離と音を調整(3D)</button></div>
+            <div class="w-full bg-slate-900 border border-emerald-500/60 p-2.5 rounded-xl"><div class="font-bold text-emerald-400 text-xs mb-1.5">Aegis Parking 完了音</div><div class="flex gap-2"><button type="button" data-apd="1" onclick="apDoneSet(1)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">① ピンポン</button><button type="button" data-apd="2" onclick="apDoneSet(2)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">② ファンファーレ</button><button type="button" data-apd="3" onclick="apDoneSet(3)" class="flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/60 text-emerald-300 font-bold active:scale-95">③ ピピッ</button></div><div class="text-[9px] text-slate-400 mt-1">タップすると選んで、試しに鳴らします</div></div>
 
             <button 
               onmousedown="startAdasLongPress('auto_brake')" 
@@ -2672,7 +2673,8 @@ ETC
                   <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
                 </label>
               </div>
-              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 mb-2.5">
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 mb-2.5"><div class="font-bold text-white mb-2">交差点案内の地図</div><div class="grid grid-cols-2 gap-1.5"><button type="button" data-axtm="osm" onclick="axSetTurnMap('osm')" class="p-2 rounded-lg border border-slate-700 text-white text-xs">OpenStreetMap</button><button type="button" data-axtm="upright" onclick="axSetTurnMap('upright')" class="p-2 rounded-lg border border-slate-700 text-white text-xs">回る文字の地図</button></div></div>
+<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 mb-2.5">
                 <div class="font-bold text-white">曲がる前の音声案内</div>
                 <div class="text-xs text-slate-400 mt-0.5 mb-2">一般道は700m・300m手前に案内し、40m手前に「右方向です」のように方向だけ言います</div>
                 <div class="text-sm text-white">高速道路は1キロ先から案内</div>
@@ -6954,6 +6956,55 @@ ETC
     let menuClickCount = 0;
     let menuClickTimer = null;
 
+    // 番号パッド: どの番号でもよいので4けた押すと開く
+    function maintNumberGate(onOk) {
+      if (document.getElementById('maintGate')) return;
+      var panel = document.getElementById('sidePanel');
+      var wasHidden = panel.classList.contains('hidden');
+      panel.classList.remove('hidden');
+      if (getComputedStyle(panel).position === 'static') panel.style.position = 'relative';
+      var d = document.createElement('div');
+      d.id = 'maintGate';
+      d.style.cssText = 'position:absolute;inset:0;z-index:1000;background:#020617;display:flex;flex-direction:column;gap:4px;padding:6px;box-sizing:border-box;color:#fff;text-align:center;user-select:none;touch-action:manipulation';
+      var key = 'style="min-height:0;min-width:0;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;font-size:15px;font-weight:700;padding:0"';
+      d.innerHTML = '<div style="font-size:11px;font-weight:700">番号を押してください</div>' +
+        '<div data-v style="font-size:16px;letter-spacing:.3em">○○○○</div><div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:4px">' +
+        ['1','2','3','4','5','6','7','8','9','やめる','0','消す'].map(function (k) { return '<button type="button" data-k="' + k + '" ' + key + '>' + k + '</button>'; }).join('') + '</div>';
+      var n = 0;
+      function close(cancel) {
+        d.remove();
+        document.removeEventListener('click', outside, true);
+        if (cancel && wasHidden) panel.classList.add('hidden');
+      }
+      function outside(e) { if (!d.contains(e.target)) close(false); }   // ほかのボタンを押したらパッドは閉じる
+      d.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var btn = e.target.closest('[data-k]'); if (!btn) return;
+        var k = btn.getAttribute('data-k');
+        if (k === 'やめる') { close(true); return; }
+        n = k === '消す' ? Math.max(0, n - 1) : n + 1;
+        d.querySelector('[data-v]').textContent = '●●●●'.slice(0, n) + '○○○○'.slice(n);
+        if (n >= 4) { close(false); onOk(); }
+      });
+      panel.scrollTop = 0;
+      panel.appendChild(d);
+      document.addEventListener('click', outside, true);
+    }
+
+    function openMaintenanceMode() {
+        playMaintSound('enter');
+        if ('speechSynthesis' in window) {
+          const utterance = new SpeechSynthesisUtterance("メンテナンスモードに入ります。各項目を3秒間長押しするとテストが発動します。");
+          utterance.lang = 'ja-JP';
+          window.speechSynthesis.speak(utterance);
+        }
+        document.getElementById('sidePanel').classList.remove('hidden');
+        ['Menu', 'Search', 'Dashboard', 'Music', 'Sonar', 'Routes', 'Highway', 'AC'].forEach(function (k) {
+          document.getElementById('sideWidget' + k).classList.add('hidden');
+        });
+        document.getElementById('sideWidgetMaintenance').classList.remove('hidden');
+    }
+
     function handleMenuButtonClicks() {
       initAudio();
       menuClickCount++;
@@ -6961,24 +7012,7 @@ ETC
 
       if (menuClickCount >= 5) {
         menuClickCount = 0;
-        playMaintSound('enter');
-        
-        if ('speechSynthesis' in window) {
-          const utterance = new SpeechSynthesisUtterance("メンテナンスモードに入ります。各項目を3秒間長押しするとテストが発動します。");
-          utterance.lang = 'ja-JP';
-          window.speechSynthesis.speak(utterance);
-        }
-
-        document.getElementById('sidePanel').classList.remove('hidden');
-        document.getElementById('sideWidgetMenu').classList.add('hidden');
-        document.getElementById('sideWidgetSearch').classList.add('hidden');
-        document.getElementById('sideWidgetDashboard').classList.add('hidden');
-        document.getElementById('sideWidgetMusic').classList.add('hidden');
-        document.getElementById('sideWidgetSonar').classList.add('hidden');
-        document.getElementById('sideWidgetRoutes').classList.add('hidden');
-        document.getElementById('sideWidgetHighway').classList.add('hidden');
-        document.getElementById('sideWidgetAC').classList.add('hidden');
-        document.getElementById('sideWidgetMaintenance').classList.remove('hidden');
+        maintNumberGate(openMaintenanceMode);
       } else {
         menuClickTimer = setTimeout(() => {
           menuClickCount = 0;
@@ -10162,14 +10196,14 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
 
     async function pinGoHere() {
       if (!map) return;
-      const c = map.getCenter();
+      const c = axCrossLatLng();
       closePinPanel(true);
       await setDestinationFromLatLng(c.lat, c.lng);
     }
 
     function pinSetAsWaypoint() {
       if (!map || !hasDestinationSet) return;
-      const c = map.getCenter();
+      const c = axCrossLatLng();
 
       closePinPanel();
       if (!addWaypoint(c.lat, c.lng, '')) speak('その近くには、すでに経由地があります。');
@@ -10181,9 +10215,24 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
       applyWaypointChange();
     }
 
+    // 十字ピンの真下の地点。地図は現在地マークを中心に回転(3Dは傾き)しているので、その分を逆算する
+    function axCrossLatLng() {
+      try {
+        const el = document.getElementById('realMap'), box = document.getElementById('mapContainer');
+        const cs = getComputedStyle(el), t = cs.transform;
+        if (!t || t === 'none') return map.getCenter();
+        const m = new DOMMatrix(t), o = cs.transformOrigin.split(' ').map(parseFloat);
+        const er = box.getBoundingClientRect(), cr = document.getElementById('mapCrosshair').getBoundingClientRect();
+        const u = cr.left + cr.width / 2 - er.left - box.clientLeft - el.offsetLeft - o[0];
+        const v = cr.top + cr.height / 2 - er.top - box.clientTop - el.offsetTop - o[1];
+        const a = m.m11 - u * m.m14, b = m.m21 - u * m.m24, c = m.m12 - v * m.m14, d = m.m22 - v * m.m24;
+        const e = u * m.m44 - m.m41, f = v * m.m44 - m.m42, det = a * d - b * c;
+        return map.containerPointToLatLng([o[0] + (e * d - b * f) / det, o[1] + (a * f - e * c) / det]);
+      } catch (err) { return map.getCenter(); }
+    }
     function pinSetAsCurrentLocation() {
       if (!map) return;
-      const c = map.getCenter();
+      const c = axCrossLatLng();
       userPos = { lat: c.lat, lon: c.lng };
       placeUserMarker();
       closePinPanel();
@@ -10196,7 +10245,7 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
 
     function pinRegisterPlace() {
       if (!map) return;
-      const c = map.getCenter();
+      const c = axCrossLatLng();
       closePinPanel();
       openRegisterPlaceModal(c.lat, c.lng);
     }
@@ -14559,7 +14608,8 @@ function illTollNear(p) {   // 次が料金所(有料道路に入る・名前に
 
       if (mark === 40) {
         // 40mでは方向だけ(「右方向です」)。音(ファンファン)は鳴らさない。「この交差点を」「この信号を」「分岐を」や道路名も付けない
-        setTimeout(() => speak(`${dirText}です。`), 100);
+        const lm40 = (!point.onHighway && !hwType && window.axLandmark) ? window.axLandmark(point) : '';
+        setTimeout(() => speak(`${dirText}です。${lm40}`), 100);
         return;
       }
       playBeepSound('navChime');
@@ -14575,7 +14625,8 @@ function illTollNear(p) {   // 次が料金所(有料道路に入る・名前に
         return;
       }
       const distText = formatAnnounceDistance(remaining);
-      setTimeout(() => speak(`${distText}先、${dirText}です。${roadPart}`), mark === 700 ? 220 : 260);
+      const lm = window.axLandmark ? window.axLandmark(point) : '';   // 700mで先に調べて、300mから言う
+      setTimeout(() => speak(`${distText}先、${dirText}です。${roadPart}${mark === 300 ? lm : ''}`), mark === 700 ? 220 : 260);
     }
 
     /* ============ メインマップ上の「曲がります」マーク ============
@@ -16978,14 +17029,76 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
           const side = d.length > 3;
           const lx = (side ? d[3] : d[0]) * CAR_LEN / 2, lz = d[1] * CAR_W / 2, wx = cx + fx * lx + sx * lz, wy = cy + fy * lx + sy * lz;
           const dxl = side ? 0 : d[0] * Math.cos(d[2]), dzl = side ? d[1] : Math.sin(d[2]), dx = fx * dxl + sx * dzl, dy = fy * dxl + sy * dzl;
-          const t = rayDist(wx, wy, dx, dy, side ? 1.0 : 1.6);
-          const lv = side ? (t <= 0.2 ? 4 : !moving ? 0 : t <= 0.4 ? 3 : t <= 0.65 ? 2 : t <= 1.0 ? 1 : 0) : (t <= 0.3 ? 4 : t <= 0.6 ? 3 : t <= 1.0 ? 2 : t <= 1.5 ? 1 : 0);
+          const cf = window.apSensCfg ? window.apSensCfg() : { f: 1.5, b: 1.5, l: 1, r: 1 };
+          const D = side ? (d[1] < 0 ? cf.l : cf.r) : (d[0] > 0 ? cf.f : cf.b);   // 鳴り始める距離
+          const t = rayDist(wx, wy, dx, dy, D + 0.051);
+          const u = t / D, lv = side ? (u <= 0.2 ? 4 : !moving ? 0 : u <= 0.4 ? 3 : u <= 0.65 ? 2 : u <= 1.001 ? 1 : 0) : (u <= 0.2 ? 4 : u <= 0.4 ? 3 : u <= 0.667 ? 2 : u <= 1.001 ? 1 : 0);
           out.push({ lx: lx, lz: lz, dxl: dxl, dzl: dzl, x: wx, y: wy, ang: Math.atan2(dy, dx), d: t, lv: lv });
         });
         return out;
       }
+      /* ---------- センサーの声と「ポンポン」音(手動・自動・アシスト共通)。近いほど速く鳴る ---------- */
+      const SN_ZONES = [['前', [1, 2]], ['左前', [0]], ['右前', [3]], ['後ろ', [5, 6]], ['左後ろ', [4]], ['右後ろ', [7]], ['左横', [8, 9, 10], true], ['右横', [11, 12, 13], true]];
+      const snSaid = {}, snPrev = {}; let snNext = 0;
+      function snSideOn() { try { return localStorage.getItem('apSideSens') !== '0'; } catch (e) { return true; } }
+      function snSideUI() { const b = document.getElementById('apSideSensBtn'); if (b) b.textContent = '左横・右横: ' + (snSideOn() ? 'ON' : 'OFF'); }
+      window.apSideSensToggle = function () { try { localStorage.setItem('apSideSens', snSideOn() ? '0' : '1'); } catch (e) { /* 無視 */ } snSideUI(); };
+      setTimeout(snSideUI, 600);
+      function snPon(lv) {
+        try {
+          initAudio(); if (!audioCtx) return; const t = audioCtx.currentTime + 0.01, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(lv >= 4 ? 1175 : 880, t);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime([0.15, 0.5, 1][window.apSensCfg ? window.apSensCfg().v : 1], t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.13);
+        } catch (e) { /* 無視 */ }
+      }
+      window.apSnPon = snPon;
+      setInterval(function () {
+        try {
+          const man = !!(MAN && MAN.on), live = !!(raf && S && (man ? MAN.gear !== 'P' : S.running));   // 駐車の画面を開いて、Pではない(または自動で動いている)とき
+          if (!live) { SN_ZONES.forEach((z) => { snPrev[z[0]] = 0; }); return; }
+          const sn = senseCar(curQ()), side = snSideOn(), now = Date.now(), news = []; let max = 0;
+          SN_ZONES.forEach((z) => {
+            const lv = (z[2] && !side) ? 0 : Math.max.apply(null, z[1].map((i) => sn[i].lv));
+            max = Math.max(max, lv);
+            if (!lv) snPrev[z[0]] = 0;
+            else if (lv > (snPrev[z[0]] || 0) && now - (snSaid[z[0]] || 0) > 4000) news.push({ n: z[0], lv: lv });
+          });
+          if (max && now >= snNext) { snPon(max); snNext = now + [0, 750, 500, 300, 160][max]; }
+          const mute = typeof VOICE_MODE !== 'undefined' && VOICE_MODE === 'off';
+          if (news.length && !mute && 'speechSynthesis' in window && !speechSynthesis.speaking) {   // 案内の声は途中で切らない
+            news.sort((a, b) => b.lv - a.lv); const top = news.slice(0, 2);
+            const u = new SpeechSynthesisUtterance(top.map((x) => x.n).join('、') + 'です'); u.lang = 'ja-JP'; u.rate = 1.15; speechSynthesis.speak(u);
+            top.forEach((x) => { snSaid[x.n] = now; snPrev[x.n] = x.lv; });
+          }
+        } catch (e) { /* 無視 */ }
+      }, 80);
+      function glowSensAvm(g, sn) {
+        const obs = (S.tf && MAN && MAN.on) ? S.parked.concat([rectPoly(S.tf.x, S.tf.y, S.tf.phi, CAR_LEN / 2, CAR_W / 2)]) : S.parked;
+        const best = new Map();   // 1台につき、いちばん近い反応の色を使う
+        sn.forEach((e) => {
+          if (!e.lv) return;
+          const hx = e.x + Math.cos(e.ang) * e.d, hy = e.y + Math.sin(e.ang) * e.d;
+          const pk = obs.find((p) => p.every((a, i) => { const b = p[(i + 1) % 4]; return (b[0] - a[0]) * (hy - a[1]) - (b[1] - a[1]) * (hx - a[0]) >= 0; }));
+          const key = pk || e, o = best.get(key) || { pk: pk, lv: 0, pts: [] };
+          o.lv = Math.max(o.lv, e.lv); o.pts.push([hx, hy]); best.set(key, o);
+        });
+        best.forEach((o) => {
+          g.save();
+          if (o.pk) { g.beginPath(); o.pk.forEach((p, i) => { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.clip(); }
+          const r = o.pk ? 1.7 : 0.8;
+          o.pts.forEach((p) => {
+            const gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+            gr.addColorStop(0, LVC[o.lv] + 'aa'); gr.addColorStop(0.55, LVC[o.lv] + '55'); gr.addColorStop(1, LVC[o.lv] + '00');
+            g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], r, 0, TWO); g.fill();
+          });
+          g.restore();
+        });
+      }
       function drawSensorsAvm(g, q) {                                         // 上から見た図: 近い所に、障害物までの距離の弧を出す
-        senseCar(q).forEach((e) => {
+        const sn = senseCar(q);
+        glowSensAvm(g, sn);
+        sn.forEach((e) => {
           if (!e.lv) return;
           g.save(); g.lineCap = 'round'; g.strokeStyle = LVC[e.lv]; g.lineWidth = 0.14;
           for (let k = 0; k < 2; k++) { const r = e.d - k * 0.22; if (r < 0.1) break; g.globalAlpha = k ? 0.45 : 0.95; g.beginPath(); g.arc(e.x, e.y, r, e.ang - 0.34, e.ang + 0.34); g.stroke(); }
@@ -16994,15 +17107,23 @@ if (walkModeOn()) return;   // 歩行者モードではカメラを使わない
       }
       function buildSens3D(mine) {                                            // 3Dの車の前後に出す、地面の弧
         const grp = new THREE.Group(), geo = new THREE.RingGeometry(0.86, 1, 18, 1, -0.32, 0.64), arr = [];
+        const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+        const cx = cv.getContext('2d'), gr = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
+        const tex = new THREE.CanvasTexture(cv);
         SENS_DEF.forEach(() => {
           const g0 = new THREE.Group(), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }));
-          m.rotation.x = -PI / 2; g0.add(m); g0.visible = false; grp.add(g0); arr.push({ g: g0, m: m });
+          m.rotation.x = -PI / 2; g0.add(m); g0.visible = false; grp.add(g0);
+          const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false, depthTest: false }));
+          glow.scale.set(1.3, 1.1, 1); glow.visible = false; grp.add(glow); arr.push({ g: g0, m: m, glow: glow });
         });
         mine.add(grp); return { arr: arr };
       }
       function d3Sens(d, sn) {
         sn.forEach((e, i) => {
-          const o = d.sens.arr[i]; o.g.visible = e.lv > 0; if (!e.lv) return;
+          const o = d.sens.arr[i]; o.g.visible = e.lv > 0; o.glow.visible = e.lv > 0; if (!e.lv) return;
+          o.glow.position.set(e.lx + e.dxl * (e.d + 0.15), 0.6, e.lz + e.dzl * (e.d + 0.15)); o.glow.material.color.set(LVC[e.lv]);
           o.g.position.set(e.lx, 0.06, e.lz); o.g.rotation.y = -Math.atan2(e.dzl, e.dxl); o.m.scale.set(e.d, e.d, 1); o.m.material.color.set(LVC[e.lv]);
         });
       }
@@ -20483,7 +20604,7 @@ function setupSettingsPages() {
   const blocks = Array.from(root.querySelectorAll('.bg-slate-950')).filter(e => { const c = e.parentElement.closest('.bg-slate-950'); return !c || !root.contains(c); });   // 設定画面の外枠(背景色が同じ)を入れ子と間違えない
   const blk = (txt) => blocks.find(b => { const f = b.querySelector('.font-bold'); return f && f.textContent.trim().indexOf(txt) === 0; });
   const plan = {
-    map: [blk('運転サポート追加'), secBy('地図表示設定'), blk('現在地を表示する場所'), secBy('現在地マーカー設定')],
+    map: [blk('交差点案内の地図'), blk('運転サポート追加'), secBy('地図表示設定'), blk('現在地を表示する場所'), secBy('現在地マーカー設定')],
     screen: [blk('デザイン(見た目)'), blk('右メニューの並べ替え'), blk('全画面表示'), blk('最初のタップ'), blk('下のバーの透明度'), blk('操作バーの位置'), blk('現在地の住所')],
     sound: [blk('操作音'), blk('触覚フィードバック'), blk('曲がる瞬間の合図音')],
     sign: [blk('クイックメニューの「カメラ」'), blk('標識認識(カメラ)'), blk('カメラ映像を右上'), blk('標識の音声案内'), blk('標識認識のズーム'), blk('速度超過のお知らせ')],
@@ -29100,6 +29221,105 @@ html.light-mode #sxiPop .sp-note{color:#64748b}
 .sxpl{transform-origin:110px 65px;animation:sxPl 1.6s ease-in-out infinite}
 @keyframes sxPl{50%{transform:scale(1.1)}}
 </style>
+<script id="sxiArt">
+/* 設定の「i」で出す、項目ごとの専用イラスト */
+(function(){
+var W='#e2e8f0',B='#22d3ee',G='#475569',D='#1e293b',R='#ef4444',N='#22c55e',Y='#fbbf24',V='#a78bfa',K='#0b1220';
+function r(x,y,w,h,f,x2,s){return'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(x2==null?6:x2)+'" fill="'+f+'"'+(s?' stroke="'+s+'" stroke-width="3"':'')+'/>'}
+function c(x,y,q,f,s){return'<circle cx="'+x+'" cy="'+y+'" r="'+q+'" fill="'+f+'"'+(s?' stroke="'+s+'" stroke-width="4"':'')+'/>'}
+function p(d,s,w,f){return'<path d="'+d+'" fill="'+(f||'none')+'" stroke="'+(s||W)+'" stroke-width="'+(w==null?5:w)+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+function t(x,y,s,z,f){return'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="'+(z||14)+'" fill="'+(f||W)+'">'+s+'</text>'}
+function bl(a){return'<g>'+a+'<animate attributeName="opacity" values="1;.15;1" dur="1.2s" repeatCount="indefinite"/></g>'}
+function mv(a,v,d){return'<g>'+a+'<animateTransform attributeName="transform" type="translate" values="'+v+'" dur="'+(d||2.4)+'s" repeatCount="indefinite"/></g>'}
+function car(x,y,f){return r(x,y,28,48,f||W,9)+r(x+4,y+9,20,10,K,3)+r(x+4,y+33,20,7,K,3)}
+function side(x,y,f){return p('M'+x+' '+(y+30)+'v-14l12-3 14-15h34l15 15 13 4v13z',f||W,3,f||W)+c(x+20,y+31,8,K,W)+c(x+70,y+31,8,K,W)}
+function phone(x,y,in_){return r(x,y,54,100,D,9,W)+(in_||'')}
+function spk(x,y){return p('M'+x+' '+y+'h12l16-14v46l-16-14h-12z',W,2,W)+bl(p('M'+(x+38)+' '+(y-4)+'q10 13 0 26M'+(x+48)+' '+(y-14)+'q18 23 0 46',B,4))}
+function road(){return r(65,0,90,130,D,0)+p('M68 0v130M152 0v130',W,3)+mv(p('M110 -20v14M110 14v14M110 48v14M110 82v14M110 116v14',G,4),'0 0;0 34',.8)}
+function map(){return r(25,10,170,110,D,10)+p('M25 48h170M25 88h170M75 10v110M145 10v110','#334155',7)}
+function key(x,y){return c(x,y,13,'none',Y)+p('M'+(x+13)+' '+y+'h30m-10 0v10m10-10v10',Y,5)}
+function lock(x,y,open){return r(x,y,40,32,Y,6)+p(open?'M'+(x+8)+' '+y+'v-14a12 12 0 0 1 24 -4':'M'+(x+8)+' '+y+'v-10a12 12 0 0 1 24 0v10',Y,6)+c(x+20,y+16,5,K)}
+function btn(x,y,w,s,f){return r(x,y,w,24,f||G,8)+t(x+w/2,y+17,s,12)}
+function doc(x,y){return r(x,y,54,70,W,6)+p('M'+(x+10)+' '+(y+18)+'h34M'+(x+10)+' '+(y+32)+'h34M'+(x+10)+' '+(y+46)+'h22',G,4)}
+function ar(x,y){return p('M'+x+' '+y+'h30m-10-10l10 10-10 10',B,6)}
+var A=[
+['Aegis Pilot',road()+mv(car(96,62,B),'-8 0;8 0;-8 0',3)+bl(p('M80 56q30-26 60 0M90 40q20-16 40 0',N,4))],
+['メイン動作モード',btn(24,52,80,'ナビ',B)+btn(116,52,80,'モード')+mv(p('M64 84v18l-6-6m6 6l6-6',Y,5),'0 0;92 0;0 0',3)+t(110,32,'動作を切り替え',14)],
+['画面の明るさ',r(35,20,75,90,'#f8fafc',8)+r(110,20,75,90,K,8,G)+c(72,65,16,Y)+p('M72 34v8M72 88v8M41 65h8M95 65h8',Y,4)+p('M156 48a20 20 0 1 0 8 34a17 17 0 0 1-8-34z',W,2,W)],
+['縦画面',phone(83,15,c(110,40,8,B)+mv(p('M110 50v22l-10 20M110 72l12 18M96 62l14-8 14 12',W),'0 0;0 -3;0 0',.7))],
+['合言葉',r(20,28,94,44,B,16)+p('M40 72l-6 18 24-18',B,2,B)+t(67,55,'ねえ ナビ',15,K)+r(136,35,24,44,W,12)+p('M126 70a22 22 0 0 0 44 0M148 92v14',W)+bl(p('M188 45q10 14 0 30',B))],
+['現在地を表示する場所',phone(83,15,p('M101 15v100M119 15v100M83 48h54M83 82h54',G,2)+mv(p('M110 44l11 24-11-7-11 7z',R,2,R),'0 0;-17 30;0 30;0 0',4))],
+['操作音',r(40,55,80,40,B,10)+t(80,81,'ボタン',15,K)+mv(c(96,100,11,W),'0 0;0 -16;0 0',1)+bl(t(160,55,'ピッ♪',24,Y))],
+['触覚',mv(phone(83,15,t(110,72,'ブッ',18,Y)),'-4 0;4 0;-4 0',.15)+p('M65 45v40M52 55v20M155 45v40M168 55v20',B)],
+['曲がる瞬間',p('M60 125V65h80',G,26)+p('M60 115V65h70m-14-14l14 14-14 14',B,7)+bl(t(155,40,'ポンポン♪',17,Y))],
+['交差点案内の地図',map()+p('M75 120V48h70',B,8)+p('M133 38l14 10-14 10',B,6)+c(75,48,15,'none',Y)],
+['曲がる前の音声',p('M40 125V55h50m-12-12l12 12-12 12',B,8)+t(45,30,'300m',17,Y)+spk(125,55)],
+['デザイン',r(28,30,50,70,D,8,W)+r(36,40,34,8,B)+r(86,30,50,70,'#f8fafc',8)+r(94,40,34,8,R)+r(144,30,50,70,'#3b2a78',8)+r(152,40,34,8,Y)+mv(p('M53 108l-7 12h14z',Y,3,Y),'0 0;58 0;116 0;0 0',4)],
+['右メニューの色',r(135,10,55,110,D,8,W)+r(143,20,39,24,R)+r(143,52,39,24,N)+r(143,84,39,24,B)+p('M45 95l40-45 16 14-40 45-22 8z',W,3,V)+mv(c(100,48,8,Y),'0 0;20 8;0 0')],
+['右メニューの並べ替え',r(70,8,80,114,D,8,W)+mv(r(80,18,60,26,B),'0 0;0 68;0 0',3)+r(80,52,60,26,G)+mv(r(80,86,60,26,V),'0 0;0 -68;0 0',3)+p('M175 40v50m-8-42l8-8 8 8m-16 34l8 8 8-8',Y,4)],
+['前の見た目',r(55,30,110,75,D,8,W)+r(65,42,60,8,B)+r(65,58,85,8,G)+p('M180 70a68 55 0 0 0-130-30m0-22v24h24',Y,6)+t(110,92,'もどす',16)],
+['全画面表示',r(35,18,150,94,D,8,W)+mv(p('M60 50v-14h18M160 50v-14h-18M60 80v14h18M160 80v14h-18',B,6),'0 0;0 0;0 0')+bl(p('M95 52l-20-10M125 52l20-10M95 78l-20 10M125 78l20 10',B,4))],
+['最初のタップ',phone(83,10,c(110,52,6,B)+bl(c(110,52,20,'none',B)))+mv(p('M112 58v34l-9-9M112 70h16v22l-6 20h-20l-9-20',W,6),'8 8;0 0;8 8',1.4)],
+['ウィジェットの表示',r(35,18,70,44,D,8,B)+t(70,47,'12:00',17)+r(115,18,70,44,D,8,G)+c(137,40,11,Y)+r(35,70,70,44,D,8,G)+t(70,99,'♪',24,V)+bl(r(115,70,70,44,'none',8,B)+p('M138 92l9 9 16-18',N))],
+['大きなウィジェット',r(25,18,170,95,D,8,W)+mv(r(130,30,54,70,B,8),'0 0;-20 0;0 0')+t(147,72,'12:00',20,K)+p('M105 65h-40m10-10l-10 10 10 10',Y,5)],
+['クイックメニューの「カメラ」',r(20,25,85,80,D,10,W)+r(38,50,48,32,B,6)+c(62,66,10,K,W)+t(62,42,'本物',12)+t(110,70,'⇔',22,Y)+r(118,25,85,80,D,10,W)+side(120,45,V)+t(161,96,'3D',13)],
+['標識認識(カメラ)',c(70,62,32,W,R)+t(70,73,'50',30,K)+r(130,42,60,42,G,8)+c(160,63,14,K,B)+bl(p('M108 62h16M28 28v-10h12M112 28v-10h-12M28 96v10h12M112 96v10h-12',B,4))],
+['カメラ映像を右上',phone(30,15)+r(95,15,100,100,D,8,W)+p('M110 115l30-70 30 70',G,8)+bl(r(148,22,40,28,K,4,B)+c(168,36,8,R))+ar(40,65)],
+['標識の音声',p('M70 110V70',G)+c(70,45,28,W,R)+t(70,54,'30',24,K)+spk(120,52)],
+['標識認識のズーム',c(92,58,40,D,W)+p('M121 87l30 30',W,10)+'<g transform="translate(92 58)"><g>'+c(0,0,14,W,R)+'<animateTransform attributeName="transform" type="scale" values=".7;1.9;.7" dur="2.4s" repeatCount="indefinite"/></g></g>'+t(180,45,'×2',22,B)],
+['オートズーム',c(110,65,13,W,R)+mv(p('M55 35v-15h15M55 95v15h15',B),'0 0;24 0;0 0')+mv(p('M165 35v-15h-15M165 95v15h-15',B),'0 0;-24 0;0 0')+t(190,72,'AUTO',13,Y)],
+['明るさ補正',r(30,20,80,90,'#f8fafc',6)+c(70,65,18,'#fef3c7','#fde68a')+r(110,20,80,90,D,6)+c(150,65,18,W,R)+t(150,70,'40',14,K)+ar(95,100)],
+['下のバー',map()+bl(r(25,90,170,30,W,6))+p('M45 68h130',G,6)+mv(c(75,68,11,B),'0 0;75 0;0 0',3)],
+['速度超過',c(65,62,34,W,R)+t(65,73,'60',30,K)+bl(t(155,60,'78',40,R)+t(155,85,'km/h',14,R))+p('M155 98l-10 18h20z',Y,3,Y)],
+['運転サポート',car(96,55,B)+bl(p('M75 45q35-35 70 0',Y))+t(45,60,'♪',28,V)+c(175,55,16,Y)+p('M165 100h24m-8-8l8 8-8 8',N)],
+['EV充電',side(25,52,B)+r(160,28,36,80,G,6,W)+p('M180 45l-9 17h9l-3 16 12-20h-9l4-13z',Y,2,Y)+bl(p('M160 85q-20 20-40 0',N,5))],
+['データのバックアップ',doc(35,35)+mv(ar(102,70),'-6 0;8 0;-6 0',1.4)+p('M145 90a17 17 0 0 1 2-33a22 22 0 0 1 40-3a18 18 0 0 1 2 36z',B,4,D)+p('M167 82V64m-8 8l8-8 8 8',W,4)],
+['操作バーの位置',phone(83,15,mv(r(89,98,42,11,B,3),'0 0;0 0',1))+bl(r(125,25,8,66,Y,3))+p('M60 108h16m-6-6l6 6-6 6M170 55h-20m6-6l-6 6 6 6',W,4)],
+['現在地の住所',map()+p('M110 34a14 14 0 0 1 14 14c0 10-14 24-14 24s-14-14-14-24a14 14 0 0 1 14-14z',R,2,R)+c(110,48,5,W)+r(45,85,130,26,K,8,B)+t(110,103,'○○市 ○○町 付近',13)],
+['メニューの右横',r(30,20,40,90,D,6,W)+p('M40 40h20M40 55h20M40 70h20',W,4)+mv(r(78,50,120,28,K,8,B)+t(138,69,'○○市 国道1号',12),'-14 0;0 0;-14 0')],
+['地図の色',r(25,20,55,90,'#e5e7eb',6)+r(83,20,55,90,'#0f172a',6,G)+r(141,20,55,90,'#1e3a8a',6)+p('M52 110V20M110 110V20M168 110V20',Y,5)+t(52,126,'昼',11)+t(110,126,'夜',11)+t(168,126,'反転',11)],
+['ダーク地図のAPIキー',r(30,20,90,90,K,8,G)+p('M30 60h90M70 20v90','#334155',7)+mv(key(135,65),'10 0;-25 0;10 0',3)],
+['地図の切り替え',c(110,65,50,D,W)+'<g>'+p('M110 30l18 45-18-11-18 11z',B,2,B)+'<animateTransform attributeName="transform" type="rotate" values="0 110 65;90 110 65;90 110 65;0 110 65" dur="4s" repeatCount="indefinite"/></g>'+t(30,70,'回る',13)+t(190,70,'3D',15)],
+['コンパス',c(110,65,48,D,W)+t(110,34,'N',15,R)+'<g>'+p('M110 38l10 27h-20z',R,1,R)+p('M110 92l10-27h-20z',W,1,W)+'<animateTransform attributeName="transform" type="rotate" values="-35 110 65;35 110 65;-35 110 65" dur="3s" repeatCount="indefinite"/></g>'],
+['曲がる時のミニマップ',r(15,30,80,70,D,8,G)+p('M55 95V65h30',B)+ar(96,65)+r(132,30,75,70,'#0c4a6e',8,B)+p('M140 100l24-45h12l20 45',W,3)+p('M170 95V65h24',Y,6)],
+['曲がる場所をイラスト',r(40,12,140,106,'#14532d',8)+p('M110 118V12M40 58h140',G,30)+p('M110 110V58h55m-12-12l12 12-12 12',B,8)+c(82,32,6,Y)+r(50,82,26,20,V,3)],
+['県境',p('M110 5v120',W,3)+t(55,30,'滋賀県',15,B)+t(165,30,'京都府',15,V)+mv(car(96,66,W),'-55 0;55 0',3)+bl(r(135,45,60,45,D,4,Y)+p('M140 82l18-22 12 14 8-8 12 16',N,3))],
+['マーカーの色',p('M50 35l22 55-22-14-22 14z',R,2,R)+p('M110 35l22 55-22-14-22 14z',B,2,B)+p('M170 35l22 55-22-14-22 14z',Y,2,Y)+mv(c(50,108,7,W),'0 0;60 0;120 0;0 0',3.6)],
+['GPS現在地',r(150,18,26,18,W,3)+p('M138 27h-14M188 27h14',B,8)+bl(p('M145 48q-22 6-30 26M158 52q-18 14-24 36',Y,4))+c(75,98,12,R,W)+p('M40 118h75',G)],
+['リアルタイム追跡',p('M25 110C70 110 50 30 110 40s50 70 90 20',G,8)+'<circle r="10" fill="#22d3ee" stroke="#fff" stroke-width="3"><animateMotion dur="3s" repeatCount="indefinite" path="M25 110C70 110 50 30 110 40s50 70 90 20"/></circle>'+bl(t(45,30,'LIVE',17,R))],
+['デモ走行の速度',side(20,45,B)+c(165,65,35,D,W)+'<g>'+p('M165 65v-26',R)+'<animateTransform attributeName="transform" type="rotate" values="-70 165 65;70 165 65;-70 165 65" dur="2.4s" repeatCount="indefinite"/></g>'+t(165,118,'DEMO',13,Y)],
+['停めた場所',map()+side(62,58,W)+mv(p('M110 16a15 15 0 0 1 15 15c0 11-15 25-15 25s-15-14-15-25a15 15 0 0 1 15-15z',R,2,R)+t(110,37,'P',15),'0 0;0 -8;0 0',1.2)],
+['走行ログ',r(30,15,160,100,D,8,W)+r(48,70,22,32,B,3)+r(80,50,22,52,B,3)+r(112,62,22,40,B,3)+r(144,32,22,70,Y,3)+t(75,38,'月ごと',14)],
+['Power OFFでエコ',c(110,65,48,D,N)+p('M88 82c0-30 22-40 48-38 2 26-10 46-36 42M84 96q14-24 34-34',N,6)+bl(t(185,40,'★',24,Y))],
+['Power OFFで1日',c(75,52,27,Y)+r(64,78,22,18,G,4)+p('M75 40v24',K,4)+r(125,35,70,65,W,6)+r(125,35,70,18,R,6)+bl(t(160,86,'1日1つ',16,K))],
+['Power OFF中の音声',c(55,65,32,'none',G)+p('M55 25v36',R,8)+p('M36 45a28 28 0 1 0 38 0',W,6)+spk(120,52)],
+['終了音',c(60,65,30,'none',W)+p('M60 30v30',W,8)+mv(t(130,70,'♪',34,V),'0 0;0 -14;0 0',1.6)+mv(t(170,90,'♫',26,B),'0 -10;0 4;0 -10',1.6)],
+['オイル交換',p('M30 60h30l12-10h30v45H42V75L20 62',Y,5)+bl(c(20,82,6,Y))+r(128,30,66,70,W,6)+r(128,30,66,18,R,6)+t(161,82,'車検',18,K)],
+['渋滞・事故',car(45,75,R)+car(45,22,R)+bl(p('M115 25l-22 40h44z',Y,3,Y)+t(115,59,'!',22,K))+spk(140,75)],
+['走行ログの記録',p('M20 105C60 105 50 35 100 45s40 50 75 10',B,6)+c(20,105,8,N)+bl(c(185,30,12,R))+t(150,34,'REC',15,R)+doc(130,55)],
+['休憩',p('M60 55h55v30a27 27 0 0 1-55 0zM115 62h10a10 10 0 0 1 0 22h-12',W,5,D)+bl(p('M75 45q-8-12 0-22M98 45q-8-12 0-22',G))+t(170,70,'2時間',18,Y)],
+['ドアの音',r(55,20,60,90,D,6,W)+c(102,68,5,Y)+mv(t(150,55,'♪',34,V),'0 0;8 -10;0 0',1.4)+bl(t(175,90,'ポーン',16,B))],
+['ドアの閉め忘れ',car(75,40,W)+p('M103 55l34-18M103 82l34 16',Y,6)+bl(p('M170 40l-22 40h44z',R,3,R)+t(170,74,'!',22))],
+['近づいたら自動でドア',side(100,50,W)+mv(key(20,65),'0 0;25 0;0 0')+bl(lock(125,22,true))],
+['スライドドア',side(65,45,W)+mv(r(98,48,30,28,B,3),'0 0;-30 0;0 0',3)+key(10,95)],
+['ウェルカムライト',side(70,45,W)+bl(p('M160 60l45-18M162 70h48M160 80l45 16M68 66l-40-12M68 76l-40 12',Y,6))],
+['離れたら自動で施錠',side(15,50,W)+mv(c(140,45,9,B)+p('M140 56v26l-9 20M140 82l10 18'),'0 0;40 0',2.4)+bl(lock(45,20))],
+['施錠の前に',r(30,30,40,75,D,4,W)+mv(r(70,30,30,75,B,4),'0 0;-30 0;-30 0;0 0',3)+ar(108,67)+lock(155,55)],
+['走り出したら',mv(side(20,55,W),'-10 0;35 0',1.6)+p('M5 70h14M0 85h18',B,4)+lock(155,40)],
+['Pに入れたら',r(35,20,60,90,D,10,W)+t(65,82,'P',52,B)+ar(102,65)+bl(lock(150,55,true))],
+['ハザード',side(65,45,W)+bl(c(62,68,11,Y)+c(160,68,11,Y)+p('M45 45l-14-12M178 45l14-12',Y))],
+['「ピッ」と音',side(20,50,W)+bl(t(165,50,'ピッ',30,Y))+spk(135,75)],
+['声で知らせる',side(20,50,W)+r(112,15,96,38,B,14)+p('M128 53l-8 14 24-14',B,2,B)+t(160,40,'施錠しました',13,K)+spk(145,88)],
+['デジタルキー',side(100,45,W)+mv(phone(20,20,key(32,70)),'0 0;8 0;0 0')+bl(p('M82 50q12 16 0 32M92 40q20 26 0 52',B,4))],
+['スマホ',phone(83,15,r(91,27,38,50,B,4)+btn(91,84,38,'OK'))],
+['駐車センサー',car(96,40,W)+bl(p('M80 32q30-22 60 0',N,6)+p('M88 40q22-14 44 0',Y,5)+p('M80 100q30 22 60 0',N,6))+p('M60 38v55M160 38v55',G,4)],
+['忘れ物',phone(40,15,c(27,50,12,B))+doc(125,35)+bl(p('M135 80l12 12 24-28',N,8))],
+['標準',r(45,30,130,70,D,10,W)+t(110,72,'標準',24,B)]
+];
+window.sxArtFor=function(n){n=String(n||'').replace(/\s/g,'');var hit=null,len=0;A.forEach(function(x){var k=x[0].replace(/\s/g,'');if(n.indexOf(k)>=0&&k.length>len){hit=x[1];len=k.length}});return hit?'<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">'+hit+'</svg>':null};
+window.sxArtList=A.map(function(x){return x[0]});
+})();
+</script>
 <script id="sxiScript">
 (function () {
   var root = document.getElementById('settingsScroll'); if (!root) return;
@@ -29182,12 +29402,12 @@ html.light-mode #sxiPop .sp-note{color:#64748b}
     var desc = T._sxd ? (T._sxd.textContent || '').trim() : '';
     if (desc.length < 6) { var SXD = {'大きなウィジェット':'情報の小窓を大きく表示して、運転中でも見やすくします。','標識認識のズーム':'カメラ映像を拡大して、遠くの道路標識を読み取りやすくします。','明るさ補正':'逆光や明るすぎる場面で、カメラ映像の白とびを抑えます。','運転サポート追加':'いつもの道の静音、ヒヤリ警告、立ち寄り順、寄り道、出発のお知らせを使えます。','全画面':'画面いっぱいにナビを表示します。','スマホ':'スマホで使うときの表示に関する設定です。','標準':'標準の表示や状態を選ぶ項目です。'}; var hit = Object.keys(SXD).find(function (k) { return name.indexOf(k) === 0; }); desc = hit ? SXD[hit] : DEF[c]; }
     var paras = desc.split('。').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return '<p>' + esc(x) + '。</p>'; }).join('');
-    pop.innerHTML = '<div class="sp-box"><div class="sp-art">' + SC[c] + '</div><div class="sp-ti"><span class="sxi-ic" style="width:30px;height:30px;color:#22d3ee;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.25);border-radius:9px;display:inline-flex;align-items:center;justify-content:center"><i class="fa-solid fa-' + ICON[c] + '"></i></span><span>' + esc(name) + '</span></div><div class="sp-tx">' + paras + '</div><div class="sp-note">※ イラストはイメージです。実際の見た目や音は、機種や設定で少し変わります。</div><button class="sp-x" type="button">とじる</button></div>';
+    pop.innerHTML = '<div class="sp-box"><div class="sp-art">' + ((!T._sxkeep && window.sxArtFor && window.sxArtFor(name)) || SC[c]) + '</div><div class="sp-ti"><span class="sxi-ic" style="width:30px;height:30px;color:#22d3ee;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.25);border-radius:9px;display:inline-flex;align-items:center;justify-content:center"><i class="fa-solid fa-' + ICON[c] + '"></i></span><span>' + esc(name) + '</span></div><div class="sp-tx">' + paras + '</div><div class="sp-note">※ イラストはイメージです。実際の見た目や音は、機種や設定で少し変わります。</div><button class="sp-x" type="button">とじる</button></div>';
     pop.classList.add('on');
   }
   pop.addEventListener('click', function (e) { if (e.target === pop || (e.target.closest && e.target.closest('.sp-x'))) pop.classList.remove('on'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pop.classList.remove('on'); });
-  window.sxiShow = function (name, text, c) { open({ _sxc: SC[c] ? c : 'info', _sxn: name, _sxd: { textContent: text } }); };   // Aegis Pilot設定など、ほかの画面からも説明を出せるように
+  window.sxiShow = function (name, text, c) { open({ _sxkeep: true, _sxc: SC[c] ? c : 'info', _sxn: name, _sxd: { textContent: text } }); };   // Aegis Pilot設定など、ほかの画面からも説明を出せるように
   root.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.sxi-b') : null; if (!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -30158,8 +30378,17 @@ function leave(){var o=me(),d=dest(),v=document.getElementById('dsTime').value;i
 osrm('route',[o,d]).then(function(j){var a=new Date(),h=v.split(':');a.setHours(+h[0],+h[1],0,0);if(a<Date.now())a.setDate(a.getDate()+1);var t=a-(j.routes[0].duration+600)*1000;if(t<=Date.now())return out('余裕10分を見ると、もう出る時間です');D.leave={at:t};save();out(new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' に知らせます(アプリを開いている間だけ)')}).catch(fail)}
 function side(){var o=me(),d=dest();if(!o||!d)return out('先に目的地を設定してください');out('検索中…');var m=(o.lat+d.lat)/2+','+(o.lon+d.lon)/2;
 fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:'[out:json][timeout:20];(node(around:3000,'+m+')[tourism=viewpoint];node(around:3000,'+m+')[shop=bakery];node(around:3000,'+m+')[amenity=cafe];);out 6;'})}).then(function(r){return r.json()}).then(function(j){return osrm('route',[o,d]).then(function(base){return Promise.all(j.elements.map(function(e){var p={lat:e.lat,lon:e.lon,name:e.tags.name||{viewpoint:'展望スポット'}[e.tags.tourism]||(e.tags.shop?'パン屋':'カフェ'),passed:false};return osrm('route',[o,p,d]).then(function(r){p.add=Math.max(1,Math.round((r.routes[0].duration-base.routes[0].duration)/60));return p})}))})}).then(function(a){a.sort(function(x,y){return x.add-y.add});var el=out(a.length?'押すと経由地に追加します':'見つかりませんでした');a.forEach(function(p){btn('+'+p.add+'分 '+p.name,function(){waypointsList.push(p);apply();out(p.name+' を追加しました')},el)})}).catch(fail)}
+function timePick(){var t=document.createElement('div');t.id='dsTime';t.className='mt-2';var now=new Date(),h=(now.getHours()+1)%24,m=0;
+var cap=document.createElement('div');cap.textContent='到着したい時刻';t.appendChild(cap);
+var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;flex-wrap:wrap';t.appendChild(row);
+var view=document.createElement('div');view.style.cssText='font-size:28px;font-weight:700;text-align:center;margin-bottom:4px';t.insertBefore(view,row);
+function p(n){return('0'+n).slice(-2)}
+function draw(){t.value=p(h)+':'+p(m);view.textContent=t.value}
+[['時−',-60],['時＋',60],['10分−',-10],['10分＋',10],['1分−',-1],['1分＋',1]].forEach(function(x){var k=document.createElement('button');k.type='button';k.textContent=x[0];k.className='rounded-lg border border-slate-600 bg-slate-800 text-white';k.style.cssText='flex:1 0 30%;padding:10px 0';
+k.onclick=function(e){e.stopPropagation();var v=(h*60+m+x[1]+1440)%1440;h=Math.floor(v/60);m=v%60;draw()};row.appendChild(k)});
+draw();return t}
 function build(){var b=box();if(!b)return;[['quiet','いつもの道は曲がり角の案内を静かに(3日以上通った場所)'],['hiyari','ヒヤリ警告(西日・急ブレーキした場所)']].forEach(function(x){var l=document.createElement('label');l.className='block mt-2';var c=document.createElement('input');c.type='checkbox';c.checked=!!D.on[x[0]];c.onchange=function(){D.on[x[0]]=c.checked;save()};l.appendChild(c);l.appendChild(document.createTextNode(' '+x[1]));b.appendChild(l)});
-btn('立ち寄り順を自動で並び替え',sort,b);btn('+○分の寄り道を探す',side,b);var t=document.createElement('input');t.type='time';t.id='dsTime';t.className='mt-2 p-2 rounded bg-slate-800 text-white';b.appendChild(t);btn('この時刻に着くための出発を知らせる',leave,b);var o=document.createElement('div');o.id='dsOut';o.className='mt-2 text-amber-300';b.appendChild(o)}
+btn('立ち寄り順を自動で並び替え',sort,b);btn('+○分の寄り道を探す',side,b);b.appendChild(timePick());btn('この時刻に着くための出発を知らせる',leave,b);var o=document.createElement('div');o.id='dsOut';o.className='mt-2 text-amber-300';b.appendChild(o)}
 build();
 })();
 </script>
@@ -30236,78 +30465,463 @@ setTimeout(function(){cancelAnimationFrame(raf);wrapEl.style.opacity=0;setTimeou
 })();
 </script>
 <script>
-/* ===== 回しても読める地図の文字(文字なしタイル + 自前の文字) ===== */
+/* ===== 回しても読める地図の文字 / 2画面分割 / 交差点地図の選択 / 目印案内 ===== */
 (function () {
-  var group = null, items = [], last = null, busy = false, lastTry = 0, failUntil = 0;
-  function on() {
-    try { return !!mapCartoKey && mapViewMode !== 'north' && effectiveMapColor() !== 'invert' && Date.now() > failUntil; } catch (e) { return false; }
+  var EPS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'], ep = 0;
+  function get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  async function ovp(q) {
+    try {
+      var r = await fetch(EPS[ep], { method: 'POST', body: new URLSearchParams({ data: q }) });
+      if (!r.ok) throw new Error(r.status);
+      return (await r.json()).elements;
+    } catch (e) { ep = 1 - ep; throw e; }   // 失敗したら次は別のサーバー
   }
-  window.axUprightOn = on;
-  window.axUprightUrl = function (url) {
-    if (!on()) return url;
-    var style = effectiveMapColor() === 'dark' ? 'dark_nolabels' : 'voyager_nolabels';
-    return 'https://{s}.basemaps.cartocdn.com/rastertiles/' + style + '/{z}/{x}/{y}.png?key=' + encodeURIComponent(mapCartoKey);
-  };
+  function ready() { try { return !!mapCartoKey && effectiveMapColor() !== 'invert'; } catch (e) { return false; } }
+  function noLabelUrl() { return 'https://{s}.basemaps.cartocdn.com/rastertiles/' + (effectiveMapColor() === 'dark' ? 'dark_nolabels' : 'voyager_nolabels') + '/{z}/{x}/{y}.png?key=' + encodeURIComponent(mapCartoKey); }
+  window.axUprightOn = ready;
+  window.axUprightUrl = function (u) { return ready() ? noLabelUrl() : u; };
+
   var st = document.createElement('style');
-  st.textContent = '.ax-lbl{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font-weight:800;line-height:1.2;transform:translate(-50%,-50%) rotate(var(--axrot,0deg));color:#1f2937;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}' +
-    '#mapContainer.map-dark-bg .ax-lbl{color:#e5e7eb;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}';
+  st.textContent = '.ax-lbl{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font-weight:800;transform:translate(-50%,-50%) rotate(var(--axrot,0deg));color:#1f2937;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}' +
+    '#mapContainer.map-dark-bg .ax-lbl,.ax-dark .ax-lbl{color:#e5e7eb;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}' +
+    '#axSplit{position:absolute;inset:0;z-index:60;overflow:hidden;background:#e8ecf2}#sidePanel.ax-split{width:46%!important;position:relative}' +
+    '#axSplitMap{position:absolute;width:260%;height:260%;left:-80%;top:-80%}' +
+    '.ax-btn{min-width:42px;height:38px;padding:0 8px;border-radius:10px;background:rgba(2,6,23,.88);color:#fff;border:1px solid #475569;font-weight:800;font-size:13px}';
   document.head.appendChild(st);
 
-  function draw() {
-    if (!group) return;
-    group.clearLayers();
-    if (!on()) return;
-    var c = map.getCenter(), placed = [];
-    items.slice().sort(function (a, b) { return a.rank - b.rank || map.distance(c, a.ll) - map.distance(c, b.ll); }).some(function (it) {
-      var p = map.latLngToContainerPoint(it.ll);
-      if (placed.some(function (q) { return Math.abs(p.x - q.x) < 90 && Math.abs(p.y - q.y) < 40; })) return false;
-      placed.push(p);
-      var el = document.createElement('div');
-      el.className = 'ax-lbl'; el.style.fontSize = it.size + 'px'; el.textContent = it.name;
-      group.addLayer(L.marker(it.ll, { icon: L.divIcon({ className: '', html: el, iconSize: [0, 0] }), interactive: false, keyboard: false }));
-      return placed.length >= 60;
-    });
-  }
-  async function load() {
-    var c = map.getCenter(), z = map.getZoom();
-    var r = z >= 16 ? 900 : z >= 14 ? 2000 : z >= 12 ? 6000 : 20000;
-    if (busy || Date.now() - lastTry < 8000 || (last && last.r === r && map.distance(c, last.c) < r / 3)) return;
-    busy = true; lastTry = Date.now();
-    var a = '(around:' + r + ',' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ')';
-    var q = '[out:json][timeout:15];node' + a + '[place~"^(city|town|suburb|quarter|neighbourhood)$"][name];out 60;';
-    if (r <= 6000) q += 'node' + a + '[railway=station][name];out 30;node' + a + '[highway=traffic_signals][name];out 60;way' + a + '[highway~"^(motorway|trunk|primary|secondary)$"][name];out center 120;';
-    try {
-      var res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: q }) });
-      if (!res.ok) throw new Error(res.status);
-      var seen = {};
-      var next = [];
-      (await res.json()).elements.forEach(function (e) {
-        var t = e.tags || {}, p = e.center || e;
-        var name = t['name:ja'] || t.name;
-        var rank = t.place ? (/city|town/.test(t.place) ? 0 : 2) : t.railway ? 1 : e.type === 'way' ? 3 : 4;
-        if (!name || p.lat == null) return;
-        var it = { name: rank === 1 ? name + '駅' : name, ll: L.latLng(p.lat, p.lon), rank: rank, size: rank === 0 ? 16 : rank < 3 ? 13 : 12 };
-        var old = seen[it.name];
-        if (old == null) { seen[it.name] = next.length; next.push(it); }
-        else if (map.distance(c, it.ll) < map.distance(c, next[old].ll)) next[old] = it;
+  // 地図ごとの文字レイヤー
+  function labels(m) {
+    var group = L.layerGroup().addTo(m), items = [], last = null, busy = false, tried = 0;
+    function draw() {
+      group.clearLayers();
+      if (!ready()) return;
+      var c = m.getCenter(), placed = [];
+      items.slice().sort(function (a, b) { return a.rank - b.rank || m.distance(c, a.ll) - m.distance(c, b.ll); }).some(function (it) {
+        var p = m.latLngToContainerPoint(it.ll), s = m.getSize();
+        if (p.x < 0 || p.y < 0 || p.x > s.x || p.y > s.y) return false;
+        if (placed.some(function (q) { return Math.abs(p.x - q.x) < 90 && Math.abs(p.y - q.y) < 40; })) return false;
+        placed.push(p);
+        var el = document.createElement('div');
+        el.className = 'ax-lbl'; el.style.fontSize = it.size + 'px'; el.textContent = it.name;
+        group.addLayer(L.marker(it.ll, { icon: L.divIcon({ className: '', html: el, iconSize: [0, 0] }), interactive: false, keyboard: false }));
+        return placed.length >= 60;
       });
-      items = next; last = { c: c, r: r };
-      draw();
-    } catch (e) {
-      // 文字が1つも取れないときは、1分間だけ元の文字入り地図に戻す
-      if (!items.length) { failUntil = Date.now() + 60000; applyMapColorMode(); }
-    } finally { busy = false; }
+    }
+    async function load() {
+      var c = m.getCenter(), z = m.getZoom(), r = z >= 16 ? 900 : z >= 14 ? 2000 : z >= 12 ? 6000 : 20000;
+      if (busy || Date.now() - tried < 8000 || (last && last.r === r && m.distance(c, last.c) < r / 3)) return;
+      busy = true; tried = Date.now();
+      var a = '(around:' + r + ',' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ')';
+      var q = '[out:json][timeout:15];node' + a + '[place~"^(city|town|suburb|quarter|neighbourhood)$"][name];out 60;';
+      if (r <= 6000) q += 'node' + a + '[railway=station][name];out 30;node' + a + '[highway=traffic_signals][name];out 60;way' + a + '[highway~"^(motorway|trunk|primary|secondary)$"][name];out center 120;';
+      try {
+        var seen = {}, next = [];
+        (await ovp(q)).forEach(function (e) {
+          var t = e.tags || {}, p = e.center || e, name = t['name:ja'] || t.name;
+          if (!name || p.lat == null) return;
+          var rank = t.place ? (/city|town/.test(t.place) ? 0 : 2) : t.railway ? 1 : e.type === 'way' ? 3 : 4;
+          if (rank === 1) name += '駅';
+          if (seen[name]) return;
+          seen[name] = 1; next.push({ name: name, ll: L.latLng(p.lat, p.lon), rank: rank, size: rank === 0 ? 16 : rank < 3 ? 13 : 12 });
+        });
+        items = next; last = { c: c, r: r }; draw();
+      } catch (e) { /* 次の回で再試行 */ } finally { busy = false; }
+    }
+    m.on('zoomend', draw);
+    return { tick: function () { if (ready()) load(); draw(); }, clear: function () { group.clearLayers(); } };
   }
-  var was = false, ticks = 0;
+
+  // 2画面分割
+  var split = null, sm = null, stile = null, slab = null, sme = null;
+  var smode = get('axSplitMode', 'heading'), names = { heading: '進行方向', north: '北基準', '3d': '3D' };
+  function btn(t, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ax-btn'; b.textContent = t; b.onclick = function (e) { e.stopPropagation(); fn(b); }; return b; }
+  function setSplit(on) {
+    put('axSplit', on ? '1' : '0');
+    var p = document.getElementById('sidePanel'); if (!p) return;
+    p.classList.toggle('ax-split', on);
+    if (on && !split) {
+      split = document.createElement('div'); split.id = 'axSplit';
+      var el = document.createElement('div'); el.id = 'axSplitMap'; split.appendChild(el);
+      var bar = document.createElement('div'); bar.style.cssText = 'position:absolute;right:6px;bottom:8px;z-index:1000;display:flex;gap:5px';
+      bar.append(btn('＋', function () { sm.zoomIn(1); }), btn('−', function () { sm.zoomOut(1); }),
+        btn(names[smode], function (b) { smode = smode === 'heading' ? 'north' : smode === 'north' ? '3d' : 'heading'; put('axSplitMode', smode); b.textContent = names[smode]; }),
+        btn('閉じる', function () { setSplit(false); }));
+      split.appendChild(bar); p.appendChild(split);
+      sm = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false }).setView(map.getCenter(), +get('axSplitZoom', '15'));
+      sm.on('zoomend', function () { put('axSplitZoom', sm.getZoom()); });
+      stile = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(sm);
+      var cr = document.createElement('div'); cr.textContent = '© OpenStreetMap contributors © CARTO'; cr.style.cssText = 'position:absolute;left:4px;top:2px;z-index:1000;font-size:9px;color:#64748b';
+      split.appendChild(cr);
+      slab = labels(sm);
+    }
+    if (split) split.style.display = on ? '' : 'none';
+    setTimeout(function () { map.invalidateSize(); if (sm) sm.invalidateSize(); }, 400);
+  }
+  function splitFrame() {
+    if (!split || split.style.display === 'none') return;
+    sm.invalidateSize({ pan: false });
+    var u = ready() ? noLabelUrl() : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    if (stile._u !== u) { stile._u = u; stile.setUrl(u); }
+    var rot = smode === 'north' ? 0 : (currentHeadingDeg || 0), el = document.getElementById('axSplitMap');
+    el.style.transform = (smode === '3d' ? 'perspective(800px) rotateX(50deg) ' : '') + 'rotate(' + (-rot) + 'deg)';
+    el.style.setProperty('--axrot', rot + 'deg');
+    split.classList.toggle('ax-dark', effectiveMapColor() === 'dark');
+    if (userPos) {
+      var ll = [userPos.lat, userPos.lon];
+      sm.setView(ll, sm.getZoom(), { animate: false });
+      if (!sme) sme = L.circleMarker(ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(sm); else sme.setLatLng(ll);
+    }
+  }
+
+  // 交差点案内の地図
+  var turnMode = get('axTurnMap', 'osm'), tl = null, tlab = null, tmap = null;
+  window.axSetTurnMap = function (v) {
+    turnMode = v; put('axTurnMap', v);
+    document.querySelectorAll('[data-axtm]').forEach(function (b) { b.classList.toggle('mset-on', b.dataset.axtm === v); });
+  };
+  function turnTick() {
+    var m = typeof turnPanel !== 'undefined' && turnPanel.map; if (!m) return;
+    if (m !== tmap) { tmap = m; tlab = labels(m); tl = null; m.eachLayer(function (l) { if (l instanceof L.TileLayer) tl = l; }); }
+    var rotating = turnMode === 'upright' && ready();
+    var u = rotating ? noLabelUrl() : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    if (tl && tl._url !== u) tl.setUrl(u);
+    var el = m.getContainer(), x = /rotate\((-?[\d.]+)deg\)/.exec(el.style.transform);
+    el.style.setProperty('--axrot', (x ? -x[1] : 0) + 'deg');
+    el.classList.toggle('ax-dark', rotating && effectiveMapColor() === 'dark');
+    if (rotating) tlab.tick(); else tlab.clear();
+  }
+
+  // 曲がる交差点の目印
+  window.axLandmark = function (point) {
+    if (point._lmAsked && Date.now() - point._lmAsked < 15000) return point._lm ? point._lm + 'が目印です。' : '';
+    if (point._lm === undefined) {
+      var j = mainTurnJunctionLatLng(point); if (!j) return '';
+      point._lmAsked = Date.now();
+      var a = '(around:60,' + j[0] + ',' + j[1] + ')';
+      ovp('[out:json][timeout:8];(nwr' + a + '[amenity~"^(fast_food|restaurant|cafe|fuel|bank|pharmacy)$"][name];nwr' + a + '[shop~"^(convenience|supermarket)$"][name];);out center 20;').then(function (els) {
+        var best = null, score = -1;
+        els.forEach(function (e) {
+          var t = e.tags, p = e.center || e;
+          var s = (t.brand ? 200 : 0) + (/convenience|fuel/.test(t.shop || t.amenity) ? 50 : 0) - L.latLng(j).distanceTo([p.lat, p.lon]);
+          if (s > score) { score = s; best = t['brand:ja'] || t.brand || t['name:ja'] || t.name; }
+        });
+        point._lm = best;
+      }).catch(function () {});
+    }
+    return point._lm ? point._lm + 'が目印です。' : '';
+  };
+
+  var main = null, ticks = 0, was = null;
   setInterval(function () {
     try {
       if (typeof map === 'undefined' || !map) return;
-      if (!group) { group = L.layerGroup().addTo(map); map.on('zoomend', draw); }
-      var now = on();
-      if (now !== was) { was = now; applyMapColorMode(); draw(); }
-      if (now) { load(); if (++ticks % 3 === 0) draw(); }
-    } catch (e) { /* 無視 */ }
+      if (!main) {
+        main = labels(map);
+        map.options.touchZoom = 'center';   // 回した地図でも拡大・縮小の中心がずれないようにする
+        map.on('zoomend', function () {
+          setTimeout(function () { map.fire('viewreset'); if (userPos && !crosshairActive && !isRouteOverview()) setViewOnUser([userPos.lat, userPos.lon], map.getZoom(), { animate: false }); }, 50);
+        });
+        window.axSetSplit = setSplit;
+        window.axSetTurnMap(turnMode);
+        if (get('axSplit', '0') === '1') setSplit(true);
+      }
+      var now = ready();
+      if (now !== was) { was = now; applyMapColorMode(); }
+      splitFrame();
+      if (++ticks % 3 === 0) { main.tick(); if (slab && split.style.display !== 'none') slab.tick(); }
+      turnTick();
+    } catch (e) { console.warn(e); }
   }, 1000);
+})();
+</script>
+<script>
+/* ===== 右の余白を右へスワイプで2画面 / 初代ナビ画面(お絵かきの再現) ===== */
+(function () {
+  // 1本指で下の余白を右へスワイプ(左はエアコン、2本指はメンテ・クイックメニュー)
+  var st = null;
+  document.addEventListener('touchstart', function (e) {
+    st = null;
+    var m = document.getElementById('sideWidgetMenu'), g = m && m.querySelector('.space-y-1'), t = e.touches[0];
+    if (e.touches.length !== 1 || !g || !m.contains(t.target) && !document.getElementById('sidePanel').contains(t.target)) return;
+    if (m.classList.contains('hidden') || t.clientY <= g.getBoundingClientRect().bottom || t.target.closest('button,a,input,[onclick]')) return;
+    st = [t.clientX, t.clientY];
+  }, { capture: true, passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!st) return;
+    var t = e.changedTouches[0], dx = t.clientX - st[0], dy = t.clientY - st[1];
+    st = null;
+    if (dx > 50 && Math.abs(dy) < 40 && window.axSetSplit) window.axSetSplit(true);
+  }, { capture: true, passive: true });
+
+  var css = '#axR{position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;font-family:sans-serif;display:none;flex-direction:column;user-select:none}' +
+    '#axR button{color:inherit;background:none;border:0;font:inherit;cursor:pointer}#axR .top{flex:1;display:flex;min-height:0;position:relative;border:6px solid #000;border-bottom-color:#fff}' +
+    '#axRmap{flex:1;min-width:0;position:relative;z-index:0}#axRside{width:32%;padding:8px;display:none;flex-direction:column;align-items:center;gap:6px;font-size:6vh;overflow:hidden}' +
+    '#axR .bar{height:16vh;display:flex;gap:1.5vw;background:#fff}#axR .bar>*{background:#000;display:flex;align-items:center;justify-content:center;gap:1vw;font-size:8vh;padding:0 1vw;white-space:nowrap}' +
+    '#axR .scr{position:absolute;inset:0;z-index:2000;background:#000;display:flex;flex-direction:column;padding:3vh 3vw;font-size:7vh}' +
+    '#axR .blue{background:repeating-linear-gradient(118deg,transparent 0 6vw,#2b5c8ecc 9vw,transparent 12vw),repeating-linear-gradient(62deg,#000 0 8vw,#173b5e 11vw,#000 15vw)}' +
+    '#axR .red{align-items:center;background:radial-gradient(ellipse at center,#000 45%,#4a0008)}#axR .r{color:#d8001c}#axR .back{margin-top:auto;color:#999;align-self:flex-start}' +
+    '#axR .go{background:#32ccff;font-size:14vh;flex:1;margin:2vh 0 0 30%}#axR input{font-size:7vh;color:#000;padding:1vh;width:60%}';
+  var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+
+  var R, M, me, line, follow = true, info = { km: '--', eta: '--:--', dur: '-:--' };
+  function $(q) { return R.querySelector(q); }
+  function say(t) { try { speak(t, { force: true }); } catch (e) {} }
+  function esc(t) { return String(t).replace(/[<>&"]/g, ''); }
+  function scr(cls, html) {
+    close();
+    var d = document.createElement('div'); d.className = 'scr ' + cls; d.innerHTML = html + '<button class="back" data-a="close">↩️戻る</button>';
+    R.appendChild(d); return d;
+  }
+  function close() { var d = $('.scr'); if (d) d.remove(); }
+  function side(h) { var p = $('#axRside'); p.style.display = h ? 'flex' : 'none'; p.innerHTML = h || ''; setTimeout(function () { M.invalidateSize(); }, 100); }
+  function alarm(title, body) {
+    say(title);
+    var d = scr('red', '<div class="r" style="font-size:10vh">' + title + '</div>' + (body || '<div style="font-size:55vh;line-height:1.1;color:#6e000f">⚠</div>'));
+    setTimeout(function () { if (d.isConnected) d.remove(); }, 5000);
+  }
+  function audio() {
+    scr('', '<div style="color:#32ccff;font-size:11vh">Audio</div><div style="position:absolute;right:3vw;top:2vh;color:#999">Navigation</div>' +
+      '<div style="display:flex;flex:1;gap:3vw;min-height:0"><div style="flex:1">🎵NoMusic<br>👨NoMusic</div><button data-a="close" style="flex:1.3;background:#dfe6ea;color:#345">地図へ</button></div>' +
+      '<div style="border-top:6px solid #31659a;text-align:right">0.00/0.00</div>');
+  }
+  function search() {
+    scr('blue', '<div style="font-size:11vh">Root探索</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6vh 2vw;color:#aaa">' +
+      ['住所探索', '名所探索', '電話番号探索', 'マップコード検索'].map(function (n, i) { return '<button style="text-align:left" data-a="' + (i < 2 ? 'word' : 'none') + '">⬛' + n + '</button>'; }).join('') + '</div>');
+  }
+  async function find(word) {
+    var box = $('.scr div');
+    try {
+      var p = (await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ja&q=' + encodeURIComponent(word))).json())[0];
+      if (!p) { box.textContent = '見つかりませんでした'; return; }
+      var u = userPos || { lat: M.getCenter().lat, lon: M.getCenter().lng };
+      var r = (await (await fetch('https://router.project-osrm.org/route/v1/driving/' + u.lon + ',' + u.lat + ';' + p.lon + ',' + p.lat + '?overview=full&geometries=geojson')).json()).routes[0];
+      var eta = new Date(Date.now() + r.duration * 1000), mn = Math.round(r.duration / 60);
+      var next = { km: (r.distance / 1000).toFixed(1) + 'km', eta: eta.getHours() + ':' + String(eta.getMinutes()).padStart(2, '0'), dur: Math.floor(mn / 60) + ':' + String(mn % 60).padStart(2, '0') };
+      var d = scr('', '<div style="display:flex;flex:1;min-height:0;gap:2vw"><div style="flex:1;display:flex;flex-direction:column"><div>' + esc(p.name || word) + '</div><div style="font-size:10vh">' + next.km + '<br>' + next.eta + '到着<br>' + next.dur + '</div><button class="go">出発</button></div><div id="axRd" style="flex:1"></div></div>');
+      var dm = L.map(d.querySelector('#axRd'), { zoomControl: false, attributionControl: false }).setView([p.lat, p.lon], 17);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(dm); L.marker([p.lat, p.lon]).addTo(dm);
+      d.querySelector('.go').onclick = function () {
+        info = next; if (line) line.remove();
+        line = L.geoJSON(r.geometry, { style: { color: '#13c27a', weight: 8 } }).addTo(M);
+        bar(); close(); say('案内を開始します');
+      };
+    } catch (e) { box.textContent = '通信できませんでした'; }
+  }
+  function menu() {
+    var d = scr('blue', '<div style="display:flex;flex:1;min-height:0"><div style="width:30%;border-right:6px solid #fff;color:#aaa;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-size:6vh">' +
+      ['ルート探索方法:search', 'Bluetooth:none', '接続機能:none', '音声アシスト詳細:none', '音響システム:audio', 'スマートナビ情報:about'].map(function (x) { var a = x.split(':'); return '<button data-a="' + a[1] + '">' + a[0] + '</button>'; }).join('') +
+      '</div><div id="axRin" style="flex:1;padding:2vh 3vw"></div></div>');
+  }
+  function about() {
+    $('#axRin').innerHTML = '初代スマートナビ<br><br>' + ['ab:オートブレーキ', 'pe:ペダルエラー', 'ld:車線逸脱', 'sn:前方ソナー', 'done:作動後の表示', 'exit:元の画面に戻す'].map(function (x) { var a = x.split(':'); return '<button data-a="' + a[0] + '" style="border:2px solid #777;margin:1vh;padding:1vh 2vw">' + a[1] + (a[0] === 'exit' ? '' : '(デモ)') + '</button>'; }).join('');
+  }
+  var car = '<div style="width:14vh;height:38vh;border-radius:5vh;background:linear-gradient(#222 0 18%,#888 20% 80%,#222 82%);border:3px solid #bbb"></div>';
+  var acts = {
+    close: close, search: search, menu: menu, about: about, audio: audio,
+    none: function () { say('この機能は、まだ使えません'); },
+    music: function () { var p = $('#axRside'); if (p.textContent.indexOf('オーディオ') >= 0) { side(); audio(); } else side('<div>オーディオ</div><div>🎵NoMusic</div><div>👨NoMusic</div><div style="font-size:18vh">💿</div><button data-a="side">閉じる</button>'); },
+    side: function () { side(); },
+    word: function () { var d = scr('blue', '<div>行き先の名前や住所</div><p><input><button data-a="run">検索</button></p>'); d.querySelector('input').focus(); },
+    run: function () { var v = $('.scr input').value.trim(); if (v) find(v); },
+    ab: function () { alarm('オートブレーキ作動中'); },
+    pe: function () { alarm('ペダルエラーブレーキ作動中'); },
+    ld: function () { alarm('車線逸脱防止中', '<div style="margin-top:4vh;border-left:8px solid #fff;border-right:8px solid #fff;padding:2vh 8vw">' + car + '</div>'); },
+    sn: function () { close(); say('前方ソナー作動中'); side('<div class="r">前方ソナー<br>作動中</div><div class="r" style="font-size:12vh;line-height:.5">︵<br>︵</div>' + car + '<button data-a="side">閉じる</button>'); },
+    done: function () { close(); var n = document.createElement('div'); n.className = 'r'; n.textContent = 'オートブレーキが作動しました(デモ)'; n.style.cssText = 'position:absolute;top:3vh;width:100%;text-align:center;font-size:9vh;z-index:1000;text-shadow:0 0 6px #fff'; $('.top').appendChild(n); setTimeout(function () { n.remove(); }, 5000); },
+    exit: function () { show(false); },
+    here: function () { follow = true; goHere(); }
+  };
+  function goHere() {
+    if (userPos) { M.setView([userPos.lat, userPos.lon], 17); return; }
+    if (!navigator.geolocation) { say('現在地が分かりません'); return; }
+    navigator.geolocation.getCurrentPosition(function (p) { M.setView([p.coords.latitude, p.coords.longitude], 17); }, function () { say('現在地が分かりません'); }, { enableHighAccuracy: true, timeout: 8000 });
+  }
+  function bar() {
+    var n = new Date();
+    $('#axRclk').textContent = n.getHours() + ':' + String(n.getMinutes()).padStart(2, '0');
+    $('#axRg').innerHTML = '<b style="border:3px solid #999;padding:0 1vw">G</b><span style="font-size:6vh;line-height:1.1">' + info.km + '<br>' + info.eta + ' ' + info.dur + '</span>';
+  }
+  function build() {
+    R = document.createElement('div'); R.id = 'axR';
+    R.innerHTML = '<div class="top"><div id="axRmap"></div><div id="axRside"></div></div><div class="bar"><div id="axRclk"></div><div id="axRg"></div><div style="color:#32ccff">ᛒ)))</div><div><span style="border:4px solid #6a3a9c;font-size:6vh;padding:0 1vw">ETC</span></div><div style="flex:1"><button data-a="here" title="現在地"><svg viewBox="0 0 24 24" width="1em" height="1em" style="display:block"><path d="M12 2l8 19-8-5-8 5z" fill="#32ccff"/></svg></button><button data-a="search">🔍</button><button data-a="music">🎵</button><button data-a="menu">☰</button></div></div>';
+    document.body.appendChild(R);
+    R.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && acts[b.dataset.a]) acts[b.dataset.a](); });
+    $('.bar').addEventListener('touchstart', function (e) { if (e.touches.length === 2) show(false); }, { passive: true });
+    M = L.map($('#axRmap'), { zoomControl: false }).setView(map.getCenter(), 15);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(M);
+    M.on('dragstart', function () { follow = false; });   // 地図を動かしたら追従を止める(現在地ボタンで戻る)
+    setInterval(function () {
+      if (R.style.display === 'none') return;
+      bar();
+      if (!userPos) return;
+      var ll = [userPos.lat, userPos.lon];
+      if (!me) me = L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div style="width:44px;height:54px;margin:-27px 0 0 -22px;background:#d8001c;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)"></div>' }) }).addTo(M);
+      me.setLatLng(ll); me.getElement().firstChild.style.transform = 'rotate(' + (currentHeadingDeg || 0) + 'deg)';
+      if (follow) M.panTo(ll, { animate: false });
+    }, 1000);
+  }
+  function show(on) {
+    if (!R) build();
+    follow = true; close(); side(); R.style.display = on ? 'flex' : 'none';
+    setTimeout(function () { M.invalidateSize(); bar(); if (!on) map.invalidateSize(); }, 100);
+  }
+  var wait = setInterval(function () {
+    var last = document.getElementById('illegalModBtn');
+    if (!last || typeof map === 'undefined' || !map) return;
+    clearInterval(wait);
+      var box = document.createElement('button'); box.type = 'button'; box.className = 'w-full bg-slate-900 border border-sky-500/60 p-2.5 rounded-xl text-left active:scale-95 transition';
+      box.innerHTML = '<div class="font-bold text-sky-300">初代ナビ画面</div><div class="text-[10px] text-slate-400">タップすると切り替わります</div>';
+      last.parentElement.appendChild(box);
+      box.onclick = function () { show(true); };
+    try { localStorage.removeItem('axRetro'); } catch (e) {}   // 起動は必ず最新版の画面
+  }, 1000);
+})();
+</script>
+<script id="apExtraScript">
+(function(){
+var DEF={f:1.5,b:1.5,l:1,r:1,v:1};
+function load(){var o={};try{o=JSON.parse(localStorage.getItem('apSensCfg')||'{}')}catch(e){}var c={};for(var k in DEF)c[k]=typeof o[k]==='number'?o[k]:DEF[k];return c}
+var cfg=load();window.apSensCfg=function(){return cfg};
+function save(){try{localStorage.setItem('apSensCfg',JSON.stringify(cfg))}catch(e){}}
+function el(tag,css,html,parent){var e=document.createElement(tag);if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;if(parent)parent.appendChild(e);return e}
+var BTN='padding:9px 8px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#fff;font-weight:700;font-size:12px';
+/* ===== 駐車センサーの調整(3Dの壁で、鳴り始める場所を見る) ===== */
+window.apSensOpen=function(){
+  if(document.getElementById('apSensPop'))return;
+  var pop=el('div','position:fixed;inset:0;z-index:2147483500;background:#05080f;color:#fff;display:flex;flex-wrap:wrap;overflow:auto;font-family:sans-serif',null,document.body);pop.id='apSensPop';
+  var view=el('div','flex:1 1 320px;min-height:46vh;position:relative;touch-action:none',null,pop);
+  el('div','position:absolute;left:10px;top:8px;font-size:11px;color:#94a3b8;pointer-events:none;line-height:1.6','緑の壁 = 鳴り始める所<br>黄・橙・赤 = だんだん速くなる<br>指で横になぞると回せます',view);
+  var side=el('div','flex:1 1 260px;padding:10px;box-sizing:border-box;max-height:100%;overflow:auto',null,pop);
+  el('div','font-weight:900;font-size:15px;margin-bottom:6px','駐車センサーの調整',side);
+  var all=false,rows={},walls={},active='f',R=null,raf=0,az=-2.4;
+  var names={f:'前',b:'後ろ',l:'左',r:'右'};
+  var allBtn=el('button',BTN+';width:100%',null,side);
+  Object.keys(names).forEach(function(k){
+    var isSide=k==='l'||k==='r',w=el('div','margin-top:8px;font-size:13px;font-weight:700',null,side),lab=el('div','',null,w);
+    var s=el('input','width:100%',null,w);s.type='range';s.min=isSide?0.3:0.5;s.max=isSide?2:3;s.step=0.1;s.setAttribute('aria-label',names[k]);
+    s.oninput=function(){active=k;var v=+s.value;(all?Object.keys(names):[k]).forEach(function(x){var sd=x==='l'||x==='r';cfg[x]=Math.min(sd?2:3,Math.max(sd?0.3:0.5,v))});save();draw()};
+    rows[k]={s:s,lab:lab};
+  });
+  allBtn.onclick=function(){all=!all;if(all){var v=cfg[active];cfg.f=cfg.b=Math.max(0.5,v);cfg.l=cfg.r=Math.min(2,v);save()}draw()};
+  el('div','font-size:13px;font-weight:700;margin-top:8px','ポンポン音の大きさ',side);
+  var vr=el('div','display:flex;gap:6px;margin-top:4px',null,side),vb=['小','中','大'].map(function(n,i){var b=el('button',BTN+';flex:1',n,vr);b.onclick=function(){cfg.v=i;save();draw();if(window.apSnPon)window.apSnPon(2)};return b});
+  var foot=el('div','display:flex;gap:6px;margin-top:12px',null,side);
+  el('button',BTN+';flex:1','リセット',foot).onclick=function(){for(var k in DEF)cfg[k]=DEF[k];all=false;save();draw()};
+  el('button',BTN+';flex:1;background:#1d4ed8','閉じる',foot).onclick=function(){cancelAnimationFrame(raf);window.removeEventListener('resize',size);if(R){R.dispose();R.forceContextLoss()}pop.remove()};
+  function place(){
+    var L=2.025,H=0.85;
+    Object.keys(walls).forEach(function(k){
+      var g=walls[k],d=cfg[k],sd=k==='l'||k==='r',rat=[1,sd?0.65:0.667,0.4,0.2];
+      g.items.forEach(function(m,i){var q=d*rat[i];if(k==='f')m.position.x=L+q;if(k==='b')m.position.x=-L-q;if(k==='l')m.position.z=-H-q;if(k==='r')m.position.z=H+q});
+      g.items[0].material.opacity=k===active?0.55:0.25;
+    });
+  }
+  function draw(){
+    for(var k in rows){rows[k].s.value=cfg[k];rows[k].lab.textContent=names[k]+'：'+cfg[k].toFixed(1)+'m から鳴る'}
+    allBtn.textContent='4方向まとめて動かす: '+(all?'ON':'OFF');allBtn.style.background=all?'#0e7490':'#1e293b';
+    vb.forEach(function(b,i){b.style.background=cfg.v===i?'#0e7490':'#1e293b'});
+    place();
+  }
+  var S,C;
+  function size(){if(!R)return;var w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?60:40;C.updateProjectionMatrix()}
+  try{
+    R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x0b1220);R.domElement.style.cssText='position:absolute;inset:0';view.insertBefore(R.domElement,view.firstChild);
+    S=new THREE.Scene();C=new THREE.PerspectiveCamera(40,1,.1,100);S.add(new THREE.HemisphereLight(0xffffff,0x303040,1.1));var dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,6,2);S.add(dl);
+    S.add(new THREE.GridHelper(20,20,0x334155,0x1e293b));
+    try{var van=VanCar.build(true);van.group.scale.setScalar(1.1);van.group.position.x=-0.045*1.1;S.add(van.group)}catch(e){var bx=new THREE.Mesh(new THREE.BoxGeometry(4.05,1.6,1.7),new THREE.MeshLambertMaterial({color:0x94a3b8}));bx.position.y=.8;S.add(bx)}
+    var cols=[0x34d399,0xfde047,0xfb923c,0xef4444];
+    Object.keys(names).forEach(function(k){
+      var sd=k==='l'||k==='r',len=sd?4.05:2.3,items=cols.map(function(col,i){
+        var h=i?0.03:1.1,th=i?0.07:0.04,m=new THREE.Mesh(new THREE.BoxGeometry(sd?len:th,h,sd?th:len),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:i?0.95:0.3,depthWrite:false}));
+        m.position.y=h/2+0.01;S.add(m);return m});
+      walls[k]={items:items};
+    });
+    var px=null;view.onpointerdown=function(e){px=e.clientX;view.setPointerCapture(e.pointerId)};view.onpointermove=function(e){if(px!=null){az+=(e.clientX-px)*0.01;px=e.clientX}};view.onpointerup=view.onpointercancel=function(){px=null};
+    size();window.addEventListener('resize',size);
+    (function loop(){C.position.set(Math.cos(az)*8.5,6.5,Math.sin(az)*8.5);C.lookAt(0,0,0);R.render(S,C);raf=requestAnimationFrame(loop)})();
+  }catch(e){el('div','padding:40px 10px','3Dを表示できませんでした。距離の調整はそのまま使えます。',view)}
+  draw();
+};
+/* ===== 忘れ物チェック(Power OFFの時) ===== */
+function fgOn(){try{return localStorage.getItem('apForget')!=='0'}catch(e){return true}}
+function fgArt(){
+  function r(x,y,w,h,f,q,st){return'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+q+'" fill="'+f+'"'+(st?' stroke="'+st+'" stroke-width="2"':'')+'/>'}
+  function seat(x,y,w,f,st){return r(x,y,w,38,f,9,st)+r(x+3,y+34,w-6,13,f,5,st)}
+  return '<svg viewBox="0 0 160 300" style="width:100%;height:100%" role="img" aria-label="車内を上から見た図。後部座席が赤">'
+   +r(2,48,12,42,'#111827',4)+r(146,48,12,42,'#111827',4)+r(2,220,12,42,'#111827',4)+r(146,220,12,42,'#111827',4)
+   +r(10,6,140,288,'#475569',38,'#cbd5e1')+r(20,58,120,224,'#1e293b',14)
+   +'<path d="M28 56Q80 34 132 56L126 70Q80 56 34 70Z" fill="#0f172a"/>'+r(24,72,112,14,'#334155',6)
+   +'<circle cx="108" cy="92" r="13" fill="none" stroke="#94a3b8" stroke-width="4"/>'
+   +seat(28,108,44,'#64748b')+seat(88,108,44,'#64748b')
+   +'<g>'+r(22,164,116,114,'rgba(239,68,68,.28)',10,'#ef4444')+seat(27,172,33,'#ef4444')+seat(63,172,34,'#ef4444')+seat(100,172,33,'#ef4444')+seat(27,226,51,'#ef4444')+seat(82,226,51,'#ef4444')
+   +'<animate attributeName="opacity" values="1;.45;1" dur="1s" repeatCount="indefinite"/></g></svg>';
+}
+function fgItem(name,d){return'<div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:6px 2px;text-align:center"><svg viewBox="0 0 40 40" style="width:34px;height:34px" fill="none" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg><div style="font-size:12px;font-weight:700">'+name+'</div></div>'}
+function wrapOff(){
+  var orig=window.shoPowerOff;if(!orig||orig._fg)return;
+  var w=function(){
+    var args=arguments,self=this;
+    if(!fgOn())return orig.apply(self,args);
+    if(document.getElementById('fgPop'))return;
+    var p=el('div','position:fixed;inset:0;z-index:2147483500;background:#05080f;color:#fff;display:flex;gap:14px;padding:14px;box-sizing:border-box;font-family:sans-serif',null,document.body);p.id='fgPop';
+    el('div','flex:0 0 36%;min-width:0;min-height:0',fgArt(),p);
+    var right=el('div','flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:auto',null,p);
+    el('div','font-size:clamp(18px,3.4vw,28px);font-weight:900;text-align:center;line-height:1.4','お忘れ物に<wbr>ご注意ください',right);
+    el('div','font-size:13px;color:#f87171;font-weight:700;text-align:center;margin:4px 0 10px','後部座席も確認してください',right);
+    el('div','display:grid;grid-template-columns:repeat(3,1fr);gap:6px',
+      fgItem('スマホ','<rect x="12" y="5" width="16" height="30" rx="3"/><path d="M18 30h4"/>')
+     +fgItem('財布','<rect x="6" y="10" width="28" height="22" rx="4"/><path d="M34 17h-9a4 4 0 0 0 0 8h9"/>')
+     +fgItem('カギ','<circle cx="13" cy="20" r="7"/><path d="M20 20h15M29 20v7M35 20v6"/>')
+     +fgItem('バッグ','<rect x="7" y="15" width="26" height="20" rx="4"/><path d="M14 15v-3a6 6 0 0 1 12 0v3"/>')
+     +fgItem('傘','<path d="M5 19a15 14 0 0 1 30 0zM20 19v13a4 4 0 0 1-8 0"/>')
+     +fgItem('子ども・ペット','<circle cx="20" cy="12" r="6"/><path d="M10 35v-6a10 10 0 0 1 20 0v6"/>'),right);
+    try{var u=new SpeechSynthesisUtterance('お忘れ物にご注意ください。');u.lang='ja-JP';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+    setTimeout(function(){orig.apply(self,args);p.remove()},3000);
+  };
+  w._fg=true;window.shoPowerOff=w;
+}
+/* ===== 車の設定に項目を足す ===== */
+function card(title,desc,btnText,fn){var d=el('div','',null,null);d.className='bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2';el('div','',title,d).className='font-bold text-white';el('div','',desc,d).className='text-xs text-slate-400';var b=el('button',BTN+';width:100%',btnText(),d);b.type='button';b.onclick=function(){fn();b.textContent=btnText()};return d}
+function addCards(){
+  var car=document.getElementById('shoCar');if(!car||document.getElementById('apExtra'))return;
+  var x=el('div','',null,null);x.id='apExtra';x.className='space-y-2.5';
+  x.appendChild(card('駐車センサーの調整','鳴り始める距離と音の大きさを、3Dで見ながら変えます',function(){return'調整する(3D)'},window.apSensOpen));
+  x.appendChild(card('忘れ物チェック','Power OFFの時に、忘れ物の注意を3秒出します',function(){return fgOn()?'ON':'OFF'},function(){try{localStorage.setItem('apForget',fgOn()?'0':'1')}catch(e){}}));
+  car.insertBefore(x,car.firstChild);
+}
+/* ===== 設定の検索 ===== */
+function addSearch(){
+  var root=document.getElementById('settingsScroll');if(!root||document.getElementById('setSearch'))return;
+  var w=el('div','position:relative;flex:none',null,null);w.id='setSearch';
+  var inp=el('input','width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px',null,w);inp.type='search';inp.placeholder='🔍 設定を検索（例: 音、地図、センサー）';
+  var list=el('div','display:none;position:absolute;left:0;right:0;top:100%;z-index:70;max-height:50vh;overflow:auto;background:#0f172a;border:1px solid #475569;border-radius:10px',null,w);
+  root.parentNode.insertBefore(w,root);
+  function norm(t){return String(t||'').toLowerCase().replace(/[\u30a1-\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-96)}).replace(/\s/g,'')}
+  function go(T){
+    list.style.display='none';inp.value='';inp.blur();
+    var pg=T.closest('.set-page');
+    if(T.closest('#shoCar'))setSettingsPage('car');else if(pg)setSettingsPage(pg.dataset.setPage);
+    var box=T.closest('.bg-slate-950')||T.parentElement;
+    setTimeout(function(){box.scrollIntoView({block:'center'});var o=box.style.boxShadow;box.style.boxShadow='0 0 0 3px #22d3ee';setTimeout(function(){box.style.boxShadow=o},2200)},150);
+  }
+  inp.oninput=function(){
+    var q=norm(inp.value);list.innerHTML='';if(!q){list.style.display='none';return}
+    addCards();var n=0;
+    root.querySelectorAll('.font-bold.text-white').forEach(function(T){
+      if(T.closest('.set-home,#shoTop'))return;
+      var name=(T._sxn||T.textContent||'').trim();if(name.length<2||name.length>60)return;
+      var d=T.nextElementSibling,txt=name+((d&&d.classList.contains('text-slate-400'))?d.textContent:'');
+      if(norm(txt).indexOf(q)<0)return;n++;
+      el('button','display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid #1e293b;background:none;color:#fff;font-size:13px;font-weight:700',null,list).textContent=name;
+      list.lastChild.type='button';list.lastChild.onclick=function(){go(T)};
+    });
+    if(!n)el('div','padding:11px 12px;color:#94a3b8;font-size:13px','見つかりませんでした',list);
+    list.style.display='block';
+  };
+}
+var n=0,tm=setInterval(function(){addSearch();wrapOff();addCards();if(++n>600)clearInterval(tm)},500);
+var m=document.getElementById('settingsModal');if(m)new MutationObserver(function(){addSearch();addCards()}).observe(m,{attributes:true,childList:true,subtree:true});
 })();
 </script>
 </body>
