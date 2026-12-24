@@ -12083,6 +12083,7 @@ setWalkMode(mode === 'walk');   // 縦画面(歩行者)モードの入り切り
 
       // 走っている高速の名前と、次の休憩(SA/PA)
       const restFac = hwGuide.facilities.find(f => (f.kind === 'SA' || f.kind === 'PA') && f.m > traveled + 30 && f.m <= range.m1 + 300);
+          window.__shoNextRest = restFac ? { name: restFac.name + restFac.kind, m: restFac.m - traveled, at: Date.now() } : null;
       const roadEl = document.getElementById('hwRoadInfo');
       if (roadEl) {
         const parts = [];
@@ -21508,6 +21509,35 @@ try { refreshSavedPlacesUI(); renderSavedPlaceMarkers(); } catch (e) { /* 無視
     }
     if (TL.cur) { TL.cur.max = Math.max(TL.cur.max, Math.round(curSpeed())); if (now - TL.moveAt > 10 * 60000) tlEnd(); }
   }, 3000);
+  // 運転スコア: 端末の速度の変化から急加速・急ブレーキを数える
+  var sv = null, sat = 0, lastEv = 0;
+  setInterval(function () {
+    try {
+      var el = $('meterSpeedValue');
+      if (!TL.cur || (el && el.textContent === '--')) { sv = null; return; }
+      if (meterSpeedAt === sat) return;
+      var dt = (meterSpeedAt - sat) / 1000;
+      if (sv !== null && dt < 0.7) return;
+      var a = (meterSpeedKmh - sv) / dt, c = TL.cur;
+      if (sv !== null && dt <= 4) {
+        c.sm = (c.sm || 0) + 1;
+        if (Math.abs(a) <= 30 && meterSpeedAt - lastEv > 4000) {
+          if (a >= 11) { c.ha = (c.ha || 0) + 1; lastEv = meterSpeedAt; }
+          else if (a <= -12) { c.hb = (c.hb || 0) + 1; lastEv = meterSpeedAt; }
+        }
+      }
+      sv = meterSpeedKmh; sat = meterSpeedAt;
+    } catch (e) { /* 無視 */ }
+  }, 500);
+  function tlScore(t) {
+    if ((t.sm || 0) < 20) return '運転スコア: 速度データが足りないため採点なし';
+    var a = t.ha || 0, b = t.hb || 0, long = t.end - t.start > 7200000, why = [];
+    var n = Math.max(0, 100 - a * 5 - b * 6 - (long ? 10 : 0));
+    if (a) why.push('急加速' + a + '回(-' + a * 5 + ')');
+    if (b) why.push('急ブレーキ' + b + '回(-' + b * 6 + ')');
+    if (long) why.push('2時間を超える走行(-10)');
+    return '運転スコア ' + n + '点: ' + (why.join('、') || '急な操作はありませんでした') + (t.dist < 1000 ? '(短距離のため参考値)' : '');
+  }
   window.addEventListener('pagehide', tlFlush);
   document.addEventListener('visibilitychange', function () { if (document.hidden) tlFlush(); });
   (function fixLive() { var l = loadTrips(); var ch = false; l.forEach(function (x) { if (x.live) { delete x.live; ch = true; } }); if (ch) saveTrips(l); })();
@@ -21523,7 +21553,7 @@ try { refreshSavedPlacesUI(); renderSavedPlaceMarkers(); } catch (e) { /* 無視
     box.innerHTML = list.map(function (t, i) {
       return '<div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2">' +
         '<div class="flex-1 min-w-0"><div class="font-bold text-white text-sm">' + fmtDate(t.start) + (t.demo ? ' <span class="text-[10px] text-purple-300 border border-purple-500/50 rounded px-1">デモ</span>' : '') + '</div>' +
-        '<div class="text-xs text-slate-300">' + (t.dist / 1000).toFixed(1) + 'km ・ ' + fmtDur(t.end - t.start) + ' ・ 最高 ' + (t.max || 0) + 'km/h</div></div>' +
+        '<div class="text-xs text-slate-300">' + (t.dist / 1000).toFixed(1) + 'km ・ ' + fmtDur(t.end - t.start) + ' ・ 最高 ' + (t.max || 0) + 'km/h</div><div class="text-xs text-amber-300">' + tlScore(t) + '</div></div>' +
         '<button onclick="showTripOnMap(' + i + ')" class="bg-cyan-500 text-slate-950 font-black text-[11px] px-2 py-1.5 rounded-lg">地図で見る</button>' +
         '<button onclick="exportTripGpx(' + i + ')" class="text-slate-400 hover:text-cyan-300 px-1.5" title="GPXで書き出す"><i class="fa-solid fa-download text-xs"></i></button>' +
         '<button onclick="deleteTrip(' + i + ')" class="text-slate-500 hover:text-red-400 px-1.5" title="削除"><i class="fa-solid fa-trash text-xs"></i></button></div>';
@@ -22382,9 +22412,9 @@ window.shoCfg={get:function(k){try{var o=JSON.parse(localStorage.getItem('shoCar
     if(g!=='P'){drvSec+=2;pSec=0;}else{pSec+=2;if(pSec>=300){drvSec=0;restDone=false;}}
     if(lastG&&lastG!=='P'&&g==='P'&&typeof userPos!=='undefined'&&userPos){try{localStorage.setItem('shoParked',JSON.stringify({lat:userPos.lat,lon:userPos.lon,t:Date.now()}));}catch(e){}}
     lastG=g;
-    if(!restDone&&drvSec>=7200&&shoCfg.get('rest')!==false){restDone=true;var m='運転を始めて2時間たちました。次のサービスエリアかパーキングエリアで休憩しましょう。';say(m);
-      var n=document.createElement('div');n.style.cssText='position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9950;background:#facc15;color:#111;font-weight:800;padding:12px 16px;border-radius:14px;max-width:90vw';n.textContent=m;document.body.appendChild(n);setTimeout(function(){n.remove();},12000);}
-  }catch(e){}},2000);
+    if(drvSec===0)window.__shoBreakNext=0;
+     if(drvSec>=7200&&shoCfg.get('rest')!==false&&window.shoBreakCard)window.shoBreakCard();
+   }catch(e){}},2000);
 
   var O=document.getElementById('powerOffOverlay'),busy=false,T=[],powerOffFailsafe=0;
   function later(f,ms){T.push(setTimeout(f,ms));}
@@ -30922,6 +30952,210 @@ function addSearch(){
 }
 var n=0,tm=setInterval(function(){addSearch();wrapOff();addCards();if(++n>600)clearInterval(tm)},500);
 var m=document.getElementById('settingsModal');if(m)new MutationObserver(function(){addSearch();addCards()}).observe(m,{attributes:true,childList:true,subtree:true});
+})();
+</script>
+<script>
+/* ===== 追加: 天気の注意 / ここで一休み ===== */
+(function () {
+  function pos() { try { return userPos ? [userPos.lat, userPos.lon] : null; } catch (e) { return null; } }
+  function box(id, css) {
+    var d = document.getElementById(id);
+    if (!d) { d = document.createElement('div'); d.id = id; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,380px);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;box-shadow:0 4px 18px #0008;' + css; document.body.appendChild(d); }
+    return d;
+  }
+  function btn(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.style.cssText = 'background:#0f172a;color:#fff;border-radius:9px;padding:7px 12px;margin:8px 6px 0 0;font-size:12px'; b.onclick = fn; return b; }
+  function line(p, t) { var d = document.createElement('div'); d.textContent = t; p.appendChild(d); }
+  function remove(id) { var d = document.getElementById(id); if (d) d.remove(); }
+
+  var closed = '', closedAt = 0, got = 0, busy = false;
+  function weather() {
+    var p = pos(); if (!p || busy || !navigator.onLine || Date.now() - got < 600000) return;
+    busy = true;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p[0].toFixed(3) + '&longitude=' + p[1].toFixed(3) + '&current=temperature_2m,relative_humidity_2m,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m')
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        got = Date.now();
+        var c = j.current, k = c.weather_code, w = [];
+        var snow = c.snowfall > 0 || [71, 73, 75, 77, 85, 86].indexOf(k) >= 0;
+        if (snow) w.push('雪: 速度を落とし、車間を広く');
+        else if (c.precipitation > 0 || (k >= 51 && k <= 67) || (k >= 80 && k <= 82)) w.push('雨: 車間距離を多めに');
+        if (c.wind_speed_10m >= 36 || c.wind_gusts_10m >= 54) w.push('強風: 橋の上やトンネル出口で横風に注意');
+        if ([56, 57, 66, 67].indexOf(k) >= 0 || c.temperature_2m <= 0 || (c.temperature_2m <= 3 && (c.precipitation > 0 || c.relative_humidity_2m >= 80))) w.push('凍結のおそれ: 橋や日陰で急な操作をしない');
+        var key = w.join();
+        if (!w.length || (key === closed && Date.now() - closedAt < 3600000)) { remove('shoWxWarn'); return; }
+        var d = box('shoWxWarn', 'bottom:calc(96px + env(safe-area-inset-bottom));z-index:9940;background:#bae6fd;color:#0c1a2b');
+        d.textContent = ''; w.forEach(function (t) { line(d, t); });
+        line(d, '現在地の予報データ ' + Math.round(c.temperature_2m) + '℃');
+        d.appendChild(btn('閉じる', function () { closed = key; closedAt = Date.now(); d.remove(); }));
+      }).catch(function () { got = Date.now() - 540000; remove('shoWxWarn'); })
+      .then(function () { busy = false; });
+  }
+  setInterval(weather, 15000); setTimeout(weather, 4000);
+
+  var prev = null, head = null;
+  setInterval(function () {
+    var p = pos(); if (!p) return;
+    if (prev) { var y = p[0] - prev[0], x = (p[1] - prev[1]) * Math.cos(p[0] * Math.PI / 180); if (Math.hypot(x, y) < 0.0003) return; head = Math.atan2(x, y); }
+    prev = p;
+  }, 5000);
+
+  function find(out) {
+    var p = pos(); if (!p) { out.textContent = '現在地が分からないため、下のボタンで探してください'; return; }
+    var fast = false; try { fast = meterSpeedKmh >= 70; } catch (e) {}
+    var at = p[0] + ',' + p[1];
+    var q = '[out:json][timeout:15];(nwr["highway"~"^(services|rest_area)$"](around:' + (fast ? 40000 : 10000) + ',' + at + ');' + (fast ? '' : 'nwr["shop"="convenience"](around:5000,' + at + ');') + ');out center 200;';
+    fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q))
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        var list = j.elements.map(function (e) {
+          var la = e.lat || (e.center && e.center.lat), lo = e.lon || (e.center && e.center.lon), t = e.tags || {};
+          var y = (la - p[0]) * 111320, x = (lo - p[1]) * 111320 * Math.cos(p[0] * Math.PI / 180);
+          return { n: t.name || (t.shop ? 'コンビニ' : '休憩施設'), m: Math.hypot(x, y), ahead: head === null || Math.cos(Math.atan2(x, y) - head) > 0.5 };
+        }).filter(function (f) { return f.ahead; }).sort(function (a, b) { return a.m - b.m; }).slice(0, 3);
+        out.textContent = '';
+        list.forEach(function (f) { line(out, f.n + ' 直線で約' + (f.m / 1000).toFixed(1) + 'km'); });
+        line(out, list.length ? (head === null ? '進行方向は未判定です。' : '') + '反対車線側の施設を含むことがあります' : '近くの先には見つかりませんでした');
+      }).catch(function () { out.textContent = '施設を取得できませんでした。下のボタンで探してください'; });
+  }
+  window.shoBreakCard = function () {
+    if (document.getElementById('shoBreakCard') || Date.now() < (window.__shoBreakNext || 0)) return;
+    var d = box('shoBreakCard', 'top:max(12px,env(safe-area-inset-top));z-index:9950;background:#facc15;color:#111');
+    line(d, 'ここで一休み。運転が2時間を超えました');
+    var n = window.__shoNextRest, out = document.createElement('div'); d.appendChild(out);
+    if (n && Date.now() - n.at < 60000) line(out, 'この先の ' + n.name + ' まで約' + (n.m / 1000).toFixed(1) + 'km');
+    else { out.textContent = '先の休憩場所を探しています…'; find(out); }
+    d.appendChild(btn('地図で探す', function () { close(); quickNearby('休憩'); }));
+    d.appendChild(btn('コンビニ', function () { close(); quickNearby('コンビニ'); }));
+    d.appendChild(btn('閉じる(30分)', close));
+    try { if (typeof speak === 'function') speak('運転を始めて2時間たちました。安全な場所で休憩しましょう。'); } catch (e) {}
+    function close() { window.__shoBreakNext = Date.now() + 1800000; d.remove(); }
+  };
+})();
+</script>
+<style>
+.sp-m{width:0!important;height:0!important}
+.sp-w{position:absolute;transform:translate(-50%,-50%) rotate(var(--axrot,0deg));white-space:nowrap;text-align:center;font:800 11px sans-serif}
+.sp-p{width:28px;height:28px;line-height:24px;margin:auto;border-radius:50%;color:#fff;border:2px solid #fff;font-size:15px}
+.sp-t{background:#0f172ae6;color:#fff;border-radius:6px;padding:1px 5px}
+.sp-b{background:#fffd;color:#1e293b;border-radius:4px;padding:0 4px;pointer-events:none}
+.sp-btn{background:#1e293b;color:#fff;border:1px solid #64748b;border-radius:10px;padding:8px 11px;font:700 12px sans-serif}
+</style>
+<script>
+/* ===== 追加: 駐車場の満空・デモ予約・建物名 ===== */
+(function () {
+  function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function el(tag, parent, text, css) { var d = document.createElement(tag); if (text) d.textContent = text; if (css) d.style.cssText = css; if (parent) parent.appendChild(d); return d; }
+  function btn(p, text, fn) { var b = el('button', p, text, 'margin:6px 6px 0 0'); b.type = 'button'; b.className = 'sp-btn'; b.onclick = fn; return b; }
+  function meters(a, b, c, d) { return Math.hypot((c - a) * 111320, (d - b) * 111320 * Math.cos(a * Math.PI / 180)); }
+  function start() {
+    if (typeof map === 'undefined' || !map) return setTimeout(start, 1000);
+    var P = L.layerGroup().addTo(map), B = L.layerGroup().addTo(map), official = [], offAt = 0, parks = [], seen = {}, last = 0, timer;
+    var pOn = get('spParkOn', false), bOn = get('spBldOn', true);
+    // 切り替えは地図の上ではなく「車の設定」に置く
+    setInterval(function () {
+      var car = document.getElementById('shoCar'); if (!car || document.getElementById('spSet')) return;
+      var d = el('div', car); d.id = 'spSet'; d.className = 'bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2';
+      el('div', d, '駐車場と建物名').className = 'font-bold text-white';
+      function row(text, on, change) { var l = el('label', d); l.className = 'flex items-center justify-between gap-3 text-sm text-slate-200'; el('span', l, text); var i = el('input', l); i.type = 'checkbox'; i.checked = on; i.className = 'accent-cyan-400 w-5 h-5'; i.onchange = function () { change(i.checked); seen = {}; refresh(); }; }
+      row('駐車場の満空を地図に表示', pOn, function (v) { pOn = v; set('spParkOn', v); });
+      row('建物・工場の名前を表示(拡大時)', bOn, function (v) { bOn = v; set('spBldOn', v); });
+      el('div', d, '塗り＝公式 / 点線＝予測(実際の空きではありません)。駐車場は地図を拡大すると表示します。').className = 'text-xs text-slate-400';
+    }, 500);
+    function predict(p) {
+      var now = new Date(), h = now.getHours(), day = now.getDay(), end = day === 0 || day === 6;
+      var x = (h >= 21 || h < 7) ? 0.1 : end && h >= 10 && h < 18 ? 0.75 : h >= 8 && h < 15 ? 0.5 : 0.3;
+      if (p.cap && p.cap < 20) x += 0.1; if (p.cap >= 200) x -= 0.15;
+      var sum = x * 2, w = 2, n = 0;
+      (get('spMemo', {})[p.id] || []).forEach(function (m) {
+        var t = new Date(m[0]), diff = Math.abs(t.getHours() - h);
+        if (Math.min(diff, 24 - diff) > 2 || (t.getDay() === 0 || t.getDay() === 6) !== end) return;
+        var k = t.getDay() === day ? 2 : 1; sum += m[1] * k; w += k; n++;
+      });
+      var r = sum / w;
+      return { text: r < 0.34 ? '空きやすそう' : r < 0.67 ? 'やや混みそう' : '混みそう', color: r < 0.34 ? '#0f766e' : r < 0.67 ? '#b45309' : '#b91c1c', n: n };
+    }
+    function officialOf(p) {
+      return official.find(function (o) { return (o.status === '空き' || o.status === '満車') && Date.now() - Date.parse(o.updatedAt) < 900000 && meters(p.lat, p.lon, o.lat, o.lon) < 60; });
+    }
+    function loadOfficial() {
+      var u = get('spOfficialUrl', ''); if (!u || Date.now() - offAt < 120000) return;
+      offAt = Date.now();
+      fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { official = Array.isArray(j) ? j : []; draw(); }).catch(function () { official = []; draw(); });
+    }
+    function mark(layer, lat, lon, node, onClick) {
+      var m = L.marker([lat, lon], { icon: L.divIcon({ className: 'sp-m', html: node.outerHTML, iconSize: [0, 0] }), interactive: !!onClick, keyboard: false }).addTo(layer);
+      if (onClick) m.on('click', onClick);
+    }
+    function draw() {
+      P.clearLayers(); if (!pOn || map.getZoom() < 15) return;
+      parks.forEach(function (p) {
+        var o = officialOf(p), g = predict(p), w = el('div'); w.className = 'sp-w';
+        var c = el('div', w, 'P'); c.className = 'sp-p';
+        if (o) c.style.background = o.status === '空き' ? '#16a34a' : '#dc2626';
+        else { c.style.border = '3px dashed ' + g.color; c.style.background = '#ffffffcc'; c.style.color = g.color; }
+        el('span', w, o ? '公式 ' + o.status : '予測：' + g.text).className = 'sp-t';
+        mark(P, p.lat, p.lon, w, function () { card(p); });
+      });
+    }
+    function sheet(title) {
+      var d = document.getElementById('spCard'); if (d) d.remove();
+      d = el('div', document.body, '', 'position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,380px);max-height:75vh;overflow:auto;z-index:9960;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:16px;padding:12px;font-size:13px');
+      d.id = 'spCard'; el('div', d, title, 'font-weight:800;font-size:15px'); return d;
+    }
+    function card(p) {
+      var d = sheet(p.name), o = officialOf(p), g = predict(p);
+      el('div', d, o ? '公式 ' + o.status : '予測：' + g.text + '(実際の空きではありません)');
+      if (!o) el('div', d, '曜日・時間帯の目安と、近い条件のメモ' + g.n + '件から予測', 'color:#94a3b8;font-size:11px');
+      function memo(full) { var a = get('spMemo', {}); a[p.id] = (a[p.id] || []).concat([[Date.now(), full]]).slice(-100); set('spMemo', a); draw(); card(p); }
+      btn(d, '空きありをメモ', function () { memo(0); });
+      btn(d, '満車をメモ', function () { memo(1); });
+      btn(d, '予約(デモ)', function () { reserve(p); });
+      btn(d, '公式データ設定', function () {
+        var u = prompt('自治体・事業者が公開を認めたJSONのURL(https)。空欄で解除\n形式: [{"lat":35,"lon":137,"status":"空き","updatedAt":"ISO日時"}]', get('spOfficialUrl', ''));
+        if (u === null || (u && !/^https:\/\//.test(u))) return;
+        set('spOfficialUrl', u); official = []; offAt = 0; loadOfficial(); draw();
+      });
+      btn(d, '閉じる', function () { d.remove(); });
+    }
+    function reserve(p) {
+      var d = sheet('【デモ】駐車場の予約画面');
+      el('div', d, 'これは見本です。実際の予約・支払いはされません。', 'color:#fde047;font-weight:800');
+      el('div', d, p.name);
+      function field(label, type, value) { var l = el('label', d, label + ' ', 'display:block;margin-top:6px'), i = el('input', l, '', 'color:#000;border-radius:6px;padding:4px'); i.type = type; i.value = value; return i; }
+      var t = new Date(Date.now() + 3600000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      var at = field('利用開始', 'datetime-local', t), hours = field('利用時間(時間)', 'number', 1);
+      var out = el('div', d, '', 'margin-top:6px');
+      btn(d, 'デモで予約する', function () { out.textContent = 'デモ完了: ' + at.value.replace('T', ' ') + ' から' + hours.value + '時間(予約はされていません)'; });
+      btn(d, '閉じる', function () { d.remove(); });
+    }
+    function query(q) { return fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent('[out:json][timeout:15];' + q)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return j.elements.map(function (e) { e.lat = e.lat || (e.center || {}).lat; e.lon = e.lon || (e.center || {}).lon; return e; }).filter(function (e) { return e.lat; }); }); }
+    function refresh() {
+      clearTimeout(timer);
+      var z = map.getZoom();
+      draw(); if (!bOn || z < 17) { B.clearLayers(); seen.b = ''; }
+      if (pOn) loadOfficial();
+      var wantP = pOn && z >= 15, wantB = bOn && z >= 17; if (!wantP && !wantB) return;
+      var wait = 6000 - (Date.now() - last); if (wait > 0) { timer = setTimeout(refresh, wait); return; }
+      var c = map.getCenter(), key = c.lat.toFixed(3) + ',' + c.lng.toFixed(3);
+      var jobs = [];
+      if (wantP && seen.p !== key) jobs.push(['p', '(nwr["amenity"="parking"]["access"!~"^(private|no)$"](around:700,' + c.lat + ',' + c.lng + '););out center 60;']);
+      if (wantB && seen.b !== key) { var a = '(around:400,' + c.lat + ',' + c.lng + ')'; jobs.push(['b', '(nwr["building"]["name"]' + a + ';nwr["man_made"="works"]["name"]' + a + ';nwr["landuse"="industrial"]["name"]' + a + ';);out center 80;']); }
+      if (!jobs.length) return;
+      last = Date.now();
+      jobs.forEach(function (j) {
+        seen[j[0]] = key;
+        query(j[1]).then(function (list) {
+          if (j[0] === 'p') { parks = list.map(function (e) { var t = e.tags || {}; return { id: e.type + e.id, lat: e.lat, lon: e.lon, name: t.name || '名称未登録の駐車場', cap: parseInt(t.capacity, 10) || 0 }; }); draw(); return; }
+          B.clearLayers(); if (!bOn || map.getZoom() < 17) return;
+          list.forEach(function (e) { var w = el('div'); w.className = 'sp-w sp-b'; w.textContent = e.tags.name; mark(B, e.lat, e.lon, w); });
+        }).catch(function () { seen[j[0]] = ''; });
+      });
+    }
+    map.on('moveend zoomend', function () { clearTimeout(timer); timer = setTimeout(refresh, 800); });
+    setInterval(refresh, 60000); refresh();
+  }
+  start();
 })();
 </script>
 </body>
