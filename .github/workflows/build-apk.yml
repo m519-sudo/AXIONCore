@@ -137,6 +137,21 @@ jobs:
 
                   // 端末の「優先するエンジン」の声をそのまま使う
                   tts = new TextToSpeech(this, status -> {
+                      // 確認用: どの読み上げにつながったかを画面に出す
+                      String info;
+                      if (status != TextToSpeech.SUCCESS) {
+                          info = "読み上げの準備に失敗: " + status;
+                      } else {
+                          boolean samsung = false;
+                          for (TextToSpeech.EngineInfo e : tts.getEngines()) {
+                              if (e.name.equals("com.samsung.SMT")) samsung = true;
+                          }
+                          info = "Samsungエンジン: " + (samsung ? "見えている" : "見えない")
+                              + "\n端末の標準: " + tts.getDefaultEngine()
+                              + "\n今の声: " + (tts.getVoice() == null ? "不明" : tts.getVoice().getName());
+                      }
+                      runOnUiThread(() -> new android.app.AlertDialog.Builder(MainActivity.this)
+                          .setMessage(info).setPositiveButton("OK", null).show());
                       if (status != TextToSpeech.SUCCESS) return;
                       tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                           public void onStart(String id) { notifyJs("start", id); }
