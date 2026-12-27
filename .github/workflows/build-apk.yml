@@ -1,0 +1,287 @@
+name: Build AXIONCore APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Create Android project
+        run: |
+          P="$RUNNER_TEMP/android"
+          M="$P/app/src/main"
+          mkdir -p "$M/java/com/sho/axioncore" "$M/assets/www"
+
+          rsync -a --exclude='.git' --exclude='.github' ./ "$M/assets/www/"
+          if [ ! -f "$M/assets/www/index.html" ]; then
+            echo "index.html が一番上のフォルダに見つかりません"; exit 1
+          fi
+
+          cat > "$P/settings.gradle" <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'AXIONCore'
+          include ':app'
+          EOF
+
+          cat > "$P/gradle.properties" <<'EOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
+          EOF
+
+          cat > "$P/build.gradle" <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' apply false }
+          EOF
+
+          cat > "$P/app/build.gradle" <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.sho.axioncore'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.sho.axioncore'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+          EOF
+
+          cat > "$M/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+              <uses-permission android:name="android.permission.CAMERA"/>
+              <uses-permission android:name="android.permission.VIBRATE"/>
+              <uses-feature android:name="android.hardware.camera" android:required="false"/>
+              <queries>
+                  <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+              </queries>
+              <application android:label="AXIONCore"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > "$M/java/com/sho/axioncore/MainActivity.java" <<'EOF'
+          package com.sho.axioncore;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.speech.tts.TextToSpeech;
+          import android.speech.tts.UtteranceProgressListener;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.*;
+          import androidx.webkit.WebViewAssetLoader;
+          import java.util.ArrayList;
+
+          public class MainActivity extends Activity {
+              private WebView web;
+              private TextToSpeech tts;
+              private boolean ready = false;
+              private final ArrayList<Runnable> waiting = new ArrayList<>();
+
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+                  // 端末の「優先するエンジン」の声をそのまま使う
+                  tts = new TextToSpeech(this, status -> {
+                      if (status != TextToSpeech.SUCCESS) return;
+                      tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                          public void onStart(String id) { notifyJs("start", id); }
+                          public void onDone(String id) { notifyJs("end", id); }
+                          public void onError(String id) { notifyJs("error", id); }
+                      });
+                      synchronized (waiting) {
+                          ready = true;
+                          for (Runnable r : waiting) r.run();
+                          waiting.clear();
+                      }
+                  });
+
+                  web = new WebView(this);
+                  setContentView(web);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+                  s.setGeolocationEnabled(true);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+                  web.addJavascriptInterface(new Bridge(), "AndroidTTS");
+
+                  final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                      .build();
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                          return loader.shouldInterceptRequest(r.getUrl());
+                      }
+                  });
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                          cb.invoke(origin, true, false);
+                      }
+                      @Override
+                      public void onPermissionRequest(PermissionRequest request) {
+                          if (request.getOrigin().toString().startsWith("https://appassets.androidplatform.net")) {
+                              request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                          } else {
+                              request.deny();
+                          }
+                      }
+                  });
+
+                  requestPermissions(new String[]{
+                      Manifest.permission.ACCESS_FINE_LOCATION,
+                      Manifest.permission.ACCESS_COARSE_LOCATION,
+                      Manifest.permission.CAMERA}, 1);
+              }
+
+              @Override
+              public void onRequestPermissionsResult(int code, String[] p, int[] results) {
+                  if (web.getUrl() == null) {
+                      web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+                  }
+              }
+
+              private void notifyJs(String type, String id) {
+                  runOnUiThread(() -> web.evaluateJavascript(
+                      "window.__ttsEvent&&window.__ttsEvent('" + type + "','" + id + "')", null));
+              }
+
+              class Bridge {
+                  @JavascriptInterface
+                  public void speak(String text, String id, float rate, float pitch, float volume) {
+                      Runnable r = () -> {
+                          tts.setSpeechRate(rate);
+                          tts.setPitch(pitch);
+                          Bundle b = new Bundle();
+                          b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume);
+                          tts.speak(text, TextToSpeech.QUEUE_ADD, b, id);
+                      };
+                      synchronized (waiting) {
+                          if (ready) r.run(); else waiting.add(r);
+                      }
+                  }
+                  @JavascriptInterface
+                  public void cancel() {
+                      synchronized (waiting) {
+                          waiting.clear();
+                          if (ready) tts.stop();
+                      }
+                  }
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean focus) {
+                  super.onWindowFocusChanged(focus);
+                  if (focus) getWindow().getDecorView().setSystemUiVisibility(
+                      View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
+                      | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (tts != null) tts.shutdown();
+                  super.onDestroy();
+              }
+          }
+          EOF
+
+          # ブラウザの読み上げ命令を、端末の音声合成につなぎ替える
+          cat > "$M/assets/www/axion-tts.js" <<'EOF'
+          (function () {
+            if (!window.AndroidTTS) return;
+            var live = {}, count = 0, listeners = [];
+            function Utterance(text) {
+              this.text = text || ''; this.lang = 'ja-JP';
+              this.rate = 1; this.pitch = 1; this.volume = 1; this.voice = null;
+              this.onstart = this.onend = this.onerror = null;
+              this._h = {};
+            }
+            Utterance.prototype.addEventListener = function (t, f) { (this._h[t] = this._h[t] || []).push(f); };
+            var voice = { name: '端末の音声', lang: 'ja-JP', default: true, localService: true, voiceURI: 'android' };
+            var synth = {
+              speaking: false, pending: false, paused: false, onvoiceschanged: null,
+              getVoices: function () { return [voice]; },
+              speak: function (u) {
+                var id = 'u' + (++count);
+                live[id] = u; this.speaking = true;
+                AndroidTTS.speak(String(u.text), id, +u.rate || 1, +u.pitch || 1, u.volume == null ? 1 : +u.volume);
+              },
+              cancel: function () { live = {}; this.speaking = false; AndroidTTS.cancel(); },
+              pause: function () {}, resume: function () {},
+              addEventListener: function (t, f) { if (t === 'voiceschanged') listeners.push(f); },
+              removeEventListener: function () {}
+            };
+            window.__ttsEvent = function (type, id) {
+              var u = live[id];
+              if (!u) return;
+              if (type !== 'start') { delete live[id]; synth.speaking = Object.keys(live).length > 0; }
+              var e = { type: type, utterance: u };
+              if (u['on' + type]) u['on' + type](e);
+              (u._h[type] || []).forEach(function (f) { f(e); });
+            };
+            Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+            window.SpeechSynthesisUtterance = Utterance;
+            setTimeout(function () {
+              if (synth.onvoiceschanged) synth.onvoiceschanged();
+              listeners.forEach(function (f) { f(); });
+            }, 500);
+          })();
+          EOF
+
+          python3 - "$M/assets/www" <<'EOF'
+          import os, re, sys
+          root = sys.argv[1]
+          for folder, _, files in os.walk(root):
+              for name in files:
+                  if not name.endswith('.html'):
+                      continue
+                  path = os.path.join(folder, name)
+                  html = open(path, encoding='utf-8', errors='surrogateescape').read()
+                  src = os.path.relpath(os.path.join(root, 'axion-tts.js'), folder)
+                  tag = '<script src="%s"></script>' % src
+                  html, n = re.subn(r'<head(\s[^>]*)?>', lambda m: m.group(0) + tag, html, count=1, flags=re.I)
+                  if n == 0:
+                      html = tag + html
+                  open(path, 'w', encoding='utf-8', errors='surrogateescape').write(html)
+          EOF
+
+      - name: Build APK
+        run: gradle -p "$RUNNER_TEMP/android" assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AXIONCore-apk
+          path: ${{ runner.temp }}/android/app/build/outputs/apk/debug/app-debug.apk
