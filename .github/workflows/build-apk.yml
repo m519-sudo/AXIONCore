@@ -31,6 +31,29 @@ jobs:
             echo "index.html が一番上のフォルダに見つかりません"; exit 1
           fi
 
+          # アップロードした写真をアプリのアイコンにする
+          if [ ! -f 9721.jpg ]; then
+            echo "9721.jpg が一番上のフォルダに見つかりません"; exit 1
+          fi
+          mkdir -p "$M/res/drawable-nodpi" "$M/res/mipmap-anydpi-v26" "$M/res/drawable" "$M/res/values"
+          cp 9721.jpg "$M/res/drawable-nodpi/icon_photo.jpg"
+
+          cat > "$M/res/values/colors.xml" <<EOF
+          <resources><color name="icon_bg">#15161A</color></resources>
+          EOF
+
+          cat > "$M/res/drawable/icon_fg.xml" <<'EOF'
+          <inset xmlns:android="http://schemas.android.com/apk/res/android"
+              android:drawable="@drawable/icon_photo" android:inset="18%"/>
+          EOF
+
+          cat > "$M/res/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/icon_bg"/>
+              <foreground android:drawable="@drawable/icon_fg"/>
+          </adaptive-icon>
+          EOF
+
           cat > "$P/settings.gradle" <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
@@ -74,7 +97,7 @@ jobs:
               <queries>
                   <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
               </queries>
-              <application android:label="AXIONCore"
+              <application android:label="AXIONCore" android:icon="@mipmap/ic_launcher"
                   android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
                   <activity android:name=".MainActivity" android:exported="true"
                       android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
@@ -125,7 +148,7 @@ jobs:
                           for (Runnable r : waiting) r.run();
                           waiting.clear();
                       }
-                  });
+                  }, "com.samsung.SMT"); // Samsungの読み上げを指定
 
                   web = new WebView(this);
                   setContentView(web);
