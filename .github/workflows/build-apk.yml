@@ -1,4 +1,4 @@
-name: Build AXIONCore APK
+name: Build AXIONCore
 
 on:
   push:
@@ -100,6 +100,7 @@ jobs:
               <application android:label="AXIONCore" android:icon="@mipmap/ic_launcher"
                   android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
                   <activity android:name=".MainActivity" android:exported="true"
+                      android:screenOrientation="sensorLandscape"
                       android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
