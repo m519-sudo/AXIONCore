@@ -1310,24 +1310,7 @@ html body #sidePanel#sidePanel #sideWidgetMenu .space-y-1 button{border:1px soli
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div id="dgStage" style="position:relative;width:92px;height:192px;flex:none">
-      <svg id="dgBrakeSvg" viewBox="0 0 120 250" width="92" style="position:absolute;left:0;top:0;overflow:visible;transition:opacity .35s" aria-hidden="true">
-        <rect x="2" y="2" width="116" height="246" rx="14" fill="#0b0f14" stroke="#2b3440" stroke-width="2"/>
-        <circle class="dg-lamp" cx="60" cy="26" r="11" fill="#ef4444" filter="url(#dgGlow)"/>
-        <text x="60" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5" font-family="sans-serif">ブレーキランプ</text>
-        <!-- 手描きスケッチの形: 台形のペダル+縦の溝+上へ伸びる棒+下から上向きの矢印。踏まれるとギュッとつぶれる -->
-        <g transform="translate(60 138) scale(1.15) translate(-60 -112)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <g class="dg-pad-s">
-            <path d="M56 70 L56 96" stroke="#e5e7eb" stroke-width="3.2"/>
-            <path d="M18 96 L102 96 L82 136 L28.5 136 Z" fill="#1f2937" stroke="#e5e7eb" stroke-width="3.4"/>
-            <path d="M37 100 V133 M47 108 V127 M60.5 102 V126 M73 107 V121 M81 100 V128" stroke="#cbd5e1" stroke-width="2.6"/>
-          </g>
-          <g class="dg-arrow-s">
-            <path d="M32.3 148 V128" stroke="#fbbf24" stroke-width="3.2"/>
-            <path d="M30 133.5 L32.3 127.6 L36.4 134" stroke="#fbbf24" stroke-width="3.2"/>
-          </g>
-        </g>
-        <text x="60" y="236" text-anchor="middle" font-size="15" font-weight="800" fill="#f87171" font-family="sans-serif">ブレーキ</text>
-      </svg>
+      <svg id="dgBrakeSvg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid meet" width="92" height="192" style="background:#000;border-radius:12px;position:absolute;left:0;top:0;overflow:visible;transition:opacity .35s" aria-hidden="true"><g transform="translate(58 60)"><g><animateTransform attributeName="transform" type="scale" values="1;1;0.82;0.82;1" dur="1.6s" repeatCount="indefinite" keyTimes="0;0.25;0.45;0.75;1"/><g transform="translate(-58 -60)"><rect x="52" y="4" width="12" height="56" rx="5" fill="#cbd5e1"/><rect x="24" y="54" width="68" height="42" rx="9" fill="#1e293b" stroke="#fff" stroke-width="4"/><path d="M34 66H82M34 76H82M34 86H82" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/></g></g></g><path d="M58 100V116M48 107L58 118L68 107" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <svg id="dgGearSvg" viewBox="0 0 120 250" width="92" style="position:absolute;left:0;top:0;overflow:visible;opacity:0;transition:opacity .35s" aria-hidden="true">
           <defs>
             <filter id="dgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -20460,7 +20443,7 @@ var mapCartoKey = '';
 try { mapCartoKey = localStorage.getItem('cartoApiKey') || ''; } catch (e) { /* 無視 */ }
 // 色を反転せず、最初から暗い配色の地図データ(CARTO Dark Matter。無料のAPIキーが必要)
 function mapDarkUrl() { return 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=' + encodeURIComponent(mapCartoKey); }
-function mapDarkTilesActive() { return effectiveMapColor() === 'dark' && !!mapCartoKey; }
+function mapDarkTilesActive() { return effectiveMapColor() === 'dark' && !!mapCartoKey && !window.cartoBad; }
 var MAP_TILT_DEG = 52, MAP_PERSP = 800;
 var mapTileLayer = null;
 var mapColorMode = 'normal', mapViewMode = 'heading', mapCompassOn = false;
@@ -20509,6 +20492,7 @@ function applyMapColorMode() {
 function updateCartoKeyStatus(failed) {
   const inp = document.getElementById('mapCartoKey'); if (inp && document.activeElement !== inp && inp.value !== mapCartoKey) inp.value = mapCartoKey;
   const st = document.getElementById('mapCartoKeyStatus'); if (!st) return;
+if (window.cartoBad && mapCartoKey) { st.style.color = '#f87171'; st.textContent = 'このキーはCARTOで使えません。メールで届いたキーを貼り直してください(今は普通の地図を表示中)'; return; }
   if (failed) { st.style.color = '#f87171'; st.textContent = 'ダーク地図を読み込めません。キーが間違っているか、通信できていない可能性があります'; }
   else if (mapCartoKey) { st.style.color = '#4ade80'; st.textContent = 'キーを保存済み(「ダーク」を選ぶと暗い地図データを使います)'; }
   else { st.style.color = '#fbbf24'; st.textContent = 'キー未設定(「ダーク」は色反転で代用中)'; }
@@ -20516,11 +20500,12 @@ function updateCartoKeyStatus(failed) {
 function saveCartoKey() {
   try { initAudio(); } catch (e) { /* 無視 */ }
   const inp = document.getElementById('mapCartoKey'); if (!inp) return;
-  mapCartoKey = inp.value.replace(/["'\s]/g, '');
+  mapCartoKey = inp.value.replace(/["'\s]/g, ''); var km = /[?&](?:key|api_key|apikey)=([^&]+)/.exec(mapCartoKey); if (km) mapCartoKey = km[1];
   inp.value = mapCartoKey;
   try { localStorage.setItem('cartoApiKey', mapCartoKey); } catch (e) { /* 無視 */ }
   mapCartoErrors = 0;
   applyMapColorMode();
+if (window.checkCartoKey) window.checkCartoKey();
 }
 function setMapColorMode(m) {
   try { initAudio(); } catch (e) { /* 無視 */ }
@@ -30513,7 +30498,7 @@ setTimeout(function(){cancelAnimationFrame(raf);wrapEl.style.opacity=0;setTimeou
       return (await r.json()).elements;
     } catch (e) { ep = 1 - ep; throw e; }   // 失敗したら次は別のサーバー
   }
-  function ready() { try { return !!mapCartoKey && effectiveMapColor() !== 'invert'; } catch (e) { return false; } }
+  function ready() { try { return !!mapCartoKey && !window.cartoBad && effectiveMapColor() !== 'invert'; } catch (e) { return false; } }
   function noLabelUrl() { return 'https://{s}.basemaps.cartocdn.com/rastertiles/' + (effectiveMapColor() === 'dark' ? 'dark_nolabels' : 'voyager_nolabels') + '/{z}/{x}/{y}.png?key=' + encodeURIComponent(mapCartoKey); }
   window.axUprightOn = ready;
   window.axUprightUrl = function (u) { return ready() ? noLabelUrl() : u; };
@@ -30810,7 +30795,7 @@ setTimeout(function(){cancelAnimationFrame(raf);wrapEl.style.opacity=0;setTimeou
     side: function () { side(); },
     word: function () { var d = scr('blue', '<div>行き先の名前や住所</div><p><input><button data-a="run">検索</button></p>'); d.querySelector('input').focus(); },
     run: function () { var v = $('.scr input').value.trim(); if (v) find(v); },
-    ab: function () { alarm('オートブレーキ作動中'); },
+    ab: function () { alarm('オートブレーキ作動中'); if (window.brakeWarn) window.brakeWarn(); },
     pe: function () { alarm('ペダルエラーブレーキ作動中'); },
     ld: function () { alarm('車線逸脱防止中', '<div style="margin-top:4vh;border-left:8px solid #fff;border-right:8px solid #fff;padding:2vh 8vw">' + car + '</div>'); },
     sn: function () { close(); say('前方ソナー作動中'); side('<div class="r">前方ソナー<br>作動中</div><div class="r" style="font-size:12vh;line-height:.5">︵<br>︵</div>' + car + '<button data-a="side">閉じる</button>'); },
@@ -31358,6 +31343,58 @@ html body #sidePanel#sidePanel#sidePanel#sidePanel#sidePanel#sidePanel#sidePanel
     load(); draw(); settings();
   }
   setInterval(tick, 1500);
+})();
+</script>
+<script>
+/* CARTOのキーが本当に使えるかを確認(使えないときは普通の地図にする) */
+(function () {
+  function tile(k) { return fetch('https://a.basemaps.cartocdn.com/rastertiles/voyager/12/3637/1612.png?key=' + encodeURIComponent(k), { cache: 'no-store' }).then(function (r) { if (!r.ok) return 'ng'; return r.arrayBuffer().then(function (b) { return Array.prototype.join.call(new Uint8Array(b)); }); }); }
+  window.checkCartoKey = function () {
+    var k = mapCartoKey; window.cartoBad = false; if (!k) return;
+    Promise.all([tile(k), tile('invalid-key-check')]).then(function (a) {
+      if (k !== mapCartoKey) return;
+      window.cartoBad = a[0] === 'ng' || a[0] === a[1];
+      applyMapColorMode();
+      var st = document.getElementById('mapCartoKeyStatus');
+      if (st && !window.cartoBad) st.textContent = 'キーで地図を読み込めました';
+    }).catch(function () {});
+  };
+  setTimeout(window.checkCartoKey, 1500);
+})();
+</script>
+<script>
+/* 自動ブレーキ作動の5秒後:画面を切り替えて「ポポポポポ」+低い声 */
+(function () {
+  var box, wait, timer;
+  function popo() { try { initAudio(); var t = audioCtx.currentTime + 0.02; for (var i = 0; i < 5; i++) { var o = audioCtx.createOscillator(), g = audioCtx.createGain(), a = t + i * 0.14; o.frequency.value = 880; g.gain.setValueAtTime(0.001, a); g.gain.exponentialRampToValueAtTime(0.5, a + 0.01); g.gain.exponentialRampToValueAtTime(0.001, a + 0.1); o.connect(g); g.connect(audioCtx.destination); o.start(a); o.stop(a + 0.11); } } catch (e) {} }
+  function say() { try { var u = new SpeechSynthesisUtterance('ブレーキを踏んでください'); u.lang = 'ja-JP'; u.pitch = 0.6; u.rate = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+  function stop() { clearTimeout(wait); clearInterval(timer); if (box) { box.remove(); box = null; try { speechSynthesis.cancel(); } catch (e) {} } }
+  function alarm() { popo(); setTimeout(function () { if (box) say(); }, 800); }
+  function show() {
+    ['alertAutoBrakeFull'].forEach(function (id) { var e = document.getElementById(id); if (e) e.classList.add('hidden'); });
+    var side = document.getElementById('aegisSideCard'); if (side) side.style.display = 'none';
+    box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#7f1d1d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:10px;box-sizing:border-box;overflow:auto;border-radius:18px;font:900 20px sans-serif';
+    var sp = document.getElementById('sidePanel'), r = sp && sp.getBoundingClientRect();
+    if (r && r.width > 150 && r.height > 150 && r.left < innerWidth) { box.style.inset = 'auto'; box.style.left = r.left + 'px'; box.style.top = r.top + 'px'; box.style.width = r.width + 'px'; box.style.height = r.height + 'px'; }
+    else { box.style.inset = '8px 8px 8px auto'; box.style.width = 'min(45vw,320px)'; }
+    box.innerHTML = '<svg viewBox="0 0 120 120" style="width:auto;height:45%;max-height:190px;flex-shrink:1" aria-hidden="true">' +
+      '<g transform="translate(58 60)"><g><animateTransform attributeName="transform" type="scale" values="1;1;0.82;0.82;1" dur="1.6s" repeatCount="indefinite" keyTimes="0;0.25;0.45;0.75;1"/><g transform="translate(-58 -60)"><rect x="52" y="4" width="12" height="56" rx="5" fill="#cbd5e1"/><rect x="24" y="54" width="68" height="42" rx="9" fill="#1e293b" stroke="#fff" stroke-width="4"/><path d="M34 66H82M34 76H82M34 86H82" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/></g></g></g><path d="M58 100V116M48 107L58 118L68 107" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<div>ブレーキを<br>踏んでください</div>';
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '踏みました';
+    b.style.cssText = 'background:#fff;color:#7f1d1d;border-radius:14px;padding:14px 40px;font:800 22px sans-serif';
+    b.onclick = stop; box.appendChild(b); document.body.appendChild(box);
+    alarm(); var n = 0; timer = setInterval(function () { if (++n >= 4) return clearInterval(timer); alarm(); }, 4000);
+  }
+  window.brakeWarn = function () { stop(); wait = setTimeout(show, 5000); };
+  var orig = window.triggerAdasActivation;
+  window.triggerAdasActivation = function (type) {
+    var r = orig.apply(this, arguments);
+    if (type === 'auto_brake' && (typeof aegisCfg !== 'function' || !aegisCfg() || aegisFeatureOn(type))) window.brakeWarn();
+    return r;
+  };
+  var close = window.dismissAlerts;
+  window.dismissAlerts = function () { stop(); return close.apply(this, arguments); };
 })();
 </script>
 </body>
