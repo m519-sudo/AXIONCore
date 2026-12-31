@@ -31116,7 +31116,7 @@ var m=document.getElementById('settingsModal');if(m)new MutationObserver(functio
       function row(text, on, change) { var l = el('label', d); l.className = 'flex items-center justify-between gap-3 text-sm text-slate-200'; el('span', l, text); var i = el('input', l); i.type = 'checkbox'; i.checked = on; i.className = 'accent-cyan-400 w-5 h-5'; i.onchange = function () { change(i.checked); seen = {}; refresh(); }; }
       row('駐車場の満空を地図に表示', pOn, function (v) { pOn = v; set('spParkOn', v); });
       row('建物・工場の名前を表示(拡大時)', bOn, function (v) { bOn = v; set('spBldOn', v); });
-      el('div', d, '塗り＝公式 / 点線＝予測(実際の空きではありません)。駐車場は地図を拡大すると表示します。').className = 'text-xs text-slate-400';
+      el('div', d, 'Pの色: 緑＝空きやすそう / オレンジ＝やや混みそう / 赤＝混みそう。白い点線の縁は予測(実際の空きではありません)。駐車場は地図を拡大すると表示します。').className = 'text-xs text-slate-400';
     }, 500);
     function predict(p) {
       var now = new Date(), h = now.getHours(), day = now.getDay(), end = day === 0 || day === 6;
@@ -31129,7 +31129,7 @@ var m=document.getElementById('settingsModal');if(m)new MutationObserver(functio
         var k = t.getDay() === day ? 2 : 1; sum += m[1] * k; w += k; n++;
       });
       var r = sum / w;
-      return { text: r < 0.34 ? '空きやすそう' : r < 0.67 ? 'やや混みそう' : '混みそう', color: r < 0.34 ? '#0f766e' : r < 0.67 ? '#b45309' : '#b91c1c', n: n };
+      return { text: r < 0.34 ? '空きやすそう' : r < 0.67 ? 'やや混みそう' : '混みそう', color: r < 0.34 ? '#15803d' : r < 0.67 ? '#d97706' : '#b91c1c', n: n };
     }
     function officialOf(p) {
       return official.find(function (o) { return (o.status === '空き' || o.status === '満車') && Date.now() - Date.parse(o.updatedAt) < 900000 && meters(p.lat, p.lon, o.lat, o.lon) < 60; });
@@ -31147,17 +31147,20 @@ var m=document.getElementById('settingsModal');if(m)new MutationObserver(functio
       P.clearLayers(); if (!pOn || map.getZoom() < 15) return;
       parks.forEach(function (p) {
         var o = officialOf(p), g = predict(p), w = el('div'); w.className = 'sp-w';
-        var c = el('div', w, 'P'); c.className = 'sp-p';
+        var c = el('div', w, 'P'); c.className = 'sp-p'; c.style.cssText = 'width:22px;height:22px;line-height:18px;font-size:13px';
         if (o) c.style.background = o.status === '空き' ? '#16a34a' : '#dc2626';
-        else { c.style.border = '3px dashed ' + g.color; c.style.background = '#ffffffcc'; c.style.color = g.color; }
-        el('span', w, o ? '公式 ' + o.status : '予測：' + g.text).className = 'sp-t';
-        mark(P, p.lat, p.lon, w, function () { card(p); });
+        else { c.style.border = '2px dashed #fff'; c.style.background = g.color; }
+                mark(P, p.lat, p.lon, w, function () { card(p); });
       });
     }
     function sheet(title) {
       var d = document.getElementById('spCard'); if (d) d.remove();
       d = el('div', document.body, '', 'position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,380px);max-height:75vh;overflow:auto;z-index:9960;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:16px;padding:12px;font-size:13px');
-      d.id = 'spCard'; el('div', d, title, 'font-weight:800;font-size:15px'); return d;
+      d.id = 'spCard';
+      var side = document.getElementById('sidePanel'), r = side && side.getBoundingClientRect();
+      if (r && r.width > 150 && r.height > 150 && r.left < innerWidth) { d.style.left = r.left + 'px'; d.style.top = r.top + 'px'; d.style.width = r.width + 'px'; d.style.height = r.height + 'px'; d.style.bottom = 'auto'; d.style.maxHeight = 'none'; d.style.transform = 'none'; d.style.boxSizing = 'border-box'; }
+      else { d.style.left = 'auto'; d.style.right = '8px'; d.style.transform = 'none'; d.style.width = 'min(45vw,320px)'; }
+      el('div', d, title, 'font-weight:800;font-size:15px'); return d;
     }
     function card(p) {
       var d = sheet(p.name), o = officialOf(p), g = predict(p);
@@ -31191,7 +31194,7 @@ var m=document.getElementById('settingsModal');if(m)new MutationObserver(functio
       var z = map.getZoom();
       draw(); if (!bOn || z < 17) { B.clearLayers(); seen.b = ''; }
       if (pOn) loadOfficial();
-      var wantP = pOn && z >= 15, wantB = bOn && z >= 17; if (!wantP && !wantB) return;
+      var wantP = pOn && z >= 15, wantB = false; if (!wantP && !wantB) return;
       var wait = 6000 - (Date.now() - last); if (wait > 0) { timer = setTimeout(refresh, wait); return; }
       var c = map.getCenter(), key = c.lat.toFixed(3) + ',' + c.lng.toFixed(3);
       var jobs = [];
@@ -31294,5 +31297,68 @@ html body #sidePanel#sidePanel#sidePanel#sidePanel#sidePanel#sidePanel#sidePanel
 html body #sidePanel#sidePanel#sidePanel#sidePanel#sidePanel#sidePanel#sidePanel #sideWidgetMenu#sideWidgetMenu.axTm:not(.axEdit) .space-y-1 > button:is([data-axk="core"],[data-axk="route"])[data-axk]{height:55px!important;max-height:55px!important;padding:4px 8px!important;gap:7px!important}
 </style>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');</script>
+<script>
+/* 工場・会社・建物の名前(修正版) */
+(function () {
+  function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var layer, found = [], area = null, busy = false, last = 0, server = 0, drawn = '', status = 'まだ読み込んでいません';
+  var urls = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  function label(name, lat, lon, mine) {
+    var d = document.createElement('div'); d.className = 'sp-w sp-b'; d.textContent = name;
+    if (mine) d.style.pointerEvents = 'auto';
+    var m = L.marker([lat, lon], { icon: L.divIcon({ className: 'sp-m', html: d.outerHTML, iconSize: [0, 0] }), interactive: !!mine, keyboard: false }).addTo(layer);
+    if (mine) m.on('click', function () {
+      if (confirm('「' + name + '」を消しますか?')) { set('spMyNames', get('spMyNames', []).filter(function (x) { return x[0] !== name || x[1] !== lat; })); drawn = ''; }
+    });
+  }
+  function draw() {
+    var z = map.getZoom(), on = get('spBldOn', true), mine = get('spMyNames', []);
+    var view = map.getBounds().pad(0.2);
+    var list = !on || z < 15 ? [] : found.filter(function (f) { return (f.big || z >= 17) && view.contains([f.lat, f.lon]); }).slice(0, 60);
+    var my = on && z >= 14 ? mine : [];
+    var key = JSON.stringify([list, my]); if (key === drawn) return; drawn = key;
+    layer.clearLayers();
+    list.forEach(function (f) { if (!my.some(function (x) { return x[0] === f.name; })) label(f.name, f.lat, f.lon); });
+    my.forEach(function (x) { label(x[0], x[1], x[2], true); });
+  }
+  function load() {
+    if (busy || !get('spBldOn', true) || map.getZoom() < 15 || Date.now() - last < 10000) return;
+    if (area && area.contains(map.getBounds())) return;
+    var b = map.getBounds().pad(0.6), box = '(' + [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].join(',') + ');';
+    var q = '[out:json][timeout:20];(nwr["landuse"~"^(industrial|commercial)$"]["name"]' + box + 'nwr["man_made"="works"]["name"]' + box + 'nwr["office"]["name"]' + box + 'nwr["building"]["name"]' + box + ');out center 300;';
+    busy = true; last = Date.now(); status = '読み込み中';
+    fetch(urls[server], { method: 'POST', body: new URLSearchParams({ data: q }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        found = j.elements.map(function (e) { var c = e.center || e, t = e.tags; return { name: t.name, lat: c.lat, lon: c.lon, big: !!(t.landuse || t.man_made || t.building === 'industrial') }; })
+          .filter(function (f) { return f.lat; }).sort(function (a, c) { return c.big - a.big; });
+        area = b; status = found.length + '件を取得';
+      })
+      .catch(function (e) { server = 1 - server; status = '読み込み失敗(' + e.message + ')。10秒後にやり直します'; })
+      .then(function () { busy = false; });
+  }
+  function settings() {
+    var box = document.getElementById('spSet'), st = document.getElementById('spNameStatus');
+    if (st) { st.textContent = '名前の読み込み: ' + status; return; }
+    if (!box) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sp-btn'; b.textContent = '地図の中心に名前を置く';
+    b.onclick = function () {
+      var c = map.getCenter(), n = (prompt('置く名前(例: 〇〇工場)') || '').trim();
+      if (!n) return;
+      set('spMyNames', get('spMyNames', []).concat([[n, c.lat, c.lng]])); drawn = '';
+      alert('置きました。名前をタッチすると消せます。');
+    };
+    st = document.createElement('div'); st.id = 'spNameStatus'; st.className = 'text-xs text-slate-400';
+    box.appendChild(b); box.appendChild(st);
+  }
+  function tick() {
+    if (typeof map === 'undefined' || !map) return;
+    if (!layer) layer = L.layerGroup().addTo(map);
+    load(); draw(); settings();
+  }
+  setInterval(tick, 1500);
+})();
+</script>
 </body>
 </html>
