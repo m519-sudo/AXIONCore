@@ -30964,10 +30964,10 @@ function addCards(){
 /* ===== 設定の検索 ===== */
 function addSearch(){
   var root=document.getElementById('settingsScroll');if(!root||document.getElementById('setSearch'))return;
-  var w=el('div','position:relative;flex:none',null,null);w.id='setSearch';
+  var w=el('div','position:relative;flex:1 1 0;min-width:96px;max-width:340px;margin:0 8px 0 auto',null,null);w.id='setSearch';
   var inp=el('input','width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px',null,w);inp.type='search';inp.placeholder='🔍 設定を検索（例: 音、地図、センサー）';
-  var list=el('div','display:none;position:absolute;left:0;right:0;top:100%;z-index:70;max-height:50vh;overflow:auto;background:#0f172a;border:1px solid #475569;border-radius:10px',null,w);
-  root.parentNode.insertBefore(w,root);
+  var list=el('div','display:none;position:absolute;right:0;width:min(86vw,340px);top:100%;z-index:70;max-height:50vh;overflow:auto;background:#0f172a;border:1px solid #475569;border-radius:10px',null,w);
+  var hd=root.previousElementSibling,cb=hd&&hd.querySelector('button[onclick="closeSettingsModal()"]');if(cb){cb.style.flexShrink='0';hd.insertBefore(w,cb)}else root.parentNode.insertBefore(w,root);
   function norm(t){return String(t||'').toLowerCase().replace(/[\u30a1-\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-96)}).replace(/\s/g,'')}
   function go(T){
     list.style.display='none';inp.value='';inp.blur();
